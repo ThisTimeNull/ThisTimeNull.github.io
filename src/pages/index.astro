@@ -13,6 +13,7 @@ const education = [
 ];
 
 const links = [
+	{ label: 'leesyungg@gmail.com', href: 'mailto:leesyungg@gmail.com' },
 	{ label: 'GitHub', href: 'https://github.com/ThisTimeNull' },
 	{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/krsy0411/' },
 ];
@@ -32,6 +33,13 @@ const links = [
 	<body>
 		<main>
 			<header>
+				<img
+					class="avatar"
+					src="https://github.com/ThisTimeNull.png?size=320"
+					alt="이시영 프로필 사진"
+					width="120"
+					height="120"
+				/>
 				<p class="eyebrow">LEE SIYOUNG</p>
 				<h1>이시영</h1>
 				<p class="lead">
@@ -118,6 +126,15 @@ const links = [
 		margin: 0 auto;
 		padding: 96px 20px 80px;
 	}
+	.avatar {
+		display: block;
+		width: 120px;
+		height: 120px;
+		margin-bottom: 28px;
+		border-radius: 50%;
+		object-fit: cover;
+		border: 1px solid var(--line);
+	}
 	.eyebrow {
 		margin: 0;
 		color: var(--muted);
@@ -135,7 +152,8 @@ const links = [
 	}
 	nav {
 		display: flex;
-		gap: 20px;
+		flex-wrap: wrap;
+		gap: 8px 20px;
 		margin-top: 24px;
 	}
 	nav a {
