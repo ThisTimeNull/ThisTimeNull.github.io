@@ -1,0 +1,101 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+import openCode from '../../../snippets/contact-notify-open.js?raw';
+import receiveCode from '../../../snippets/contact-notify-receive.jsx?raw';
+import requestCallCode from '../../../snippets/contact-notify-request-call.jsx?raw';
+import requestCode from '../../../snippets/contact-notify-request.js?raw';
+import serverCode from '../../../snippets/contact-notify-server.java?raw';
+import bellCode from '../../../snippets/contact-notify-bell.jsx?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'teacher', x: 20, y: 40, w: 210, h: 84, lines: ['교사 화면', 'EventSource 연결'], tone: 'accent' as const },
+	{ id: 'server', x: 325, y: 40, w: 210, h: 84, lines: ['Spring 서버', '교사별 알림 통로 보관'] },
+	{ id: 'parent', x: 630, y: 40, w: 210, h: 84, lines: ['학부모 화면', '추가정보 제출 직후'] },
+	{ id: 'bell', x: 20, y: 300, w: 210, h: 104, lines: ['종 아이콘', '빨간 점 표시', '요청 목록에서 수락'], tone: 'warn' as const },
+];
+const edges = [
+	{ points: [[230, 66], [325, 66]] as P[], label: '① 구독', labelAt: [277, 52] as P },
+	{ points: [[630, 82], [535, 82]] as P[], label: '② 소통 요청', labelAt: [582, 68] as P },
+	{ points: [[325, 104], [230, 104]] as P[], label: '③ 알림', labelAt: [277, 130] as P },
+	{ points: [[125, 124], [125, 300]] as P[], label: '④ 전역 상태에 쌓기', labelAt: [215, 215] as P },
+];
+---
+
+<Base
+	title="소통 요청 실시간 알림 | 이시영"
+	description="교사, 학부모 채팅 필터링 웹 서비스의 실시간 알림 기능입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '교사, 학부모 채팅 필터링 웹 서비스', href: '/keimyung/contact' },
+	]}
+	current="소통 요청 실시간 알림"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>소통 요청 실시간 알림</h1>
+		<p class="lead">
+			학부모가 소통을 요청하면 교사 화면에서 바로 확인할 수 있습니다. 서버가 SSE(Server-Sent Events)로 교사에게 알림을
+			보내므로 교사가 새로고침하지 않아도 됩니다. 알림은 서버에서 교사에게 한 방향으로만 가면 되므로, 양방향인 WebSocket
+			대신 서버가 보내기만 하는 SSE를 골랐습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3><span class="step">1</span>알림 통로 생성</h3>
+		<p>
+			브라우저의 <code>EventSource</code>로 서버의 <code>/notify/subscribe/{'{교사 id}'}</code>에 연결합니다. 이
+			연결은 채팅방이 아니라 교사별로 알림을 받는 경로입니다.
+		</p>
+		<CodeBlock code={openCode} lang="js" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">2</span>교사일 때만 알림 받기</h3>
+		<p>
+			메인 화면에 들어오면 역할을 확인하고, 교사일 때만 통로를 엽니다. 서버가 <code>sse</code> 이름으로 보낸 이벤트를
+			받아 전역 상태에 쌓습니다.
+		</p>
+		<CodeBlock code={receiveCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">3</span>학부모의 연결 요청</h3>
+		<p>
+			학부모가 추가정보를 제출하면 교사 목록을 받아 와, 교사마다 소통 요청을 보냅니다.
+		</p>
+		<CodeBlock code={requestCallCode} lang="jsx" label="프론트엔드" />
+		<p>요청은 <code>/notify/send-data/{'{교사 id}'}</code>로 학부모 id를 담아 보냅니다.</p>
+		<CodeBlock code={requestCode} lang="js" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">4</span>서버의 알림 전송</h3>
+		<p>
+			서버는 학부모 이름과 id를 담아, 그 교사의 알림 통로로 이벤트를 보냅니다. 이 부분은 백엔드 팀원이 작성했고,
+			이벤트 이름과 데이터 모양을 프론트엔드와 함께 맞췄습니다.
+		</p>
+		<CodeBlock code={serverCode} lang="java" label="백엔드 (팀원 작성)" />
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">5</span>종 아이콘에 표시하기</h3>
+		<p>
+			종 아이콘은 같은 전역 상태를 읽습니다. 쌓인 요청이 하나라도 있으면 빨간 점을 보여 줍니다. 종을 누르면 요청
+			목록이 열리고, 수락하면 그 요청을 목록에서 지우고 채팅방을 만듭니다.
+		</p>
+		<CodeBlock code={bellCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			교사 화면이 먼저 알림 통로를 열어 두고, 학부모의 요청이 서버에 닿으면 서버가 그 통로로 알림을 보냅니다. 받은
+			알림은 전역 상태에 쌓이고, 종 아이콘이 이 상태를 읽어 빨간 점을 띄웁니다.
+		</p>
+		<RoughDiagram width={860} height={430} nodes={nodes} edges={edges} title="학부모의 요청이 교사 화면의 빨간 점이 되기까지" />
+	</section>
+</Base>

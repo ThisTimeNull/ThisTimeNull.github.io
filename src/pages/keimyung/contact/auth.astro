@@ -1,0 +1,102 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+import loginCode from '../../../snippets/contact-auth-login.js?raw';
+import storageCode from '../../../snippets/contact-auth-storage.js?raw';
+import submitCode from '../../../snippets/contact-auth-submit.jsx?raw';
+import appCode from '../../../snippets/contact-auth-app.jsx?raw';
+import privateCode from '../../../snippets/contact-auth-private.jsx?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'login', x: 20, y: 40, w: 220, h: 84, lines: ['로그인 화면', '이메일, 비밀번호'], tone: 'accent' as const },
+	{ id: 'server', x: 620, y: 40, w: 220, h: 84, lines: ['Spring 서버', 'auth/sign-in'] },
+	{ id: 'storage', x: 20, y: 250, w: 220, h: 84, lines: ['localStorage', '토큰, 역할, id 보관'] },
+	{ id: 'guard', x: 320, y: 250, w: 220, h: 84, lines: ['PrivateRoute', '토큰이 있는지 확인'], tone: 'accent' as const },
+	{ id: 'main', x: 620, y: 190, w: 220, h: 84, lines: ['서비스 화면', '/main'] },
+	{ id: 'back', x: 620, y: 330, w: 220, h: 84, lines: ['로그인 화면으로', '경고 알림'], tone: 'warn' as const },
+];
+const edges = [
+	{ points: [[240, 66], [620, 66]] as P[], label: '① 로그인 요청', labelAt: [430, 52] as P },
+	{ points: [[620, 104], [240, 104]] as P[], label: '② 응답 헤더의 토큰, 역할, id', labelAt: [430, 132] as P },
+	{ points: [[130, 124], [130, 250]] as P[], label: '③ 저장', labelAt: [170, 195] as P },
+	{ points: [[240, 292], [320, 292]] as P[], label: '④ 읽기', labelAt: [280, 278] as P },
+	{ points: [[540, 276], [620, 236]] as P[], label: '있으면', labelAt: [565, 238] as P },
+	{ points: [[540, 310], [620, 368]] as P[], label: '없으면', labelAt: [565, 362] as P },
+];
+---
+
+<Base
+	title="로그인 상태 유지와 페이지 보호 | 이시영"
+	description="교사, 학부모 채팅 필터링 웹 서비스의 로그인 기능입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '교사, 학부모 채팅 필터링 웹 서비스', href: '/keimyung/contact' },
+	]}
+	current="로그인 상태 유지와 페이지 보호"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>로그인 상태 유지와 페이지 보호</h1>
+		<p class="lead">
+			로그인하면 서버가 준 토큰과 역할, 사용자 id를 브라우저의 localStorage에 저장합니다. 새로고침해도 이 값이 남아
+			있어 로그인이 풀리지 않습니다. 서비스 화면은 토큰이 있을 때만 열고, 없으면 로그인 화면으로 돌려보냅니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3><span class="step">1</span>로그인 요청 보내기</h3>
+		<p>
+			이메일과 비밀번호를 <code>auth/sign-in</code>으로 보냅니다. 서버는 토큰을 응답 헤더의
+			<code>Authorization</code>에, 역할과 사용자 id를 응답 본문에 담아 줍니다. 세 값이 모두 있을 때만 저장하고
+			성공으로 봅니다.
+		</p>
+		<CodeBlock code={loginCode} lang="js" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">2</span>저장하고 꺼내 쓰기</h3>
+		<p>
+			localStorage를 읽고 쓰는 일은 작은 함수로 묶었습니다. 다른 화면은 이 함수로 토큰을 꺼내 요청 헤더에 붙이고,
+			역할을 꺼내 교사와 학부모 화면을 나눕니다. 역할을 저장해 두면 화면마다 서버에 역할을 다시 묻지 않아도 됩니다.
+		</p>
+		<CodeBlock code={storageCode} lang="js" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">3</span>로그인 뒤 이동하기</h3>
+		<p>
+			빈칸이 있으면 요청을 보내지 않습니다. 로그인에 성공하면 앱의 토큰 상태를 바꾸고 메인 화면으로 이동합니다.
+		</p>
+		<CodeBlock code={submitCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">4</span>열린 경로와 보호할 경로 나누기</h3>
+		<p>
+			앱은 처음 그려질 때 localStorage의 토큰으로 상태를 만듭니다. 그래서 새로고침해도 로그인 상태가 이어집니다.
+			로그인과 회원가입은 누구나 들어갈 수 있고, 메인과 프로필 설정은 토큰을 확인한 뒤에 엽니다. 없는 주소로 들어오면
+			로그인 화면으로 보냅니다.
+		</p>
+		<CodeBlock code={appCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">5</span>들어갈 수 없으면 돌려보내기</h3>
+		<p>
+			<code>PrivateRoute</code>는 토큰이 있으면 원래 화면을 그리고, 없으면 경고를 띄운 뒤 로그인 화면으로 보냅니다.
+		</p>
+		<CodeBlock code={privateCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			로그인 응답으로 받은 값은 localStorage에 남습니다. 보호된 화면에 들어갈 때마다 <code>PrivateRoute</code>가 이
+			값을 확인해 서비스 화면을 열지, 로그인 화면으로 돌려보낼지 정합니다.
+		</p>
+		<RoughDiagram width={860} height={430} nodes={nodes} edges={edges} title="로그인 한 번이 새로고침 뒤에도 이어지기까지" />
+	</section>
+</Base>

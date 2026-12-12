@@ -1,0 +1,109 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+import beforeMainCode from '../../../snippets/contact-recoil-before-main.jsx?raw';
+import beforeHeaderCode from '../../../snippets/contact-recoil-before-header.jsx?raw';
+import rootCode from '../../../snippets/contact-recoil-root.js?raw';
+import atomCode from '../../../snippets/contact-recoil-atom.js?raw';
+import afterHeaderCode from '../../../snippets/contact-recoil-after-header.jsx?raw';
+import afterBellCode from '../../../snippets/contact-recoil-after-bell.jsx?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'main0', x: 110, y: 70, w: 200, h: 84, lines: ['Main', 'useState로 보관'], tone: 'accent' as const },
+	{ id: 'header0', x: 20, y: 270, w: 170, h: 84, lines: ['Header', 'props로 받음'] },
+	{ id: 'chat0', x: 230, y: 270, w: 170, h: 84, lines: ['UserAndChat', 'props로 받음'] },
+	{ id: 'atom', x: 560, y: 70, w: 200, h: 84, lines: ['Recoil atom', 'IconsState'], tone: 'accent' as const },
+	{ id: 'header1', x: 465, y: 270, w: 110, h: 84, lines: ['Header', '직접 읽기'] },
+	{ id: 'main1', x: 605, y: 270, w: 110, h: 84, lines: ['Main', '직접 읽기'] },
+	{ id: 'bell1', x: 745, y: 270, w: 110, h: 84, lines: ['Bell', '직접 읽기'] },
+];
+const edges = [
+	{ points: [[170, 154], [105, 270]] as P[] },
+	{ points: [[250, 154], [315, 270]] as P[], label: 'props', labelAt: [210, 222] as P },
+	{ points: [[620, 154], [520, 270]] as P[] },
+	{ points: [[660, 154], [660, 270]] as P[], label: '구독', labelAt: [690, 222] as P },
+	{ points: [[700, 154], [800, 270]] as P[] },
+];
+const notes = [
+	{ x: 210, y: 36, text: '전환 전' },
+	{ x: 660, y: 36, text: '전환 후' },
+];
+---
+
+<Base
+	title="Recoil 전역 상태 전환 | 이시영"
+	description="교사, 학부모 채팅 필터링 웹 서비스의 상태 관리 전환 작업입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '교사, 학부모 채팅 필터링 웹 서비스', href: '/keimyung/contact' },
+	]}
+	current="Recoil 전역 상태 전환"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>Recoil 전역 상태 전환</h1>
+		<p class="lead">
+			처음에는 어떤 메뉴가 열려 있는지 같은 화면 상태를 메인 컴포넌트가 들고, props로 아래 컴포넌트에 내려 줬습니다.
+			기능이 늘면서 같은 상태를 여러 곳에서 읽고 바꿔야 했고, 2024년 4월에 이 상태를 Recoil 전역 상태로 옮겼습니다.
+			5월에는 쓰지 않게 된 전역 상태를 지우고 남은 상태를 정리했습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3><span class="step">1</span>전환 전: 메인이 들고 내려 주기</h3>
+		<p>
+			메인 컴포넌트가 아이콘 선택 상태를 <code>useState</code>로 들고, 상태와 바꾸는 함수를 헤더에 props로 넘겼습니다.
+			헤더는 이 값을 직접 쓰지 않는 단계도 거쳐야 했고, 상태를 쓰는 컴포넌트가 늘수록 넘겨야 할 props도 늘었습니다.
+		</p>
+		<CodeBlock code={beforeMainCode} lang="jsx" label="전환 전 메인 컴포넌트" />
+		<CodeBlock code={beforeHeaderCode} lang="jsx" label="전환 전 헤더" />
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">2</span>앱 전체를 RecoilRoot로 감싸기</h3>
+		<p>앱의 가장 바깥을 <code>RecoilRoot</code>로 감싸, 어느 컴포넌트에서든 전역 상태를 읽을 수 있게 했습니다.</p>
+		<CodeBlock code={rootCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">3</span>상태를 atom으로 꺼내기</h3>
+		<p>
+			아이콘 선택 상태를 atom 하나로 정의했습니다. 같은 방식으로 채팅방 목록, 채팅 창이 열렸는지, SSE로 받은 알림도
+			각각 atom으로 두었습니다.
+		</p>
+		<CodeBlock code={atomCode} lang="js" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">4</span>전환 후: 필요한 곳에서 직접 읽기</h3>
+		<p>
+			헤더는 이제 props 없이 필요한 atom을 직접 읽고 바꿉니다. 값만 바꾸면 되는 곳에는 <code>useSetRecoilState</code>를
+			써서, 값이 바뀌어도 그 컴포넌트가 다시 그려지지 않게 했습니다.
+		</p>
+		<CodeBlock code={afterHeaderCode} lang="jsx" label="전환 후 헤더" />
+		<p>
+			알림 종 아이콘처럼 나중에 생긴 컴포넌트도 부모를 거치지 않고 같은 상태를 읽습니다. 아이콘 선택 상태와 알림
+			목록을 함께 읽어, 선택 표시와 빨간 점을 그립니다.
+		</p>
+		<CodeBlock code={afterBellCode} lang="jsx" label="전환 후 알림 종" />
+	</section>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			전환 전에는 상태가 메인에서 props를 타고 한 단계씩 내려갔습니다. 전환 후에는 atom 하나를 필요한 컴포넌트가 각자
+			구독하므로, 새 컴포넌트를 붙여도 부모 컴포넌트를 고치지 않아도 됩니다.
+		</p>
+		<RoughDiagram
+			width={860}
+			height={380}
+			nodes={nodes}
+			edges={edges}
+			notes={notes}
+			title="props로 내려 주던 상태를 atom 하나로 모으기"
+		/>
+	</section>
+</Base>

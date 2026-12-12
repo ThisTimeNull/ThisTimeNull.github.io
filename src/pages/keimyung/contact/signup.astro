@@ -1,0 +1,113 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+import firstCode from '../../../snippets/contact-signup-first.jsx?raw';
+import modalCode from '../../../snippets/contact-signup-modal.jsx?raw';
+import roleCode from '../../../snippets/contact-signup-role.jsx?raw';
+import searchCode from '../../../snippets/contact-signup-search.js?raw';
+import listCode from '../../../snippets/contact-signup-list.jsx?raw';
+import childrenCode from '../../../snippets/contact-signup-children.jsx?raw';
+import submitCode from '../../../snippets/contact-signup-submit.jsx?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'first', x: 20, y: 30, w: 200, h: 84, lines: ['첫 로그인', '역할이 GUEST'] },
+	{ id: 'modal', x: 330, y: 30, w: 200, h: 84, lines: ['추가정보 입력 창', '역할 고르기'], tone: 'accent' as const },
+	{ id: 'api', x: 640, y: 30, w: 200, h: 84, lines: ['커리어넷 학교 API', '학교 종류별 목록'] },
+	{ id: 'teacher', x: 180, y: 250, w: 200, h: 84, lines: ['교사', '학교, 반'] },
+	{ id: 'parent', x: 480, y: 250, w: 200, h: 84, lines: ['학부모', '자녀 수만큼 자녀 정보'] },
+	{ id: 'submit', x: 300, y: 430, w: 260, h: 104, lines: ['제출', '역할 저장', '학부모는 교사에게 소통 요청'], tone: 'warn' as const },
+];
+const edges = [
+	{ points: [[220, 72], [330, 72]] as P[], label: '① 띄우기', labelAt: [275, 58] as P },
+	{ points: [[530, 56], [640, 56]] as P[], label: '② 검색', labelAt: [585, 42] as P },
+	{ points: [[640, 92], [530, 92]] as P[], label: '③ 거르기', labelAt: [585, 124] as P },
+	{ points: [[400, 114], [280, 250]] as P[] },
+	{ points: [[460, 114], [580, 250]] as P[], label: '역할에 따라 다른 칸', labelAt: [430, 196] as P },
+	{ points: [[280, 334], [380, 430]] as P[] },
+	{ points: [[580, 334], [480, 430]] as P[], label: '④ 제출', labelAt: [430, 395] as P },
+];
+---
+
+<Base
+	title="교사, 학부모로 나뉘는 회원가입과 학교 검색 | 이시영"
+	description="교사, 학부모 채팅 필터링 웹 서비스의 회원가입 기능입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '교사, 학부모 채팅 필터링 웹 서비스', href: '/keimyung/contact' },
+	]}
+	current="교사, 학부모로 나뉘는 회원가입과 학교 검색"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>교사, 학부모로 나뉘는 회원가입과 학교 검색</h1>
+		<p class="lead">
+			가입한 뒤 처음 로그인하면 추가정보 입력 창이 뜹니다. 교사와 학부모는 서비스에 필요한 정보가 달라서, 역할에 따라
+			입력받을 정보를 다르게 보여 줍니다. 학교 이름은 커리어넷 공개 API에서 받아 온 목록으로 찾습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3><span class="step">1</span>첫 로그인 확인</h3>
+		<p>
+			처음 가입한 계정은 서버가 역할을 <code>GUEST</code>로 줍니다. 메인 화면은 저장된 역할이 <code>GUEST</code>이면
+			추가정보 입력 창을 띄웁니다.
+		</p>
+		<CodeBlock code={firstCode} lang="jsx" label="프론트엔드" />
+		<CodeBlock code={modalCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">2</span>역할에 따라 입력 화면 전환</h3>
+		<p>교사와 학부모가 시스템에 필요한 정보를 각각 입력하도록 했습니다.</p>
+		<CodeBlock code={roleCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">3</span>학교 목록 받아 오기</h3>
+		<p>
+			초등학교, 중학교, 고등학교 가운데 하나를 고르면 학교 이름 칸이 열립니다. 이름을 입력하면 고른 종류의 학교
+			목록을 커리어넷 API에서 받아 옵니다. API 키는 코드에 적지 않고 환경 변수에서 읽습니다.
+		</p>
+		<CodeBlock code={searchCode} lang="js" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">4</span>입력한 학교 정보로 필터링</h3>
+		<p>
+			받아 온 목록에서 입력한 글자로 시작하는 학교만 주소와 함께 보여 줍니다. 학교를 누르면 고른 역할에 맞는 칸에
+			학교 이름을 넣습니다.
+		</p>
+		<CodeBlock code={listCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">5</span>자녀가 여럿일 때</h3>
+		<p>
+			학부모는 자녀 수만큼 같은 칸을 차례로 채웁니다. 마지막 자녀가 아니면 버튼이 "다음"이 되고, 누를 때마다 입력한
+			자녀 정보를 모아 두고 칸을 비웁니다. 마지막 자녀에서는 버튼이 "제출"로 바뀝니다.
+		</p>
+		<CodeBlock code={childrenCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">6</span>제출</h3>
+		<p>
+			역할에 맞춰 데이터를 만들어 서버에 보냅니다. 제출을 마치면 역할을 <code>GUEST</code>에서 <code>TEACHER</code>나{' '}
+			<code>PARENT</code>로 바꾸고 입력 창을 닫습니다. 학부모이면 곧바로 교사들에게 연결 요청을 보냅니다. 서버가 SSE
+			알림 통로를 준비할 시간을 두려고, 2.5초 기다린 뒤 진행하도록 했습니다.
+		</p>
+		<CodeBlock code={submitCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			첫 로그인에서 뜬 입력 창은 역할에 따라 다른 칸을 보여 주고, 학교는 공개 API 목록에서 고릅니다. 제출하면 역할이
+			정해지고, 학부모는 곧바로 교사에게 소통을 요청합니다.
+		</p>
+		<RoughDiagram width={860} height={550} nodes={nodes} edges={edges} title="첫 로그인부터 역할이 정해지기까지" />
+	</section>
+</Base>

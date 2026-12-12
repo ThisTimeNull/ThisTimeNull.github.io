@@ -1,0 +1,27 @@
+---
+/**
+ * 코드 조각을 VS Code 기본 테마 색으로 보여 줍니다.
+ * 원본 코드는 그대로 두고, 모든 줄에 공통으로 붙은 들여쓰기만 덜어 냅니다.
+ */
+import { Code } from 'astro:components';
+
+interface Props {
+	code: string;
+	/** Shiki 언어 이름. 예: "jsx", "java" */
+	lang: string;
+	/** 코드 위에 붙는 짧은 꼬리표. 예: "프론트엔드", "백엔드 (팀원 작성)" */
+	label?: string;
+}
+
+const { code, lang, label } = Astro.props;
+
+const lines = code.replace(/\s+$/, '').split('\n');
+const indents = lines.filter((l) => l.trim().length > 0).map((l) => l.match(/^[ \t]*/)![0].length);
+const common = indents.length ? Math.min(...indents) : 0;
+const text = lines.map((l) => l.slice(common)).join('\n');
+---
+
+<figure class="code">
+	{label && <figcaption>{label}</figcaption>}
+	<Code code={text} lang={lang as any} themes={{ light: 'light-plus', dark: 'dark-plus' }} wrap />
+</figure>
