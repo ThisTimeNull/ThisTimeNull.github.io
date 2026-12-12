@@ -1,0 +1,158 @@
+---
+import Base from '../../../layouts/Base.astro';
+
+const features = [
+	{
+		title: '실시간 채팅과 공격적 언행 경고',
+		href: '/keimyung/contact/chat',
+		summary: '채팅을 실시간으로 주고받고, 공격적인 말로 판정된 메시지는 가려서 보여 줍니다.',
+	},
+	{
+		title: '소통 요청 실시간 알림',
+		href: '/keimyung/contact/notify',
+		summary: '학부모가 보낸 소통 요청을 교사가 새로고침 없이 바로 알림으로 받습니다.',
+	},
+	{
+		title: '교사, 학부모로 나뉘는 회원가입과 학교 검색',
+		href: '/keimyung/contact/signup',
+		summary: '가입 뒤 역할을 고르면 받는 정보가 달라집니다. 학교 이름은 공개 API로 검색합니다.',
+	},
+	{
+		title: '로그인 상태 유지와 페이지 보호',
+		href: '/keimyung/contact/auth',
+		summary: '새로고침해도 로그인 정보가 남고, 로그인하지 않으면 서비스 화면에 들어갈 수 없습니다.',
+	},
+	{
+		title: 'Recoil 전역 상태 전환',
+		href: '/keimyung/contact/recoil',
+		summary: 'props로 여러 단계를 내려 주던 화면 상태를 Recoil atom으로 모아, 필요한 컴포넌트가 직접 읽게 했습니다.',
+	},
+	{
+		title: 'Webpack, Babel 직접 구성',
+		href: '/keimyung/contact/build',
+		summary: 'CRA를 쓰지 않고 빌드 설정을 직접 짰습니다. API 프록시와 환경 변수도 여기서 다룹니다.',
+	},
+];
+
+const stack = [
+	{ area: '프론트엔드', items: 'React, Recoil, styled-components, STOMP(WebSocket), SSE, Webpack, Babel' },
+	{ area: '백엔드', items: 'Spring Boot, MySQL, AWS EC2, AWS RDS, GitHub Actions' },
+	{ area: 'AI', items: 'KoBERT, PyTorch, FastAPI' },
+];
+
+const demos = [
+	{ src: '/images/contact/scenario-textbook.gif', caption: '실제 사례: 교과서를 계속 안 가져온 학생을 지도했더니 돌아온 폭언' },
+	{ src: '/images/contact/scenario-grades.gif', caption: '가상 시나리오: 아이 성적을 올려 달라고 돌려서 요구' },
+	{ src: '/images/contact/scenario-father.gif', caption: '가상 시나리오: "우리 애 아빠가 화가 많이 났어요"' },
+	{ src: '/images/contact/scenario-stamp.gif', caption: '가상 시나리오: 칭찬 도장을 안 찍어 줬다는 항의' },
+	{ src: '/images/contact/signup-teacher.gif', caption: '교사 회원가입과 로그인' },
+	{ src: '/images/contact/signup-parent.gif', caption: '학부모 회원가입과 로그인' },
+	{ src: '/images/contact/do-not-disturb.gif', caption: '교사 방해금지 모드' },
+];
+---
+
+<Base
+	title="교사, 학부모 채팅 필터링 웹 서비스 | 이시영"
+	description="계명대학교 캡스톤 디자인 프로젝트입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }]}
+	current="교사, 학부모 채팅 필터링 웹 서비스"
+>
+	<header>
+		<p class="eyebrow">캡스톤 디자인 | 2023.08 ~ 2024.06 | 팀장(발표), 프론트엔드</p>
+		<h1>교사, 학부모 채팅 필터링 웹 서비스</h1>
+		<p class="lead">
+			교사와 학부모가 1:1로 대화하는 채팅 서비스입니다. 메시지를 보내면 서버가 KoBERT 기반 분류 모델에
+			공격적인 말인지 묻습니다. 공격적인 말로 판정되면 받는 사람 화면에는 원문 대신 "공격적 발언
+			감지"가 보이고, 경고 알림이 뜹니다.
+		</p>
+		<p class="lead">
+			경고가 다섯 번 쌓이면 24시간 동안 채팅을 막고, 불이익이 계속 쌓이면 신고까지 이어지도록
+			기획했습니다. 실제 교육청과 연결하지는 않았습니다.
+		</p>
+		<nav>
+			<a href="https://github.com/deceit-cat" target="_blank" rel="noopener">GitHub</a>
+		</nav>
+	</header>
+
+	<article class="case">
+		<h3>기획</h3>
+		<p>
+			학부모의 괴롭힘을 견디다 못한 교사가 스스로 목숨을 끊는 일이 잇따르던 때에 기획했습니다. 교사와
+			학부모를 시스템으로 보호할 수단을 만들어 보려 했습니다.
+		</p>
+
+		<h3>역할</h3>
+		<p>
+			프론트엔드 2명, 백엔드 2명, AI 2명으로 꾸린 6인 팀에서 팀장과 프론트엔드를 맡았습니다. 발표도
+			팀장인 제가 했습니다. 프론트엔드에서는 주요 기능을 직접
+			설계하고 구현했고, 간단한 작업은 함께한 팀원에게 나눴습니다. 프론트엔드 커밋의 약 65%(290개 중
+			188개)를 작성했습니다.
+		</p>
+
+		<h3>성과</h3>
+		<p>
+			졸업 전시와 데모에서 동작하는 서비스로 시연까지 마쳤습니다. 이 프로젝트로{' '}
+			<a href="https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11891074" target="_blank" rel="noopener"
+				>2024년도 대한전자공학회 하계학술대회</a
+			>에 공동저자로 논문을 냈고, 교내 선발을 거쳐 제주 학회에 다녀왔습니다.
+		</p>
+	</article>
+
+	<section>
+		<h2>기술 스택</h2>
+		<ul>
+			{
+				stack.map((s) => (
+					<li>
+						<div>
+							<strong>{s.area}</strong>
+							<span>{s.items}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	<section>
+		<h2>서비스 흐름</h2>
+		<figure class="shot">
+			<img src="/images/contact/flowchart.png" alt="회원가입부터 채팅까지 이어지는 서비스 흐름도" loading="lazy" />
+			<figcaption>회원가입, 추가정보, SSE 구독, 친구 요청 수락, 채팅방 생성, WebSocket 채팅으로 이어집니다.</figcaption>
+		</figure>
+	</section>
+
+	<section>
+		<h2>동작 예시</h2>
+		{
+			demos.map((d) => (
+				<figure class="shot">
+					<img src={d.src} alt={d.caption} loading="lazy" />
+					<figcaption>{d.caption}</figcaption>
+				</figure>
+			))
+		}
+	</section>
+
+	<section>
+		<h2>기술 문서</h2>
+		<ul>
+			{
+				features.map((f) => (
+					<li>
+						<div>
+							{f.href ? (
+								<a class="item-link" href={f.href}>
+									<strong>{f.title}</strong>
+								</a>
+							) : (
+								<strong>{f.title}</strong>
+							)}
+							<span>{f.summary}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>
