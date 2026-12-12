@@ -1,0 +1,53 @@
+---
+import '../styles/global.css';
+
+type Crumb = { label: string; href: string };
+
+interface Props {
+	title: string;
+	description: string;
+	/** 홈부터 현재 페이지 바로 위까지의 경로. 현재 페이지 이름은 current로 넘깁니다. */
+	crumbs?: Crumb[];
+	current?: string;
+	/** 기술 문서처럼 코드가 긴 페이지는 본문 폭을 넓힙니다. */
+	wide?: boolean;
+}
+
+const { title, description, crumbs = [], current, wide = false } = Astro.props;
+const trail: Crumb[] = [{ label: '홈', href: '/' }, ...crumbs];
+---
+
+<!doctype html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content={description} />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet" />
+		<title>{title}</title>
+	</head>
+	<body>
+		<main class:list={[{ wide }]}>
+			{
+				current && (
+					<nav class="breadcrumb" aria-label="현재 위치">
+						<ol>
+							{trail.map((c) => (
+								<li>
+									<a href={c.href}>{c.label}</a>
+								</li>
+							))}
+							<li aria-current="page">{current}</li>
+						</ol>
+					</nav>
+				)
+			}
+			<slot />
+		</main>
+	</body>
+</html>

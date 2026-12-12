@@ -1,0 +1,342 @@
+:root {
+	--bg: #fbfbf9;
+	--fg: #1b1b1a;
+	--muted: #6b6a66;
+	--line: #e4e3de;
+	--accent: #2f5bd3;
+	--code-bg: #f2f1ec;
+	--diagram-accent: #9db4f0;
+	--diagram-warn: #f0a99d;
+	color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: #141413;
+		--fg: #ecebe6;
+		--muted: #9a9993;
+		--line: #2c2c2a;
+		--accent: #8aa8ff;
+		--code-bg: #1d1d1b;
+		--diagram-accent: #3f5799;
+		--diagram-warn: #8f4a40;
+	}
+}
+* {
+	box-sizing: border-box;
+}
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--fg);
+	font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+		'Noto Sans KR', system-ui, sans-serif;
+	line-height: 1.7;
+	word-break: keep-all;
+}
+main {
+	max-width: 640px;
+	margin: 0 auto;
+	padding: 96px 20px 80px;
+}
+.avatar {
+	display: block;
+	width: 120px;
+	height: 120px;
+	margin-bottom: 28px;
+	border-radius: 50%;
+	object-fit: cover;
+	border: 1px solid var(--line);
+}
+.eyebrow {
+	margin: 0;
+	color: var(--muted);
+	font-size: 0.85rem;
+	letter-spacing: 0.12em;
+}
+h1 {
+	margin: 4px 0 24px;
+	font-size: 2.6rem;
+	line-height: 1.2;
+}
+.lead {
+	margin: 0 0 12px;
+	font-size: 1.08rem;
+}
+nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 20px;
+	margin-top: 24px;
+}
+nav a {
+	color: var(--accent);
+	text-decoration: none;
+	font-weight: 600;
+}
+nav a:hover {
+	text-decoration: underline;
+}
+section {
+	margin-top: 64px;
+}
+h2 {
+	margin: 0 0 12px;
+	font-size: 0.95rem;
+	color: var(--muted);
+	font-weight: 600;
+}
+ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+li {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 16px;
+	padding: 14px 0;
+	border-top: 1px solid var(--line);
+}
+li div {
+	display: flex;
+	flex-direction: column;
+}
+li span {
+	color: var(--muted);
+	font-size: 0.95rem;
+}
+time {
+	color: var(--muted);
+	font-size: 0.9rem;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+/* 목록 안 링크 */
+.item-link {
+	color: var(--accent);
+	text-decoration: none;
+}
+.item-link:hover {
+	text-decoration: underline;
+}
+
+/* 상세 페이지 */
+.back {
+	display: inline-block;
+	margin-bottom: 40px;
+	color: var(--muted);
+	text-decoration: none;
+	font-size: 0.95rem;
+}
+.back:hover {
+	color: var(--accent);
+}
+.case {
+	margin-top: 72px;
+	padding-top: 32px;
+	border-top: 1px solid var(--line);
+}
+.case h2 {
+	margin: 0 0 6px;
+	font-size: 1.5rem;
+	color: var(--fg);
+	font-weight: 700;
+	line-height: 1.35;
+}
+.case .meta {
+	margin: 0 0 20px;
+	color: var(--muted);
+	font-size: 0.92rem;
+}
+.case h3 {
+	margin: 28px 0 6px;
+	font-size: 1rem;
+}
+.case p {
+	margin: 0 0 12px;
+}
+.case pre {
+	margin: 16px 0 6px;
+	padding: 16px;
+	overflow-x: auto;
+	background: var(--code-bg);
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	font-size: 0.82rem;
+	line-height: 1.55;
+}
+.case .source {
+	margin: 0 0 12px;
+	color: var(--muted);
+	font-size: 0.82rem;
+}
+.case .links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 18px;
+	margin-top: 16px;
+}
+.case .links a {
+	color: var(--accent);
+	text-decoration: none;
+	font-weight: 600;
+	font-size: 0.95rem;
+}
+.case .links a:hover {
+	text-decoration: underline;
+}
+
+/* 브레드크럼 */
+nav.breadcrumb {
+	display: block;
+	margin: 0 0 40px;
+}
+.breadcrumb ol {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+.breadcrumb li {
+	display: flex;
+	align-items: center;
+	padding: 0;
+	border: 0;
+}
+.breadcrumb li + li::before {
+	content: '/';
+	margin: 0 8px;
+	color: var(--line);
+}
+nav.breadcrumb a {
+	color: var(--accent);
+	font-weight: 400;
+	text-decoration: none;
+}
+nav.breadcrumb a:hover {
+	text-decoration: underline;
+}
+.breadcrumb [aria-current='page'] {
+	color: var(--muted);
+}
+
+/* 이미지와 GIF */
+.shot {
+	margin: 0 0 32px;
+}
+.shot img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+}
+.shot figcaption {
+	margin-top: 8px;
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+.case p a {
+	color: var(--accent);
+	text-decoration: none;
+}
+.case p a:hover {
+	text-decoration: underline;
+}
+
+/* 기술 문서 페이지 */
+main.wide {
+	max-width: 880px;
+}
+.flow-step {
+	margin-top: 56px;
+}
+.flow-step h3 {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	margin: 0 0 8px;
+	font-size: 1.15rem;
+}
+.flow-step h3 .step {
+	color: var(--accent);
+	font-variant-numeric: tabular-nums;
+}
+.flow-step p {
+	margin: 0 0 12px;
+}
+figure.code {
+	margin: 16px 0 8px;
+}
+figure.code + p {
+	margin-top: 20px;
+}
+figure.code figcaption {
+	margin-bottom: 6px;
+	color: var(--muted);
+	font-size: 0.82rem;
+}
+figure.code pre {
+	margin: 0;
+	padding: 16px 18px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	font-size: 0.84rem;
+	line-height: 1.6;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	word-break: normal;
+}
+figure.diagram {
+	margin: 24px 0 0;
+}
+figure.diagram svg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+figure.diagram text {
+	font-family: 'Gaegu', 'Apple SD Gothic Neo', sans-serif;
+	fill: var(--fg);
+}
+figure.diagram text.title {
+	font-size: 22px;
+	font-weight: 700;
+}
+figure.diagram text.sub {
+	font-size: 18px;
+}
+figure.diagram text.note {
+	font-size: 24px;
+	font-weight: 700;
+	fill: var(--accent);
+}
+figure.diagram text.edge {
+	font-size: 17px;
+	fill: var(--muted);
+}
+figure.diagram path.hachure {
+	opacity: 0.7;
+}
+figure.diagram figcaption {
+	margin-top: 8px;
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+
+/* 코드 강조: 밝을 때는 VS Code Light+, 어두울 때는 Dark+ */
+@media (prefers-color-scheme: dark) {
+	figure.code .astro-code,
+	figure.code .astro-code span {
+		color: var(--shiki-dark) !important;
+		background-color: var(--shiki-dark-bg) !important;
+		font-style: var(--shiki-dark-font-style) !important;
+		font-weight: var(--shiki-dark-font-weight) !important;
+	}
+}
