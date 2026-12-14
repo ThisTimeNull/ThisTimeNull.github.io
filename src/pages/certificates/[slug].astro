@@ -1,0 +1,20 @@
+---
+import AwardPage from '../../components/AwardPage.astro';
+import { certificates } from '../../data/certificates';
+
+export function getStaticPaths() {
+	return certificates.map((c) => ({ params: { slug: c.slug }, props: c }));
+}
+
+const { title, issuer, period, slug, note } = Astro.props;
+---
+
+<AwardPage
+	kind="자격증"
+	title={title}
+	prize="증명서"
+	date={period}
+	issuer={issuer}
+	src={`/images/certificates/${slug}.jpg`}
+	note={note}
+/>

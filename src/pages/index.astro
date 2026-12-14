@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { allCertificates } from '../data/certificates';
 
 type Item = { title: string; role: string; period: string; href?: string };
 
@@ -20,18 +21,20 @@ const sections: { heading: string; items: Item[] }[] = [
 		],
 	},
 	{
-		heading: '자격증',
+		heading: '수상',
 		items: [
-			{ title: 'Microsoft Certified: AI Business Professional (AB-730)', role: 'Microsoft', period: '2026.08' },
-			{ title: 'Microsoft Certified Trainer', role: 'Microsoft', period: '2026.07' },
-			{ title: 'Microsoft Certified: Azure Administrator Associate (AZ-104)', role: 'Microsoft', period: '2026.03' },
-			{ title: 'SQLD', role: '한국데이터산업진흥원', period: '2025.06' },
-			{ title: '리눅스마스터 2급', role: '한국정보통신진흥협회', period: '2025.01' },
-			{ title: 'TOEIC Speaking AL (160)', role: 'ETS', period: '2024.12' },
-			{ title: 'Microsoft Certified: Azure Data Fundamentals (DP-900)', role: 'Microsoft', period: '2024.11' },
-			{ title: 'Microsoft Certified: Azure Fundamentals (AZ-900)', role: 'Microsoft', period: '2024.07' },
-			{ title: 'Microsoft Certified: Azure AI Fundamentals (AI-900)', role: 'Microsoft', period: '2024.05' },
+			{ title: 'SW교육원 아이디어 해커톤 경진대회', href: '/awards/sw-hackathon', role: '최우수상', period: '2023.10' },
+			{ title: 'Dreamlandthon (한동대학교 SW 해커톤)', href: '/awards/dreamlandthon', role: '팀워크상', period: '2023.07' },
 		],
+	},
+	{
+		heading: '자격증',
+		items: allCertificates.map((c) => ({
+			title: c.title,
+			role: c.issuer,
+			period: c.period,
+			href: c.href ?? (c.slug ? `/certificates/${c.slug}` : undefined),
+		})),
 	},
 ];
 
@@ -58,7 +61,12 @@ const links = [
 					사람에게 쉽게 전하는 일을 좋아합니다.
 				</p>
 				<nav>
-					{links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
+					{links.map((l) => (
+						<a class="link-button" href={l.href} target="_blank" rel="noopener">
+							{l.label}
+							{l.href.startsWith('http') && <span aria-hidden="true"> ↗</span>}
+						</a>
+					))}
 				</nav>
 			</header>
 
@@ -70,7 +78,7 @@ const links = [
 							{section.items.map((item) => (
 								<li>
 									<div>
-										{item.href ? <a class="item-link" href={item.href}><strong>{item.title}</strong></a> : <strong>{item.title}</strong>}
+										{item.href ? <a class="item-link" href={item.href} {...(item.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}><strong>{item.title}</strong></a> : <strong>{item.title}</strong>}
 										<span>{item.role}</span>
 									</div>
 									<time>{item.period}</time>

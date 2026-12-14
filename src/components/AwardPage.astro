@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+
+interface Props {
+	title: string;
+	prize: string;
+	date: string;
+	issuer: string;
+	src: string;
+	kind?: string;
+	note?: string;
+}
+
+const { title, prize, date, issuer, src, kind = '수상', note } = Astro.props;
+---
+
+<Base title={`${title} | 이시영`} description={`${title} ${prize}입니다.`} current={title}>
+	<header>
+		<p class="eyebrow">{kind} | {date} | {issuer}</p>
+		<h1>{title}</h1>
+	</header>
+
+	<figure class="award" id="certificate">
+		<img src={src} alt={`${title} ${prize}`} />
+		{note && <figcaption>{note}</figcaption>}
+	</figure>
+</Base>
+
+<style>
+	figure.award {
+		margin: 32px 0 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 12px;
+	}
+	figure.award img {
+		display: block;
+		max-width: 100%;
+		max-height: calc(100vh - 80px);
+		width: auto;
+		height: auto;
+		border: 1px solid var(--line, #e4e3de);
+		box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+	}
+	figure.award figcaption {
+		font-size: 14px;
+		color: var(--muted, #6b6b66);
+	}
+</style>
+
+<script>
+	const center = () =>
+		document.querySelector('#certificate img')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+	const img = document.querySelector<HTMLImageElement>('#certificate img');
+	if (img?.complete) center();
+	else img?.addEventListener('load', center, { once: true });
+</script>
