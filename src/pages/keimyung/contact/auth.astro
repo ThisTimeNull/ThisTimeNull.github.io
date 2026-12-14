@@ -41,15 +41,15 @@ const edges = [
 		<p class="eyebrow">기술 문서</p>
 		<h1>로그인 상태 유지와 페이지 보호</h1>
 		<p class="lead">
-			로그인하면 서버가 준 토큰과 역할, 사용자 id를 브라우저의 localStorage에 저장합니다. 새로고침해도 이 값이 남아
-			있어 로그인이 풀리지 않습니다. 서비스 화면은 토큰이 있을 때만 열고, 없으면 로그인 화면으로 돌려보냅니다.
+			로그인하면 서버가 준 토큰, 역할, 사용자 id를 브라우저의 localStorage에 저장합니다. 새로고침해도 값이 남아 있어
+			로그인이 풀리지 않습니다. 서비스 화면은 토큰이 있을 때만 열고, 없으면 로그인 화면으로 돌려보내도록 했습니다.
 		</p>
 	</header>
 
 	<section class="flow-step">
-		<h3><span class="step">1</span>로그인 요청 보내기</h3>
+		<h3><span class="step">1</span>로그인 요청 전송</h3>
 		<p>
-			이메일과 비밀번호를 <code>auth/sign-in</code>으로 보냅니다. 서버는 토큰을 응답 헤더의
+			이메일과 비밀번호를 <code>auth/sign-in</code>으로 보냅니다. 서버는 토큰을 응답 헤더의{' '}
 			<code>Authorization</code>에, 역할과 사용자 id를 응답 본문에 담아 줍니다. 세 값이 모두 있을 때만 저장하고
 			성공으로 봅니다.
 		</p>
@@ -57,28 +57,27 @@ const edges = [
 	</section>
 
 	<section class="flow-step">
-		<h3><span class="step">2</span>저장하고 꺼내 쓰기</h3>
+		<h3><span class="step">2</span>응답 정보를 getter, setter 함수로 추상화</h3>
 		<p>
-			localStorage를 읽고 쓰는 일은 작은 함수로 묶었습니다. 다른 화면은 이 함수로 토큰을 꺼내 요청 헤더에 붙이고,
+			localStorage를 읽고 쓰는 일은 헬퍼 함수로 만들었습니다. 다른 화면은 이 함수로 토큰을 꺼내 요청 헤더에 붙이고,
 			역할을 꺼내 교사와 학부모 화면을 나눕니다. 역할을 저장해 두면 화면마다 서버에 역할을 다시 묻지 않아도 됩니다.
 		</p>
 		<CodeBlock code={storageCode} lang="js" label="프론트엔드" />
 	</section>
 
 	<section class="flow-step">
-		<h3><span class="step">3</span>로그인 뒤 이동하기</h3>
+		<h3><span class="step">3</span>로그인 후 페이지 이동</h3>
 		<p>
-			빈칸이 있으면 요청을 보내지 않습니다. 로그인에 성공하면 앱의 토큰 상태를 바꾸고 메인 화면으로 이동합니다.
+			로그인에 성공하면 앱의 토큰 상태를 바꾸고 메인 화면으로 이동합니다.
 		</p>
 		<CodeBlock code={submitCode} lang="jsx" label="프론트엔드" />
 	</section>
 
 	<section class="flow-step">
-		<h3><span class="step">4</span>열린 경로와 보호할 경로 나누기</h3>
+		<h3><span class="step">4</span>public과 private 경로 분리</h3>
 		<p>
-			앱은 처음 그려질 때 localStorage의 토큰으로 상태를 만듭니다. 그래서 새로고침해도 로그인 상태가 이어집니다.
-			로그인과 회원가입은 누구나 들어갈 수 있고, 메인과 프로필 설정은 토큰을 확인한 뒤에 엽니다. 없는 주소로 들어오면
-			로그인 화면으로 보냅니다.
+			public과 private 페이지를 나눠, 누구나 들어갈 수 있는 화면과 토큰을 확인해야만 들어갈 수 있는 화면을
+			구분했습니다.
 		</p>
 		<CodeBlock code={appCode} lang="jsx" label="프론트엔드" />
 	</section>
