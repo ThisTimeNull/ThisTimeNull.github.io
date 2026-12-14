@@ -1,0 +1,59 @@
+---
+import Base from '../../../layouts/Base.astro';
+
+const sessions = [
+	{ week: '1주차', date: '2024.07.11', length: '약 1시간 50분', id: 'eMzlh-LufPI', summary: 'Responsible AI 원칙을 짚고, Azure Machine Learning 리소스를 만들어 자동화한 머신러닝으로 예측 모델을 학습시키는 내용을 다뤘습니다. 마지막에는 Azure AI 리소스도 함께 만들어 봤습니다.' },
+	{ week: '2주차', date: '2024.07.18', length: '약 1시간 30분', id: 'dCtOk9SQ1Vc', summary: 'Azure AI Language로 리뷰 텍스트를 분석해 보고, 질의응답 지식 기반을 만들어 테스트해 봤습니다. Azure AI Speech의 음성 텍스트 변환과 음성 합성, Azure AI Search의 데이터 가져오기도 함께 살펴봤습니다.' },
+	{ week: '3주차', date: '2024.07.25', length: '약 1시간 10분', id: 'GWP0RK4b59E', summary: '생성형 AI의 기본 개념과 대형 언어 모델(LLM), 소형 언어 모델(SLM)의 차이를 짚고 Azure OpenAI Service를 소개했습니다. 끝으로 Responsible AI 운영과 Azure OpenAI의 콘텐츠 필터를 다뤘습니다.' },
+];
+---
+
+<Base
+	title="Azure AI Fundamentals 라이브 세션 | 이시영"
+	description="해커그라운드 해커톤을 앞두고 진행한 Azure AI Fundamentals 라이브 세션입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }, { label: '해커그라운드', href: '/keimyung/hackersground' }]}
+	current="Azure AI Fundamentals 라이브 세션"
+>
+	<header>
+		<p class="eyebrow">해커그라운드 | 2024.07 | 진행자</p>
+		<h1>Azure AI Fundamentals 라이브 세션</h1>
+		<p class="lead">
+			해커톤 참가자가 해커톤에서 사용할 Azure 클라우드 지식을 미리 익혀 볼 수 있도록 Azure AI Fundamentals(AI-900)
+			자격증 준비 라이브 세션을 진행했습니다. "3주만 참가하면 Microsoft 국제공인자격증 나도 할 수 있다"를
+			내걸고, 해커그라운드 유튜브 채널에서 세 번 방송했습니다.
+		</p>
+	</header>
+
+	{
+		sessions.map((s) => (
+			<section class="flow-step">
+				<h3>
+					{s.week} | {s.date} | {s.length}
+				</h3>
+				<p>{s.summary}</p>
+				<figure class="video">
+					<iframe
+						src={`https://www.youtube-nocookie.com/embed/${s.id}`}
+						title={`인공지능 자격증 함께 준비해요 ${s.week}`}
+						loading="lazy"
+						allow="encrypted-media; picture-in-picture"
+						allowfullscreen
+					/>
+				</figure>
+			</section>
+		))
+	}
+</Base>
+
+<style>
+	figure.video {
+		margin: 8px 0 0;
+		aspect-ratio: 16 / 9;
+	}
+	figure.video iframe {
+		width: 100%;
+		height: 100%;
+		border: 0;
+		border-radius: 8px;
+	}
+</style>

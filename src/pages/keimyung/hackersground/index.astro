@@ -1,0 +1,85 @@
+---
+import Base from '../../../layouts/Base.astro';
+
+const activities = [
+	{
+		title: '해커톤 기술검증단',
+		href: '/keimyung/hackersground/verification',
+		summary: '해커톤 참가 팀이 제출한 기술 문서를 바탕으로 결과물을 검토했습니다.',
+	},
+	{
+		title: 'Azure AI Fundamentals 라이브 세션',
+		href: '/keimyung/hackersground/live-sessions',
+		summary: '해커톤 참가자에게 Azure 지식을 알려 주기 위해 AI-900 라이브 세션을 3주 동안 진행했습니다.',
+	},
+	{
+		title: '클라우드 스킬 챌린지 라이브',
+		href: '/keimyung/hackersground/skill-challenge',
+		summary: '해커톤과 별도로 진행한 챌린지에서 AI-900과 DP-900 자격증 준비 라이브 스트리밍을 3회 진행했습니다.',
+	},
+	{
+		title: 'React 실습 워크샵',
+		href: '/keimyung/hackersground/react-workshop',
+		summary: '계명대학교에서 Microsoft Learn 자료로 React 기초 실습 워크샵을 진행했습니다.',
+	},
+];
+---
+
+<Base
+	title="해커그라운드 | 이시영"
+	description="대구, 경북 개발자 커뮤니티 해커그라운드에서 한 활동입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }]}
+	current="해커그라운드"
+>
+	<header>
+		<p class="eyebrow">대구, 경북 개발자 커뮤니티 | 2024.01 ~ 2024.12 | 발표자(Speaker), 해커톤 기술검증단</p>
+		<h1>해커그라운드</h1>
+		<p class="lead">
+			대구, 경북 지역 개발자 커뮤니티 해커그라운드에서 2024년 한 해 동안 활동했습니다. 해커톤에서는 참가
+			팀이 제출한 앱이 Azure 클라우드 네이티브 서비스로 실제 배포되는지 검증했습니다. 커뮤니티 행사로 클라우드
+			스킬 챌린지 라이브와 Azure AI Fundamentals 라이브 세션, React 실습 워크샵도 진행했습니다.
+		</p>
+		<nav>
+			<a class="link-button" href="https://github.com/hackersground-kr" target="_blank" rel="noopener"
+				>GitHub <span aria-hidden="true">↗</span></a
+			>
+			<a class="link-button" href="https://www.youtube.com/@hackersground-kr" target="_blank" rel="noopener"
+				>YouTube <span aria-hidden="true">↗</span></a
+			>
+		</nav>
+	</header>
+
+	<article class="case">
+		<h3>역할</h3>
+		<p>
+			해커그라운드에서 2024년 한 해 동안 해커톤 운영과 교육 행사를 맡았습니다. 해커톤에서는 운영 TF팀이자
+			기술검증단으로 참가 팀의 제출물을 검토했습니다. 커뮤니티 교육으로는 Azure 자격증 준비 라이브와 React 실습
+			워크샵을 진행했습니다.
+		</p>
+
+		<h3>성과</h3>
+		<ul class="bullets">
+			<li>해커톤 제출 이슈 43건 검토</li>
+			<li>자격증 준비 라이브 6회 진행, 누적 조회수 823회 (2026년 12월 기준)</li>
+			<li>React 실습 워크샵 1회 진행</li>
+		</ul>
+	</article>
+
+	<section>
+		<h2>활동</h2>
+		<ul>
+			{
+				activities.map((a) => (
+					<li>
+						<div>
+							<a class="item-link" href={a.href}>
+								<strong>{a.title}</strong>
+							</a>
+							<span>{a.summary}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>

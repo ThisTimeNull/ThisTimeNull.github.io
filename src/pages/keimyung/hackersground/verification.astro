@@ -1,0 +1,102 @@
+---
+import Base from '../../../layouts/Base.astro';
+
+const assignedIssues =
+	'https://github.com/hackersground-kr/hackers-ground/issues?q=is%3Aissue%20assignee%3AThisTimeNull';
+
+const photos = [
+	{ src: 'review-desk', alt: '해커톤 현장에서 제출 이슈 목록을 띄운 노트북과 문서를 띄운 태블릿', caption: '현장에서 제출 이슈를 검토하던 자리' },
+	{ src: 'tent-night', alt: '밤까지 이어진 해커톤 텐트 작업장', caption: '밤까지 이어진 텐트 작업장' },
+	{ src: 'badge', alt: '해커그라운드 해커톤 2024 in 의성 TF팀 이시영 명찰', caption: '운영 TF팀 명찰' },
+	{ src: 'booth', alt: '해커그라운드 개발자의 방 부스', caption: '행사장의 개발자의 방 부스' },
+	{ src: 'staff', alt: '해커톤 운영진 단체 사진', caption: '운영진 단체 사진' },
+	{ src: 'awards', alt: '해커톤 시상식 단체 사진', caption: '시상식' },
+];
+---
+
+<Base
+	title="해커톤 기술검증단 | 이시영"
+	description="해커그라운드 해커톤에서 참가 팀의 제출물을 검증한 기록입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }, { label: '해커그라운드', href: '/keimyung/hackersground' }]}
+	current="해커톤 기술검증단"
+>
+	<header>
+		<p class="eyebrow">해커그라운드 | 2024.07 ~ 2024.08 | 기술검증단, 운영 TF팀</p>
+		<h1>해커톤 기술검증단</h1>
+		<p class="lead">
+			해커그라운드 해커톤은 경북 의성에서 2024년 8월 25일부터 2박 3일 동안 무박으로 진행했습니다. 참가 팀은
+			단계마다 결과물을 GitHub 이슈로 제출했습니다. 기술검증단은 그 이슈를 받아 참가자가 쓴 기술 문서대로 직접
+			따라 해 본 뒤, 승인 기준에 맞춰 승인하거나 거절했습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3><span class="step">1</span>검증 절차</h3>
+		<p>
+			참가 팀이 이슈를 만들면 GitHub Actions 봇이 검증 담당자를 배정합니다. 배정받은 기술검증단 멤버는 이슈에서
+			참가 팀 저장소의 README를 확인하고, 적힌 기술 문서 그대로 개발 환경을 갖춰 앱을 실행했습니다. 앱 제출
+			단계에서는 <code>azd up</code>으로 Azure에 직접 배포했습니다.
+		</p>
+		<p>
+			문서대로 했을 때 막히는 곳이 없으면 <code>/ok</code> 댓글로 승인했습니다. 막히면 어디서 왜 막혔는지
+			스크린샷이나 실패 로그와 함께 댓글로 남기고 <code>/invalid</code>로 거절했습니다. 봇은 이 댓글을 읽어
+			팀에 결과를 알리고 이슈를 닫았습니다.
+		</p>
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">2</span>거절 코멘트</h3>
+		<p>25건 가운데 18건을 거절했습니다. 거절 댓글에 남긴 코멘트는 주로 아래와 같았습니다.</p>
+		<ul class="bullets">
+			<li>템플릿 README의 팀 이름과 서비스 이름을 자기 팀 것으로 바꾸지 않았습니다.</li>
+			<li>데이터베이스를 만드는 단계 사이에 설명이 빠져, 문서만 보고는 다음 단계로 넘어갈 수 없었습니다.</li>
+			<li>개발 도구 설치 방법이 macOS 기준으로만 적혀 있어, Windows 사용자는 따라 할 수 없었습니다.</li>
+			<li>Azure 설정 바로 뒤에 GitHub 설정이 설명 없이 나오고, GitHub 설치 방법은 그보다 아래에 있었습니다.</li>
+			<li><code>azd up</code>을 실행하면 컨테이너 이미지를 만드는 단계에서 배포가 실패했습니다.</li>
+		</ul>
+	</section>
+
+	<section class="flow-step">
+		<h3>결과</h3>
+		<p>
+			<a href={assignedIssues} target="_blank" rel="noopener">배정받은 이슈 43건</a>을 모두 수행했습니다. 제출 이슈
+			25건 가운데 18건을 거절하고 6건을 승인했습니다.
+		</p>
+	</section>
+
+	<section>
+		<h2>현장 사진</h2>
+		<div class="gallery">
+			{
+				photos.map((p) => (
+					<figure>
+						<img src={`/images/hackersground/${p.src}.jpg`} alt={p.alt} loading="lazy" />
+						<figcaption>{p.caption}</figcaption>
+					</figure>
+				))
+			}
+		</div>
+	</section>
+</Base>
+
+<style>
+	figcaption {
+		font-size: 0.85rem;
+		opacity: 0.7;
+		margin-top: 0.4rem;
+	}
+	.gallery {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+		gap: 1rem;
+	}
+	.gallery figure {
+		margin: 0;
+	}
+	.gallery img {
+		display: block;
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+	}
+</style>

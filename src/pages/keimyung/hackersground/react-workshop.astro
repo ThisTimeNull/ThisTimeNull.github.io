@@ -1,0 +1,55 @@
+---
+import Base from '../../../layouts/Base.astro';
+
+const announcement = 'https://github.com/hackersground-kr/react-workshop/blob/main/announcement.md';
+---
+
+<Base
+	title="React 실습 워크샵 | 이시영"
+	description="해커그라운드가 계명대학교에서 연 React 실습 워크샵입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }, { label: '해커그라운드', href: '/keimyung/hackersground' }]}
+	current="React 실습 워크샵"
+>
+	<header>
+		<p class="eyebrow">해커그라운드 | 2024.09 | 워크샵 진행</p>
+		<h1>React 실습 워크샵</h1>
+		<p class="lead">
+			계명대학교에서 React 실습 워크샵을 진행했습니다. 2024년 9월 26일 18시부터 22시까지 진행했으며, Microsoft
+			Learn 교육 자료를 바탕으로 React 프로젝트 실습을 진행했습니다.
+		</p>
+		<a class="link-button" href={announcement} target="_blank" rel="noopener">
+			워크샵 안내문 보기 <span aria-hidden="true">↗</span>
+		</a>
+	</header>
+
+	<section class="flow-step">
+		<h3><span class="step">1</span>사전 준비</h3>
+		<p>
+			참가자는 Node.js, VS Code 같은 IDE, Git을 미리 설치해 왔습니다. 실습 외 세션에서 사용할 Azure 학생 구독
+			계정도 미리 준비해 오도록 사전에 공지했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">2</span>실습 과정</h3>
+		<p>
+			Microsoft Learn의 React 시리즈 문서를 바탕으로 실습 워크샵을 진행했습니다. 모듈마다 슬라이드에 문서로
+			바로 가는 QR 코드를 띄워, 참가자가 자기 노트북에서 문서를 열고 따라 할 수 있게 했습니다.
+		</p>
+		<ul class="bullets">
+			<li>React 시작하기: React의 핵심 개념과 프로젝트 설정을 살펴봤습니다.</li>
+			<li>React 구성 요소의 데이터와 속성 처리: 컴포넌트에 데이터를 얹어 화면에 보여 줬습니다.</li>
+			<li>React 상태 및 이벤트: 상태와 이벤트를 다뤄 화면이 바뀌도록 만들었습니다.</li>
+		</ul>
+		<p>저와 해커그라운드 멤버들은 자리를 돌아다니며 실습 코치 역할도 맡았습니다.</p>
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">3</span>실습 외 세션</h3>
+		<p>
+			워크샵 이후에는 다른 해커그라운드 멤버들과 함께 "React로 간단한 포트폴리오 웹사이트 만들기", "GitHub
+			Copilot으로 페어 프로그래밍하기" 세션도 진행했습니다.
+		</p>
+	</section>
+
+</Base>
