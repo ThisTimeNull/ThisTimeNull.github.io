@@ -340,3 +340,47 @@ figure.diagram figcaption {
 		font-weight: var(--shiki-dark-font-weight) !important;
 	}
 }
+
+/* 본문 안 글머리 목록 */
+ul.bullets {
+	list-style: disc;
+	padding-left: 1.2em;
+	margin: 0 0 12px;
+}
+ul.bullets li {
+	display: list-item;
+	padding: 2px 0;
+	border-top: 0;
+	line-height: 1.7;
+}
+
+/* 외부 자료 링크 버튼 */
+a.link-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: 4px;
+	padding: 8px 14px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	color: var(--accent);
+	font-size: 0.9rem;
+	font-weight: 600;
+	text-decoration: none;
+	transition: border-color 0.15s, background-color 0.15s;
+}
+a.link-button:hover {
+	border-color: var(--accent);
+	background-color: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+nav a.link-button:hover,
+.case .links a.link-button:hover {
+	text-decoration: none;
+}
+.case .links a.link-button {
+	font-size: 0.9rem;
+}
+.case .links:has(.link-button),
+nav:has(.link-button) {
+	gap: 8px;
+}
