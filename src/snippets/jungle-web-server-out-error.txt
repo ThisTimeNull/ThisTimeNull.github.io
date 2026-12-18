@@ -1,0 +1,17 @@
+$ curl -si -X POST http://localhost:18080/
+HTTP/1.0 501 Not Implemented
+Content-Length: 140
+Content-Type: text/html
+
+c<html><title>Tiny Error</title><body bgcolor="ffffff">
+Not Implemented: Tiny does not implement this method
+<hr><em>Tiny Web Server</em>
+
+$ curl -si http://localhost:18080/none.html
+HTTP/1.0 404 Not Found
+Content-Length: 127
+Content-Type: text/html
+
+c<html><title>Tiny Error</title><body bgcolor="ffffff">
+Not Found: Tiny couldn't find this file
+<hr><em>Tiny Web Server</em>

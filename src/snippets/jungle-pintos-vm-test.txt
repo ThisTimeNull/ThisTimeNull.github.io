@@ -1,0 +1,15 @@
+FAIL tests/vm/pt-grow-stack
+FAIL tests/vm/pt-big-stk-obj
+FAIL tests/vm/pt-grow-stk-sc
+FAIL tests/vm/page-merge-seq
+FAIL tests/vm/page-merge-par
+FAIL tests/vm/page-merge-stk
+FAIL tests/vm/page-merge-mm
+FAIL tests/vm/mmap-exit
+FAIL tests/vm/mmap-inherit
+FAIL tests/vm/mmap-off
+FAIL tests/vm/swap-file
+FAIL tests/vm/swap-iter
+FAIL tests/vm/swap-fork
+FAIL tests/vm/cow/cow-simple
+14 of 141 tests failed.

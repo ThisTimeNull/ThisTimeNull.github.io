@@ -1,0 +1,157 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+import allocCode from '../../../snippets/jungle-pintos-vm-alloc.c?raw';
+import loadSegmentCode from '../../../snippets/jungle-pintos-vm-load-segment.c?raw';
+import faultCode from '../../../snippets/jungle-pintos-vm-fault.c?raw';
+import claimCode from '../../../snippets/jungle-pintos-vm-claim.c?raw';
+import lazyCode from '../../../snippets/jungle-pintos-vm-lazy.c?raw';
+import stackCode from '../../../snippets/jungle-pintos-vm-stack.c?raw';
+import hashCode from '../../../snippets/jungle-pintos-vm-hash.c?raw';
+import panicLog from '../../../snippets/jungle-pintos-vm-panic.txt?raw';
+import testLog from '../../../snippets/jungle-pintos-vm-test.txt?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'load', x: 20, y: 40, w: 250, h: 104, lines: ['① load_segment', '페이지마다 읽을 위치를', '적어 등록만 하기'], steps: [1], tone: 'accent' as const },
+	{ id: 'spt', x: 325, y: 40, w: 250, h: 104, lines: ['보조 페이지 테이블', '가상 주소로 찾는 해시 표', '아직 메모리는 없음'] },
+	{ id: 'fault', x: 630, y: 40, w: 250, h: 104, lines: ['② 페이지 폴트', '프로그램이 그 주소에', '처음 접근'], steps: [2], tone: 'warn' as const },
+	{ id: 'claim', x: 630, y: 250, w: 250, h: 104, lines: ['③ vm_do_claim_page', '프레임을 얻어', '페이지 테이블에 연결'], steps: [3] },
+	{ id: 'lazy', x: 325, y: 250, w: 250, h: 104, lines: ['④ lazy_load_segment', '파일에서 읽고', '남는 곳은 0으로'], steps: [4], tone: 'accent' as const },
+	{ id: 'resume', x: 20, y: 250, w: 250, h: 104, lines: ['유저 프로그램', '멈춘 명령부터', '다시 실행'] },
+];
+const edges = [
+	{ points: [[270, 92], [325, 92]] as P[], label: '등록', labelAt: [297, 76] as P },
+	{ points: [[630, 92], [575, 92]] as P[], label: '조회', labelAt: [602, 76] as P },
+	{ points: [[755, 144], [755, 250]] as P[] },
+	{ points: [[630, 302], [575, 302]] as P[] },
+	{ points: [[325, 302], [270, 302]] as P[] },
+];
+---
+
+<Base
+	title="Virtual Memory: 지연 로딩 | 교육용 운영체제 커널 구현 | 이시영"
+	description="교육용 운영체제 커널에서 페이지 폴트가 났을 때 페이지를 올리는 지연 로딩 구현입니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '교육용 운영체제 커널 구현', href: '/jungle/pintos' },
+	]}
+	current="Virtual Memory: 지연 로딩"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서 | 세 번째 과제</p>
+		<h1>Virtual Memory: 지연 로딩</h1>
+		<p class="lead">
+			두 번째 과제까지는 프로그램을 실행할 때 파일 전체를 메모리에 올렸습니다. 세 번째 과제에서는 페이지를 등록만 해
+			두고, 프로그램이 그 주소에 실제로 접근해 페이지 폴트가 났을 때 올리도록 바꿉니다. 이 과제는 처음부터 함수
+			단위로 나눠 맡았습니다. 저는 페이지 등록, 페이지 요청, 파일에서 읽어 오는 지연 로딩, 첫 스택 페이지, 보조 페이지
+			테이블 정리를 구현했습니다. 페이지 폴트 처리와 스택 확장, 파일 매핑, 스왑은 팀원이 구현했습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			실행 파일을 올릴 때는 페이지마다 "어느 파일의 어디부터 몇 바이트"라는 정보만 보조 페이지 테이블에 적어 둡니다.
+			프로그램이 그 주소에 접근하면 페이지 폴트가 나고, 그때 프레임을 얻어 파일 내용을 읽어 옵니다.
+		</p>
+		<RoughDiagram width={900} height={380} nodes={nodes} edges={edges} title="페이지를 등록하고 폴트가 났을 때 올리는 흐름" />
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>페이지 등록</h3>
+		<p>
+			<code>vm_alloc_page_with_initializer</code>는 메모리를 주지 않고 페이지를 등록만 합니다. 페이지는 처음에 모두
+			"아직 초기화하지 않은" 종류로 만들어지고, 나중에 어떤 종류가 될지에 따라 초기화 함수를 골라 함께 적어 둡니다.
+			익명 페이지와 파일 페이지가 여기서 갈립니다. 같은 주소에 이미 페이지가 있으면 실패합니다.
+		</p>
+		<CodeBlock code={allocCode} lang="c" label="vm/vm.c" />
+		<p>
+			실행 파일의 세그먼트는 페이지 크기로 잘라 하나씩 등록합니다. 페이지마다 읽을 파일, 위치, 읽을 바이트 수, 0으로
+			채울 바이트 수를 구조체에 담아 넘깁니다. 이 함수는 팀원과 함께 작성했고, 구조체의 필드는 두 함수를 구현하기 전에
+			이슈에서 먼저 정했습니다.
+		</p>
+		<CodeBlock code={loadSegmentCode} lang="c" label="userprog/process.c (팀원과 함께 작성)" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>페이지 폴트 처리</h3>
+		<p>
+			페이지 폴트가 나면 주소가 유저 영역인지, 페이지가 없어서 난 폴트인지 확인합니다. 스택 포인터 근처의 주소면
+			스택을 늘리고, 그 밖에는 보조 페이지 테이블에서 페이지를 찾습니다. 찾은 페이지에 아직 프레임이 없으면 페이지를
+			올립니다. 이 함수는 팀원이 작성했습니다.
+		</p>
+		<CodeBlock code={faultCode} lang="c" label="vm/vm.c (팀원 작성)" />
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>프레임 연결</h3>
+		<p>
+			<code>vm_claim_page</code>는 주소로 페이지를 찾아 넘기고, <code>vm_do_claim_page</code>는 프레임을 얻어 페이지와
+			서로 잇고 페이지 테이블에 매핑합니다. 그다음 <code>swap_in</code>을 부르면 등록할 때 적어 둔 초기화 함수가
+			실행됩니다. 내용을 채우다 실패하면 매핑과 프레임을 되돌립니다.
+		</p>
+		<CodeBlock code={claimCode} lang="c" label="vm/vm.c (팀원과 함께 작성)" />
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>파일에서 읽어 오기</h3>
+		<p>
+			실행 파일의 페이지는 이때 처음 파일에서 읽습니다. 등록할 때 넘긴 구조체에서 파일과 위치를 꺼내 프레임에 읽고,
+			남는 부분은 0으로 채웁니다. 구조체는 페이지마다 따로 할당했으므로 다 쓰면 해제합니다.
+		</p>
+		<CodeBlock code={lazyCode} lang="c" label="userprog/process.c" />
+	</section>
+
+	<section class="flow-step" id="step-5">
+		<h3><span class="step">5</span>첫 스택 페이지</h3>
+		<p>
+			스택의 첫 페이지는 미루지 않고 바로 올립니다. 익명 페이지로 등록하고 곧바로 프레임을 요청한 뒤, 스택
+			페이지라는 표시를 남깁니다. 이어서 커널이 이 페이지에 프로그램의 인자를 쌓습니다.
+		</p>
+		<CodeBlock code={stackCode} lang="c" label="userprog/process.c" />
+	</section>
+
+	<section class="flow-step" id="ts-1">
+		<h3>트러블슈팅: 모든 테스트에서 난 커널 패닉</h3>
+		<p>
+			나눠 구현한 함수를 합쳐 테스트를 돌리자 모든 테스트가 커널 패닉으로 끝났습니다. 호출 스택에는 같은 함수들이
+			계속 되풀이되고 있었습니다.
+		</p>
+		<CodeBlock code={panicLog} lang="text" label="이슈에 올린 테스트 출력 가운데 호출 스택" />
+		<p>
+			페이지를 찾으려고 해시 값을 계산하는 <code>spt_hash_func</code> 안에서 페이지 폴트가 나고, 폴트 처리기가 다시
+			페이지를 찾으려고 같은 함수를 부르는 재귀였습니다. 원인은 해시를 계산할 대상이었습니다. 처음 코드는{' '}
+			<code>hash_bytes(page->va, sizeof *page->va)</code>로, 가상 주소 값이 아니라 그 주소가 가리키는 메모리의 내용을
+			읽었습니다. 아직 올리지 않은 페이지의 주소를 읽으니 폴트가 났습니다.
+		</p>
+		<CodeBlock code={hashCode} lang="c" label="vm/vm.c (고친 뒤)" />
+		<p>
+			같은 수정에서 두 가지를 더 고쳤습니다. 페이지를 등록할 때 쓰기 가능 여부를 <code>uninit_new</code>를 부르기 전에
+			적어서, <code>uninit_new</code>가 페이지 구조체를 새로 채우며 그 값을 덮어썼습니다. 값을 적는 위치를 호출 뒤로
+			옮겼습니다. 그리고 세그먼트 정보 구조체에 0으로 채울 바이트 수를 넣지 않고 넘기던 것을 채웠습니다.
+		</p>
+		<p>
+			보조 페이지 테이블은 페이지를 올리기 전에 찾아보는 표이므로, 열쇠는 페이지의 내용과 상관없이 주소 값만으로
+			계산해야 한다는 기준으로 해시 함수를 고쳤습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>테스트 결과와 한계</h3>
+		<p>
+			최종 브랜치에서 <code>make check</code>를 실행하면 테스트 141개 가운데 127개를 통과하고 14개가
+			실패합니다. 141개에는 앞선 두 과제의 테스트도 들어 있고, 그 테스트는 모두
+			통과했습니다. 실패한 14개는 모두 이 과제의 테스트입니다.
+		</p>
+		<CodeBlock code={testLog} lang="text" label="make check 출력 가운데 실패한 테스트와 합계" />
+		<ul class="bullets">
+			<li>프레임을 디스크로 내보내는 데 실패하면 커널이 스스로 멈추도록 되어 있어서, 프로그램 하나의 메모리가 모자란 상황이 시스템 전체 정지로 이어집니다. swap-file과 swap-iter 테스트가 이 지점에서 커널 패닉으로 끝났습니다.</li>
+			<li>mmap-exit 테스트에서는 파일에서 다시 읽은 내용이 기대한 내용과 달랐고, swap-fork 테스트에서는 자식 프로세스의 스택이 깨졌습니다. 파일 매핑과 스왑은 팀원이 맡은 부분이고, 원인까지는 확인하지 못했습니다.</li>
+			<li>스택을 늘리는 테스트 세 개(pt-grow-stack, pt-big-stk-obj, pt-grow-stk-sc)는 프로그램이 비정상 종료했고, mmap-inherit 테스트는 파일 페이지를 초기화하는 함수의 검사에 걸려 커널 패닉으로 끝났습니다.</li>
+			<li>마지막의 cow-simple은 추가 과제인 copy-on-write 테스트이고, 구현하지 않았습니다.</li>
+		</ul>
+	</section>
+</Base>

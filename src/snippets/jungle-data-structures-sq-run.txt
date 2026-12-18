@@ -1,0 +1,6 @@
+$ printf '1\n{[()]}\n2\n0\n' | ./Q7_C_SQ | grep -o 'not balanced!\|balanced!'
+balanced!
+
+$ printf '1\n([)]\n2\n0\n' | ./Q7_C_SQ | grep -o 'not balanced!\|balanced!'
+not balanced!
+

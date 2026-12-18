@@ -1,0 +1,11 @@
+$ nc -l 18084   # 서버 자리에 nc를 두고 프록시가 보낸 요청을 그대로 받음
+$ curl -s -x http://localhost:18082 "http://localhost:18084/a/b.html?x=1" -H 'Accept-Language: ko'
+
+GET /a/b.html?x=1 HTTP/1.0
+Host: localhost:18084
+Connection: close
+Proxy-Connection: close
+User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:10.0.3) Gecko/20120305 Firefox/10.0.3
+User-Agent: curl/8.7.1
+Proxy-Connection: Keep-Alive
+

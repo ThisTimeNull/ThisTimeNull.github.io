@@ -1,0 +1,99 @@
+---
+import Base from '../../../layouts/Base.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'sdk', x: 20, y: 30, w: 170, h: 84, lines: ['SDK', '고객 서비스에 설치'] },
+	{ id: 'producer', x: 235, y: 30, w: 170, h: 84, lines: ['수집 서버', 'Kafka에 적재'] },
+	{ id: 'stream', x: 450, y: 30, w: 170, h: 84, lines: ['스트림 처리', '저장, 1분 집계'] },
+	{ id: 'store', x: 665, y: 30, w: 180, h: 84, lines: ['저장소', 'Elasticsearch, Redis'] },
+	{ id: 'query', x: 665, y: 200, w: 180, h: 84, lines: ['조회 API', 'REST'] },
+	{ id: 'error', x: 235, y: 200, w: 170, h: 84, lines: ['에러 스트림', 'Socket.IO 게이트웨이'] },
+	{ id: 'fe', x: 340, y: 370, w: 240, h: 96, lines: ['프론트엔드', 'Next.js, AWS Amplify', '폴링과 실시간 수신'], tone: 'accent' as const },
+	{ id: 'auth', x: 20, y: 370, w: 200, h: 96, lines: ['인증 서버', 'NestJS, ECS Fargate', '로그인, SLO, 웹훅'], tone: 'warn' as const },
+	{ id: 'rds', x: 20, y: 200, w: 200, h: 84, lines: ['PostgreSQL', 'AWS RDS'], tone: 'warn' as const },
+];
+const edges = [
+	{ points: [[190, 72], [235, 72]] as P[] },
+	{ points: [[405, 72], [450, 72]] as P[] },
+	{ points: [[620, 72], [665, 72]] as P[] },
+	{ points: [[755, 114], [755, 200]] as P[] },
+	{ points: [[320, 114], [320, 200]] as P[], label: '에러 로그 토픽', labelAt: [388, 158] as P },
+	{ points: [[755, 284], [755, 418], [580, 418]] as P[], label: '메트릭, 트레이스, 로그', labelAt: [735, 440] as P },
+	{ points: [[340, 284], [400, 370]] as P[], label: '실시간 푸시', labelAt: [435, 322] as P },
+	{ points: [[340, 418], [220, 418]] as P[], label: '쿠키 인증', labelAt: [280, 400] as P },
+	{ points: [[120, 370], [120, 284]] as P[] },
+];
+---
+
+<Base
+	title="시스템 구조와 맡은 범위 | 분산 시스템 통합 모니터링 플랫폼 | 이시영"
+	description="분산 시스템 통합 모니터링 플랫폼의 전체 구조와 본인이 맡은 범위입니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '분산 시스템 통합 모니터링 플랫폼', href: '/jungle/monitoring' },
+	]}
+	current="시스템 구조와 맡은 범위"
+	wide
+>
+	<header>
+		<p class="eyebrow">분산 시스템 통합 모니터링 플랫폼 | 2단계</p>
+		<h1>시스템 구조와 맡은 범위</h1>
+		<p class="lead">
+			고객 서비스에 심은 SDK가 보낸 데이터는 수집, 스트림 처리, 저장, 조회를 거쳐 화면에 나옵니다. 이 가운데 제가 맡은
+			곳은 마지막 단계인 프론트엔드와, 관측 데이터와 따로 떨어진 인증 서버입니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			색을 칠한 상자가 제가 맡은 프론트엔드, 인증 서버, 인증 서버의 데이터베이스입니다. 색이 없는 상자는 백엔드
+			팀원이 구현했습니다.
+		</p>
+		<RoughDiagram width={865} height={490} nodes={nodes} edges={edges} title="SDK에서 화면까지 이어지는 데이터 흐름과 본인이 맡은 범위" />
+		<p>
+			프론트엔드는 두 가지 길로 데이터를 받습니다. 메트릭, 트레이스, 일반 로그는 조회 API를 주기적으로 다시 부르는
+			폴링으로 받고, 에러 로그는 에러 스트림 서버가 Socket.IO로 밀어 주는 것을 받습니다. 로그인과 사용자 정보, SLO와
+			웹훅 설정은 인증 서버에 쿠키를 실어 요청합니다.
+		</p>
+	</section>
+
+	<section class="flow-step">
+		<h3>배포 구성</h3>
+		<p>
+			아래는 팀이 최종 발표에 사용한 아키텍처 그림입니다. 오른쪽이 모니터링 플랫폼이고, 왼쪽은 SDK를 붙여 데이터를
+			보내는 데모 서비스입니다. 사용자는 Amplify로 배포한 화면에 접속하고, 화면은 로드 밸런서를 거쳐 조회 API, 에러
+			스트림, 인증 API를 부릅니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/jungle/monitoring/architecture.jpg" alt="데모 서비스와 모니터링 플랫폼의 AWS 배포 구성을 그린 아키텍처 그림" loading="lazy" />
+			<figcaption>최종 발표에 사용한 아키텍처 그림</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step">
+		<h3>인증 서버를 따로 둔 구조</h3>
+		<p>
+			인증 서버는 관측 데이터를 다루는 백엔드와 저장소가 겹치지 않습니다. 관측 데이터는 Kafka와 Elasticsearch로 흐르고,
+			사용자, OAuth 계정, 세션, SLO 정책, 웹훅 설정은 인증 서버의 PostgreSQL 하나에 들어갑니다. 인증 서버의 Prisma
+			스키마는 PostgreSQL만 가리킵니다.
+		</p>
+		<p>
+			처음에는 로그인 처리를 Next.js의 API 라우트 안에 두고 그 안에서 데이터베이스에 접속했습니다. 이후 NestJS
+			서버를 따로 만들어 로그인 처리를 옮겼고, SLO와 웹훅 설정도 이 서버에 두었습니다. 서버를 나눈 대가로 서비스 사이 호출에
+			CORS와 쿠키 설정이 필요해졌고, 배포하고 운영할 대상이 하나 늘었습니다.
+		</p>
+	</section>
+
+	<section class="flow-step">
+		<h3>맡은 범위</h3>
+		<ul class="bullets">
+			<li>프론트엔드: 서비스 상세의 개요, 리소스, 요청 추적, 로그 화면과 조회 API 연결, 트레이스 그래프, 로그 그룹화, 실시간 에러 알림, SLO 알림 화면을 구현했습니다.</li>
+			<li>인증 서버: GitHub, Google OAuth 로그인, JWT 발급과 검증, Refresh 토큰 회전, 사용자, SLO, 웹훅 API를 구현했습니다.</li>
+			<li>배포: 프론트엔드를 AWS Amplify에 올리고, 인증 서버를 Docker 이미지로 만들어 ECS Fargate에 배포한 뒤 RDS의 PostgreSQL에 연결했습니다.</li>
+		</ul>
+		<p>수집 서버, Kafka 스트림 처리, 집계와 캐시, 조회 API, SDK는 백엔드 팀원이 맡았습니다.</p>
+	</section>
+</Base>

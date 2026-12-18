@@ -1,0 +1,124 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+import pointerCode from '../../../snippets/jungle-data-structures-c-pointer-params.c?raw';
+import pointerRun from '../../../snippets/jungle-data-structures-c-pointer-run.txt?raw';
+import llCode from '../../../snippets/jungle-data-structures-ll-insert-sorted.c?raw';
+import llRun from '../../../snippets/jungle-data-structures-ll-run.txt?raw';
+import sqCode from '../../../snippets/jungle-data-structures-sq-balanced.c?raw';
+import sqRun from '../../../snippets/jungle-data-structures-sq-run.txt?raw';
+import btCode from '../../../snippets/jungle-data-structures-bt-identical.c?raw';
+import btRun from '../../../snippets/jungle-data-structures-bt-run.txt?raw';
+import bstCode from '../../../snippets/jungle-data-structures-bst-level-order.c?raw';
+import bstRun from '../../../snippets/jungle-data-structures-bst-run.txt?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'c', x: 20, y: 40, w: 160, h: 84, lines: ['① C 문법 연습', '포인터, extern'], steps: [1], tone: 'accent' as const },
+	{ id: 'll', x: 210, y: 40, w: 160, h: 84, lines: ['② 연결 리스트', '7문제'], steps: [2] },
+	{ id: 'sq', x: 400, y: 40, w: 160, h: 84, lines: ['③ 스택과 큐', '7문제'], steps: [3] },
+	{ id: 'bt', x: 590, y: 40, w: 160, h: 84, lines: ['④ 이진 트리', '8문제'], steps: [4] },
+	{ id: 'bst', x: 780, y: 40, w: 160, h: 84, lines: ['⑤ 이진 탐색 트리', '5문제'], steps: [5], tone: 'warn' as const },
+];
+const edges = [
+	{ points: [[180, 82], [210, 82]] as P[] },
+	{ points: [[370, 82], [400, 82]] as P[] },
+	{ points: [[560, 82], [590, 82]] as P[] },
+	{ points: [[750, 82], [780, 82]] as P[] },
+];
+---
+
+<Base
+	title="C 자료구조 문제 풀이 | 자료구조와 레드블랙트리 | 이시영"
+	description="크래프톤 정글 5주차에 C로 연결 리스트, 스택과 큐, 트리 문제를 푼 기록입니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '자료구조와 레드블랙트리', href: '/jungle/data-structures' },
+	]}
+	current="C 자료구조 문제 풀이"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>C 자료구조 문제 풀이</h1>
+		<p class="lead">
+			5주차 과제는 갈래별 문제지와 C 파일의 틀을 받아, 비어 있는 함수 본문을 채우는 방식입니다. 노드를 넣고 빼는
+			기본 함수는 틀에 들어 있고, 문제마다 그 함수를 조합해 요구한 동작을 만듭니다. 연결 리스트, 스택과 큐, 이진
+			트리, 이진 탐색 트리 순서로 27문제를 풀었습니다.
+		</p>
+		<p class="lead">
+			아래 실행 결과는 풀이 파일을 로컬에서 gcc로 컴파일해 실행한 출력입니다. 프로그램이 메뉴 번호를 입력받는
+			방식이라 입력을 <code>printf</code>로 넘기고, 결과가 담긴 줄만 <code>grep</code>으로 추렸습니다.
+		</p>
+		<nav>
+			<a class="link-button" href="https://github.com/ThisTimeNull/c-data-structures" target="_blank" rel="noopener"
+				>GitHub <span aria-hidden="true">↗</span></a
+			>
+		</nav>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			문제지가 권하는 순서대로 풀었습니다. 스택과 큐는 연결 리스트 위에 올려 만들고, 트리 문제는 다시 그 스택과
+			큐를 사용하므로 앞 갈래가 뒤 갈래의 재료가 됩니다.
+		</p>
+		<RoughDiagram width={960} height={150} nodes={nodes} edges={edges} title="5주차에 푼 순서" />
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>C 문법 연습</h3>
+		<p>
+			문제를 풀기 전에 배열, 포인터, <code>extern</code>, <code>static</code>, 헤더와 소스 파일 나누기를 작은
+			프로그램으로 하나씩 확인했습니다. 아래는 함수가 값 두 개를 돌려줘야 할 때 포인터 인자로 결과를 받아 오는
+			연습입니다.
+		</p>
+		<CodeBlock code={pointerCode} lang="c" label="포인터 인자로 최댓값과 최솟값 받기" />
+		<CodeBlock code={pointerRun} lang="text" label="실행 결과" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>연결 리스트: 정렬된 자리에 넣기</h3>
+		<p>
+			연결 리스트 1번은 오름차순을 지키며 값을 넣고, 들어간 위치를 돌려주는 함수입니다. 앞에서부터 넣을 값보다 작은
+			노드를 지나치며 위치를 세고, 같은 값이 이미 있으면 넣지 않고 -1을 돌려줍니다. 실제로 노드를 잇는 일은 틀에
+			있는 <code>insertNode</code>에 맡깁니다.
+		</p>
+		<CodeBlock code={llCode} lang="c" label="연결 리스트 1번" />
+		<CodeBlock code={llRun} lang="text" label="실행 결과: 5, 3, 8, 4를 차례로 넣기" />
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>스택과 큐: 괄호 짝 검사</h3>
+		<p>
+			스택과 큐 7번은 <code>()[]{'{}'}</code>로 이뤄진 식의 괄호 짝이 맞는지 검사합니다. 여는 괄호는 스택에 넣고, 닫는
+			괄호를 만나면 스택 맨 위가 같은 종류의 여는 괄호인지 확인하고 꺼냅니다. 끝까지 읽은 뒤 스택이 비어 있어야
+			짝이 맞는 식입니다.
+		</p>
+		<CodeBlock code={sqCode} lang="c" label="스택과 큐 7번" />
+		<CodeBlock code={sqRun} lang="text" label="실행 결과" />
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>이진 트리: 두 트리가 같은지 확인하기</h3>
+		<p>
+			이진 트리 1번은 두 트리의 모양과 값이 모두 같은지 재귀로 확인합니다. 둘 다 비었으면 같고, 한쪽만 비었거나 값이
+			다르면 다릅니다. 여기까지 통과하면 왼쪽 서브트리끼리, 오른쪽 서브트리끼리 다시 확인합니다. 이 풀이를 5주차
+			시험에 냈고, <a href="/jungle/data-structures/identical-talk">발표</a>도 이 문제로 했습니다.
+		</p>
+		<CodeBlock code={btCode} lang="c" label="이진 트리 1번" />
+		<CodeBlock code={btRun} lang="text" label="실행 결과: 같은 트리 두 개, 그리고 값 하나가 다른 트리" />
+	</section>
+
+	<section class="flow-step" id="step-5">
+		<h3><span class="step">5</span>이진 탐색 트리: 큐로 레벨 순서 순회</h3>
+		<p>
+			이진 탐색 트리 1번은 트리를 위에서 아래로, 같은 높이에서는 왼쪽에서 오른쪽으로 출력합니다. 루트를 큐에 넣고,
+			큐에서 노드를 꺼낼 때마다 값을 출력한 뒤 왼쪽과 오른쪽 자식을 큐에 넣습니다. 3주차에 Python으로 풀던 BFS를 C의
+			포인터와 직접 만든 큐로 옮긴 형태입니다.
+		</p>
+		<CodeBlock code={bstCode} lang="c" label="이진 탐색 트리 1번" />
+		<CodeBlock code={bstRun} lang="text" label="실행 결과: 20, 15, 50, 10, 18, 25, 80을 차례로 넣기" />
+	</section>
+</Base>

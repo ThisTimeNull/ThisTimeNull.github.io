@@ -1,0 +1,113 @@
+---
+import Base from '../../../layouts/Base.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'a', x: 10, y: 30, w: 190, h: 84, lines: ['① 주소', 'MAC, IP, 호스트 이름'], steps: [1] },
+	{ id: 'b', x: 230, y: 30, w: 190, h: 84, lines: ['② 포트', '프로세스 구분'], steps: [2] },
+	{ id: 'c', x: 450, y: 30, w: 190, h: 84, lines: ['③ 듣기 소켓', 'socket, bind, listen'], steps: [3], tone: 'accent' as const },
+	{ id: 'd', x: 670, y: 30, w: 180, h: 84, lines: ['④ 반복문', 'accept, doit, Close'], steps: [4], tone: 'warn' as const },
+];
+const edges = [
+	{ points: [[200, 72], [230, 72]] as P[] },
+	{ points: [[420, 72], [450, 72]] as P[] },
+	{ points: [[640, 72], [670, 72]] as P[] },
+];
+---
+
+<Base
+	title="발표: Tiny 서버 큰 흐름 잡아내기 | 이시영"
+	description="네트워크 주소에서 Tiny 서버의 함수 호출 순서까지 정리한 발표입니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '웹 서버와 프록시 구현', href: '/jungle/web-server' },
+	]}
+	current="발표: Tiny 서버 큰 흐름 잡아내기"
+>
+	<header>
+		<p class="eyebrow">발표 | 2025.09 | 자료 제작과 발표</p>
+		<h1>발표: Tiny 서버 큰 흐름 잡아내기</h1>
+		<p class="lead">
+			웹 서버 과제를 하는 주에 "Tiny 서버 큰 흐름 잡아내기"라는 제목으로 발표했습니다. 코드를 한 줄씩 읽기 전에,
+			요청 하나가 어떤 주소를 거쳐 서버의 어느 함수에 닿는지 전체 그림을 먼저 잡는 것이 목적입니다. 자료의 부제는
+			"이론"이고, 16장으로 구성했습니다.
+		</p>
+	</header>
+
+	<article class="case">
+		<h3>설명한 내용</h3>
+		<p>
+			앞쪽 절반은 네트워크에서 상대를 찾는 주소를 계층별로 다뤘습니다. 뒤쪽 절반은 Tiny 서버의 <code>main</code>{' '}
+			함수가 부르는 함수를 순서대로 하나씩 짚었습니다.
+		</p>
+
+		<h3>설명 방식</h3>
+		<p>
+			같은 그림을 여러 장에 걸쳐 반복해 보여 주면서, 장마다 화살표나 함수 이름을 하나씩 더했습니다. 주소를 설명할
+			때는 터미널에서 직접 실행한 도메인 조회 결과와 브라우저 화면을 넣어, 호스트 이름과 IP 주소가 같은 곳을
+			가리킨다는 점을 보여 줬습니다.
+		</p>
+	</article>
+
+	<section class="flow-step">
+		<h3>발표 흐름</h3>
+		<p>바깥의 넓은 개념에서 시작해 서버 코드의 반복문까지 좁혀 갔습니다.</p>
+		<RoughDiagram width={860} height={140} nodes={nodes} edges={edges} title="발표에서 다룬 순서" />
+		<figure class="shot">
+			<img src="/images/jungle/web-server/deck-tiny-01.jpg" alt="발표 자료 표지: Tiny 서버 큰 흐름 잡아내기" loading="lazy" />
+			<figcaption>발표 자료 표지입니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>장치를 찾는 주소</h3>
+		<p>
+			LAN은 공유기로 연결된 사무실 규모의 네트워크이고, 같은 네트워크 안의 장치는 MAC 주소로 구분한다고
+			설명했습니다. WAN은 도시와 국가 규모의 네트워크이고, 전 세계의 장치는 IP 주소로 구분합니다. 이어서 도메인을
+			조회한 결과를 보여 주며 호스트 이름 하나에 IP 주소 여러 개가 연결돼 있고, 사람은 호스트 이름으로, 컴퓨터는 IP
+			주소로 같은 곳을 찾는다고 설명했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>프로세스를 찾는 포트</h3>
+		<p>
+			IP 주소로 장치까지 찾아가도, 그 장치에서 실행 중인 여러 프로그램 가운데 어느 것에 전달할지는 알 수 없습니다.
+			전송 계층의 TCP가 포트 번호로 프로세스를 구분한다는 점을 게임, 화상 통화, 웹 브라우저가 각자 다른 포트로
+			통신하는 그림으로 설명했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>듣기 소켓 열기</h3>
+		<p>
+			여기서부터 Tiny 서버의 코드로 넘어갑니다. <code>curl</code>이나 <code>telnet</code>으로 요청을 보내는
+			클라이언트를 왼쪽에, 서버의 함수들을 오른쪽에 그렸습니다. <code>main</code>이 가장 먼저 부르는{' '}
+			<code>Open_listenfd</code> 안에서 <code>socket</code>, <code>bind</code>, <code>listen</code>이 차례로 불린다는
+			점을 짚었습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/jungle/web-server/deck-tiny-11.jpg" alt="발표 자료: Open_listenfd 안의 socket, bind, listen" loading="lazy" />
+			<figcaption><code>Open_listenfd</code>가 감싸고 있는 세 함수를 펼쳐 보여 준 슬라이드입니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>연결을 받아 처리하는 반복문</h3>
+		<p>
+			<code>accept</code>, <code>doit</code>, <code>Close</code>를 빨간 상자로 묶어 무한 반복문이라고 표시했습니다.{' '}
+			<code>doit</code> 안에서는 요청 헤더를 읽고, 주소를 해석하고, 정적 콘텐츠나 동적 콘텐츠를 돌려주는 함수를
+			부른다고 설명했습니다. 마지막 장에서는 <code>Close</code>에서 <code>accept</code>로 돌아가는 화살표를 그려,
+			연결 하나를 끝내야 다음 연결을 받는 반복 서버라는 점으로 마무리했습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/jungle/web-server/deck-tiny-13.jpg" alt="발표 자료: doit 안에서 부르는 함수들" loading="lazy" />
+			<figcaption><code>doit</code>이 부르는 함수를 펼쳐 보여 준 슬라이드입니다.</figcaption>
+		</figure>
+		<figure class="shot">
+			<img src="/images/jungle/web-server/deck-tiny-15.jpg" alt="발표 자료: Close에서 accept로 돌아가는 반복" loading="lazy" />
+			<figcaption>연결을 닫고 다시 <code>accept</code>로 돌아가는 흐름을 그린 마지막 그림입니다.</figcaption>
+		</figure>
+	</section>
+</Base>

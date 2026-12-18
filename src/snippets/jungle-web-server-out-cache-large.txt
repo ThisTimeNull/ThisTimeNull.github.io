@@ -1,0 +1,8 @@
+# sample.mpg(548,754바이트) 1번째 요청
+$ curl -s -m 5 -o /dev/null -w '%{http_code} %{size_download}바이트' -x http://localhost:18083 http://localhost:18080/sample.mpg
+200 548754바이트
+
+# sample.mpg(548,754바이트) 2번째 요청
+$ curl -s -m 5 -o /dev/null -w '%{http_code} %{size_download}바이트' -x http://localhost:18083 http://localhost:18080/sample.mpg
+200 102306바이트
+

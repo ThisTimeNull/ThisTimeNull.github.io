@@ -1,0 +1,10 @@
+# 순차 처리 프록시(18081번 포트)에 요청을 보내지 않는 연결을 하나 먼저 붙여 둔 상태
+$ curl -s -m 3 -o /dev/null -w '%{http_code} %{time_total}s' -x http://localhost:18081 http://localhost:18080/home.html
+000 3.005594s
+curl 종료 코드: 28
+
+# 동시 처리 프록시(18082번 포트)에 요청을 보내지 않는 연결을 하나 먼저 붙여 둔 상태
+$ curl -s -m 3 -o /dev/null -w '%{http_code} %{time_total}s' -x http://localhost:18082 http://localhost:18080/home.html
+200 0.011519s
+curl 종료 코드: 0
+

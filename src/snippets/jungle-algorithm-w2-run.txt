@@ -1,0 +1,10 @@
+$ python3 9935.py
+> mirkovC4nizCC44
+> C4
+mirkovniz
+
+$ python3 9935.py
+> 12ab112ab2ab
+> 12ab
+FRULA
+

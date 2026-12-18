@@ -1,0 +1,113 @@
+---
+import Base from '../../../layouts/Base.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'a', x: 10, y: 30, w: 190, h: 84, lines: ['각자 구현', '자기 폴더의 mm.c'] },
+	{ id: 'b', x: 230, y: 30, w: 190, h: 84, lines: ['PR 올리기', '함수 단위로 나눠서'], tone: 'accent' as const },
+	{ id: 'c', x: 450, y: 30, w: 190, h: 84, lines: ['리뷰와 답변', '코드 줄에 댓글'], tone: 'warn' as const },
+	{ id: 'd', x: 670, y: 30, w: 180, h: 84, lines: ['승인 뒤 병합', '기록으로 남음'] },
+];
+const edges = [
+	{ points: [[200, 72], [230, 72]] as P[] },
+	{ points: [[420, 72], [450, 72]] as P[] },
+	{ points: [[640, 72], [670, 72]] as P[] },
+];
+---
+
+<Base
+	title="GitHub PR 기반 코드 리뷰 운영과 회고 | 이시영"
+	description="메모리 할당기 과제 주차에 팀의 코드 리뷰를 GitHub PR로 진행하고 장단점을 정리해 발표했습니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '동적 메모리 할당기 구현', href: '/jungle/malloc' },
+	]}
+	current="GitHub PR 기반 코드 리뷰 운영과 회고"
+>
+	<header>
+		<p class="eyebrow">팀 운영 | 2025.08 | 저장소 관리, 리뷰, 회고 발표</p>
+		<h1>GitHub PR 기반 코드 리뷰 운영과 회고</h1>
+		<p class="lead">
+			메모리 할당기 과제를 하는 주에, 팀이 서로의 코드를 보는 방식을 GitHub PR 리뷰로 진행했습니다. 주차 끝에는 이
+			방식의 좋았던 점과 보완할 점을 제 관점에서 정리해 발표했습니다.
+		</p>
+	</header>
+
+	<article class="case">
+		<h3>배경</h3>
+		<p>
+			발표는 "코어타임에 코드를 같이 보는 게 유효한 전략일까?"라는 질문에서 출발합니다. 코어타임은 팀이 모여 함께
+			공부하는 시간입니다. 이 시간에 서로의 코드까지 함께 보면 교재 내용을 다룰 시간이 줄어듭니다.
+		</p>
+
+		<h3>목표</h3>
+		<p>코드 리뷰를 코어타임에서 떼어 내, 코어타임에는 CS:APP 교재 내용에만 집중하고 코드는 각자 편한 시간에 살펴보는 것입니다.</p>
+
+		<h3>역할</h3>
+		<p>
+			팀 저장소를 만들어 세 명의 폴더를 나누고, 제 구현을 함수 단위의 PR로 올렸습니다. 팀원의 PR을 리뷰하고, 제 PR에
+			달린 질문에 답했습니다. 주차 끝에 회고를 발표 자료로 정리했습니다.
+		</p>
+	</article>
+
+	<section class="flow-step">
+		<h3>진행 방식</h3>
+		<p>
+			세 명이 저장소 하나에 각자 폴더를 두고 따로 구현했습니다. 구현한 만큼 PR을 올리면 다른 팀원이 코드 줄에 댓글로
+			질문과 의견을 남기고, 승인한 뒤 병합했습니다. 한 주 동안 PR 11개를 병합했습니다.
+		</p>
+		<RoughDiagram width={860} height={140} nodes={nodes} edges={edges} title="한 주 동안 반복한 PR 리뷰 흐름" />
+		<figure class="shot">
+			<img src="/images/jungle/malloc/deck-review-02.jpg" alt="발표 자료: 코어타임에 코드를 같이 보는 게 유효한 전략일까?" loading="lazy" />
+			<figcaption>발표 자료의 첫 질문입니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>좋았던 점</h3>
+		<p>발표 자료에는 팀 전체의 의견이 아니라 제 의견이라고 밝히고 세 가지를 적었습니다.</p>
+		<ul class="bullets">
+			<li>
+				질문에 답하면서 지식을 얻었습니다. 힙을 늘릴 때 왜 요청 크기와 <code>CHUNKSIZE</code> 가운데 큰 값을
+				쓰는지 묻는 리뷰가 달렸고, 답을 쓰면서 작은 요청마다 힙을 조금씩 늘리면 확장을 계속 반복하게 된다는 점과
+				운영체제의 페이지 크기를 정리했습니다.
+			</li>
+			<li>코어타임에는 교재 내용에만 집중했습니다. 할 일만 하고 끝낼 수 있었습니다.</li>
+			<li>
+				기록이 남았습니다. 커밋 기록과 토론 내용이 남으니 커밋 메시지와 코드 품질에 계속 신경 쓰게 됐습니다.
+			</li>
+		</ul>
+		<figure class="shot">
+			<img src="/images/jungle/malloc/deck-review-06.jpg" alt="발표 자료에 실은 PR 리뷰 답변" loading="lazy" />
+			<figcaption>발표 자료에 실은 답변입니다. 리뷰 질문에 답하려고 힙 확장 단위를 다시 따져 봤습니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>보완할 점</h3>
+		<ul class="bullets">
+			<li>
+				리뷰를 어느 정도까지 봐 줘야 하는지 기준이 모호했습니다. 꼼꼼히 볼지 가볍게 보고 넘길지에 따라 개인 공부
+				시간이 달라지는데, 이 기준을 정하기 어려웠습니다.
+			</li>
+			<li>
+				사람마다 진도가 달라 PR을 확인하는 속도도 달랐습니다. PR 확인이 늦어지면서 약 이틀 동안 커밋을 올리지
+				못했습니다.
+			</li>
+			<li>Git과 GitHub를 처음 쓰는 사람은 초기에 적응하는 시간이 걸려 부담이 될 수 있다고 봤습니다.</li>
+		</ul>
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>결론</h3>
+		<p>
+			코드 리뷰와 코어타임을 나눈 덕분에 각자 자기 속도로 코드를 살펴볼 수 있어 좋았다고 결론 냈습니다. 보완할 점은
+			대부분 번거로움에서 나오는데, 번거로움을 단점이라고 하기는 어렵다고 정리했습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/jungle/malloc/deck-review-19.jpg" alt="발표 자료의 결론 슬라이드" loading="lazy" />
+			<figcaption>발표 자료의 결론 슬라이드입니다.</figcaption>
+		</figure>
+	</section>
+</Base>

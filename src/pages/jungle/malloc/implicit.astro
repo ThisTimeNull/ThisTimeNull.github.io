@@ -1,0 +1,141 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+import macroCode from '../../../snippets/jungle-malloc-macros-implicit.c?raw';
+import initCode from '../../../snippets/jungle-malloc-init.c?raw';
+import coalesceCode from '../../../snippets/jungle-malloc-coalesce-implicit.c?raw';
+import firstCode from '../../../snippets/jungle-malloc-fit-first.c?raw';
+import placeCode from '../../../snippets/jungle-malloc-place-implicit.c?raw';
+import mallocCode from '../../../snippets/jungle-malloc-malloc.c?raw';
+import bestCode from '../../../snippets/jungle-malloc-fit-best.c?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'pad', x: 10, y: 50, w: 80, h: 84, lines: ['패딩', '0'] },
+	{ id: 'ph', x: 90, y: 50, w: 100, h: 84, lines: ['프롤로그', '헤더 8/1'], steps: [1] },
+	{ id: 'pf', x: 190, y: 50, w: 100, h: 84, lines: ['프롤로그', '푸터 8/1'], steps: [1] },
+	{ id: 'h', x: 290, y: 50, w: 100, h: 84, lines: ['헤더', '크기/할당'], tone: 'accent' as const },
+	{ id: 'p', x: 390, y: 50, w: 180, h: 84, lines: ['payload', '사용자가 쓰는 공간'] },
+	{ id: 'f', x: 570, y: 50, w: 100, h: 84, lines: ['푸터', '크기/할당'], tone: 'accent' as const },
+	{ id: 'n', x: 670, y: 50, w: 80, h: 84, lines: ['다음', '블록'] },
+	{ id: 'e', x: 750, y: 50, w: 100, h: 84, lines: ['에필로그', '헤더 0/1'], steps: [1] },
+];
+const edges = [{ points: [[390, 170], [390, 138]] as P[], label: 'bp: 블록 포인터가 가리키는 곳', labelAt: [390, 190] as P }];
+const notes = [{ x: 430, y: 30, text: '블록 하나' }];
+---
+
+<Base
+	title="암묵적 가용 리스트 할당기 | 이시영"
+	description="헤더와 푸터로 블록을 구분하고 힙 전체를 훑어 빈 블록을 찾는 할당기입니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '동적 메모리 할당기 구현', href: '/jungle/malloc' },
+	]}
+	current="암묵적 가용 리스트 할당기"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>암묵적 가용 리스트 할당기</h1>
+		<p class="lead">
+			처음 만든 할당기는 빈 블록의 목록을 따로 두지 않습니다. 모든 블록의 앞뒤에 크기와 할당 여부를 적어 두고, 힙의
+			처음부터 블록 크기만큼 건너뛰며 빈 블록을 찾습니다. 블록들이 크기 정보로만 이어져 있어 암묵적 가용 리스트라고
+			부릅니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			블록은 헤더, payload, 푸터로 이루어집니다. 헤더와 푸터는 4바이트이고 같은 값을 담습니다. 블록 크기는 8의
+			배수라 아래 3비트가 늘 0이므로, 가장 아래 비트에 할당 여부를 함께 적습니다. 힙의 맨 앞에는 프롤로그 블록을,
+			맨 뒤에는 에필로그 헤더를 두어 힙의 경계를 표시합니다.
+		</p>
+		<RoughDiagram width={860} height={205} nodes={nodes} edges={edges} notes={notes} title="암묵적 가용 리스트의 힙 구조" />
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>매크로와 힙 초기화</h3>
+		<p>
+			헤더를 읽고 쓰는 일, 블록 포인터에서 헤더와 푸터의 위치를 구하는 일, 앞뒤 블록으로 건너가는 일을 매크로로
+			먼저 정의했습니다. <code>PREV_BLKP</code>는 바로 앞 블록의 푸터에서 크기를 읽어 앞 블록으로 건너갑니다. 푸터를
+			두는 이유가 이것입니다.
+		</p>
+		<CodeBlock code={macroCode} lang="c" />
+		<p>
+			<code>mm_init</code>은 워드 4개를 받아 패딩, 프롤로그 헤더와 푸터, 에필로그 헤더를 적습니다. 이어서{' '}
+			<code>extend_heap</code>으로 힙을 4,096바이트 늘려 첫 가용 블록을 만듭니다. <code>extend_heap</code>은 새로
+			받은 공간에 가용 블록의 헤더와 푸터를 적고, 그 뒤에 에필로그 헤더를 다시 적습니다.
+		</p>
+		<CodeBlock code={initCode} lang="c" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>해제와 병합</h3>
+		<p>
+			<code>mm_free</code>는 헤더와 푸터의 할당 비트를 0으로 바꾸고 <code>coalesce</code>를 부릅니다.{' '}
+			<code>coalesce</code>는 앞 블록의 푸터와 뒤 블록의 헤더를 읽어 네 가지 경우로 나눕니다. 앞뒤가 모두 할당돼
+			있으면 그대로 두고, 한쪽이나 양쪽이 비어 있으면 크기를 더해 하나의 블록으로 합칩니다. 블록을 해제할 때마다
+			바로 합치므로 빈 블록 두 개가 나란히 남지 않습니다.
+		</p>
+		<CodeBlock code={coalesceCode} lang="c" />
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>탐색과 배치</h3>
+		<p>
+			<code>mm_malloc</code>은 요청 크기에 헤더와 푸터 8바이트를 더하고 8의 배수로 올림합니다. 가장 작은 블록은
+			16바이트입니다. 맞는 블록을 찾으면 그 자리에 배치하고, 찾지 못하면 힙을 늘려 배치합니다.
+		</p>
+		<CodeBlock code={mallocCode} lang="c" />
+		<p>
+			처음에는 first-fit으로 찾았습니다. 프롤로그부터 에필로그까지 블록을 하나씩 건너가며, 비어 있고 크기가 충분한
+			첫 블록을 돌려줍니다.
+		</p>
+		<CodeBlock code={firstCode} lang="c" />
+		<p>
+			<code>place</code>는 찾은 블록에 요청한 크기만 할당합니다. 남는 공간이 최소 블록 크기인 16바이트 이상이면 잘라서
+			새 가용 블록으로 만들고, 그보다 작으면 블록 전체를 할당합니다.
+		</p>
+		<CodeBlock code={placeCode} lang="c" />
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>best-fit 적용</h3>
+		<p>
+			이어서 best-fit을 따로 구현해 <code>mm_malloc</code>이 이 함수를 부르게 바꿨습니다. best-fit은 첫 블록에서
+			멈추지 않고 힙을 끝까지 훑어, 크기가 충분한 빈 블록 가운데 가장 작은 블록을 고릅니다. first-fit 함수는 지우지
+			않고 남겨 두어 호출하는 줄만 바꾸면 두 정책을 오갈 수 있습니다.
+		</p>
+		<CodeBlock code={bestCode} lang="c" />
+		<p>
+			두 정책의 측정값은 <a href="/jungle/malloc/measure">mdriver 측정 결과 비교</a>에 있습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="ts-1">
+		<h3>트러블슈팅: 힙을 늘린 뒤 빠뜨린 병합</h3>
+		<p>
+			처음 작성한 <code>extend_heap</code>은 새로 받은 블록의 포인터를 그대로 돌려줬습니다. 이렇게 하면 힙의 마지막
+			블록이 비어 있어도 새 블록과 합쳐지지 않아, 맞닿은 빈 블록 두 개가 따로 남습니다. <code>mm_malloc</code>을
+			구현하면서 <code>extend_heap</code>의 마지막 줄을 <code>return coalesce(bp)</code>로 고쳤습니다. 빈 블록이
+			생기는 곳은 해제와 힙 확장 두 군데이므로, 두 곳 모두 병합을 거쳐야 빈 블록이 나란히 남지 않기 때문입니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>
+				빈 블록을 찾을 때 할당된 블록까지 모두 건너가야 해서, 할당된 블록이 많을수록 <code>mm_malloc</code>이
+				느려집니다. 측정한 처리량은 초당 약 36만 건으로, 채점 기준인 초당 60만 건에 못 미쳤습니다. 이 한계는
+				다음 단계에서 빈 블록만 잇는 명시적 가용 리스트로 바꿔 풀었습니다.
+			</li>
+			<li>
+				<code>mm_realloc</code>은 과제가 준 기본 코드를 그대로 두어서, 크기를 줄이는 요청에도 새 블록을 할당하고
+				내용을 복사합니다. 명시적 가용 리스트로 바꿀 때 제자리에서 줄이는 경로를 더했습니다.
+			</li>
+		</ul>
+	</section>
+</Base>

@@ -1,0 +1,156 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+import mainCode from '../../../snippets/jungle-web-server-proxy-seq-main.c?raw';
+import doitCode from '../../../snippets/jungle-web-server-proxy-seq-doit.c?raw';
+import parseBeforeCode from '../../../snippets/jungle-web-server-proxy-parse-uri-before.c?raw';
+import parseCode from '../../../snippets/jungle-web-server-proxy-parse-uri.c?raw';
+import headerCode from '../../../snippets/jungle-web-server-proxy-header.c?raw';
+import rewriteOut from '../../../snippets/jungle-web-server-out-rewrite.txt?raw';
+import seqOut from '../../../snippets/jungle-web-server-out-proxy-seq.txt?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'client', x: 10, y: 40, w: 170, h: 90, lines: ['클라이언트', 'GET http://host:port/path'] },
+	{ id: 'parse', x: 250, y: 20, w: 220, h: 60, lines: ['② parse_uri', 'host, port, path'], steps: [2], tone: 'accent' as const },
+	{ id: 'header', x: 250, y: 100, w: 220, h: 60, lines: ['③ makeHttpHeader', 'HTTP/1.0 요청 조립'], steps: [3], tone: 'accent' as const },
+	{ id: 'server', x: 680, y: 40, w: 170, h: 90, lines: ['웹 서버', 'GET /path HTTP/1.0'] },
+];
+const edges = [
+	{ points: [[180, 65], [250, 50]] as P[], step: 1, label: '① 요청', labelAt: [212, 40] as P },
+	{ points: [[360, 80], [360, 100]] as P[] },
+	{ points: [[470, 130], [680, 100]] as P[], label: '재구성한 요청', labelAt: [575, 135] as P },
+	{ points: [[680, 60], [520, 60], [520, 180], [95, 180], [95, 130]] as P[], step: 4, label: '④ 응답을 줄 단위로 그대로 전달', labelAt: [310, 200] as P },
+];
+---
+
+<Base
+	title="순차 처리 프록시와 요청 재구성 | 이시영"
+	description="클라이언트의 요청을 받아 주소를 나누고 헤더를 다시 조립해 서버에 전달하는 프록시입니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '웹 서버와 프록시 구현', href: '/jungle/web-server' },
+	]}
+	current="순차 처리 프록시와 요청 재구성"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>순차 처리 프록시와 요청 재구성</h1>
+		<p class="lead">
+			프록시는 클라이언트의 요청을 대신 받아 서버에 전달하고, 서버의 응답을 클라이언트에게 돌려줍니다. 첫 단계에서는
+			Tiny 서버처럼 연결을 하나씩 처리하는 프록시를 만들었습니다. 이 단계의 핵심은 클라이언트가 보낸 요청을 서버가
+			받을 형태로 다시 조립하는 일입니다. 여기서 만든 함수들은 동시 처리와 캐싱 단계에서도 그대로 사용했습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			클라이언트는 프록시에게 <code>GET http://localhost:18080/home.html HTTP/1.1</code>처럼 호스트까지 포함한 주소를
+			보냅니다. 프록시는 이 주소에서 호스트, 포트, 경로를 떼어 내 서버에 연결하고, 경로만 담은 HTTP/1.0 요청을 새로
+			만들어 보냅니다.
+		</p>
+		<RoughDiagram width={860} height={215} nodes={nodes} edges={edges} title="프록시가 요청을 다시 조립해 전달하는 과정" />
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>연결을 하나씩 받는 반복문</h3>
+		<p>반복문의 구조는 Tiny 서버와 같습니다. 연결을 받아 <code>doit</code>으로 처리하고 닫은 뒤 다음 연결을 받습니다.</p>
+		<CodeBlock code={mainCode} lang="c" />
+		<p>
+			<code>doit</code>은 요청의 첫 줄을 읽어 주소를 나누고, 헤더를 조립하고, 서버에 연결해 요청을 보낸 뒤 응답을
+			중계합니다.
+		</p>
+		<CodeBlock code={doitCode} lang="c" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>주소에서 호스트, 포트, 경로 나누기</h3>
+		<p>
+			<code>parse_uri</code>는 <code>//</code> 뒤부터 호스트로 보고, <code>:</code>과 <code>/</code>의 위치로 포트와
+			경로를 나눕니다. 기본값은 80번 포트와 경로 <code>/</code>입니다. 구분 문자 자리에 잠시 문자열의 끝을 적어
+			앞부분만 복사하고, 복사한 뒤 원래 문자로 되돌립니다. 아래는 캐싱 단계에서 고친 최종 코드입니다.
+		</p>
+		<CodeBlock code={parseCode} lang="c" />
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>서버에 보낼 헤더 조립</h3>
+		<p>
+			<code>makeHttpHeader</code>는 요청 줄을 <code>GET 경로 HTTP/1.0</code>으로 새로 씁니다. 클라이언트가 보낸 헤더를
+			한 줄씩 읽어 <code>Host</code>는 그대로 두고, 없으면 주소에서 얻은 호스트로 만듭니다. 과제가 요구하는 대로{' '}
+			<code>Connection: close</code>, <code>Proxy-Connection: close</code>와 정해진 <code>User-Agent</code>를 항상
+			넣습니다.
+		</p>
+		<CodeBlock code={headerCode} lang="c" />
+		<p>
+			서버 자리에 <code>nc</code>를 두고 프록시를 거쳐 요청을 보내, 프록시가 실제로 서버에 보내는 내용을 받아
+			봤습니다. 주소가 경로만 남았고 버전이 1.0으로 바뀌었습니다. 클라이언트가 보낸 <code>Accept-Language</code>는
+			빠졌습니다.
+		</p>
+		<CodeBlock code={rewriteOut} lang="text" />
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>응답 중계</h3>
+		<p>
+			서버의 응답은 해석하지 않고 줄 단위로 읽어 읽은 바이트 수만큼 클라이언트 소켓에 씁니다. 서버가 연결을 닫아 읽을
+			내용이 없어지면 중계를 끝내고 서버 쪽 소켓을 닫습니다. Tiny 서버를 18080번, 순차 처리 프록시를 18081번 포트에
+			띄우고 프록시를 거쳐 덧셈 프로그램을 요청했습니다.
+		</p>
+		<CodeBlock code={seqOut} lang="text" />
+	</section>
+
+	<section class="flow-step" id="ts-1">
+		<h3>트러블슈팅 1: 헤더를 고르는 조건의 논리 연산자</h3>
+		<p>
+			클라이언트 헤더 가운데 <code>Connection</code>, <code>Proxy-Connection</code>, <code>User-Agent</code>를 골라
+			따로 모으는 조건문을 처음에는 세 비교를 <code>&amp;&amp;</code>로 이어 적었습니다. 한 줄이 세 이름으로 동시에
+			시작할 수는 없으므로 이 조건은 늘 거짓이 됩니다. PR에 붙은 Copilot 리뷰가 이 점을 짚었고, 셋 가운데 하나에
+			해당하면 고르도록 <code>||</code>로 고쳤습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="ts-2">
+		<h3>트러블슈팅 2: 경로를 정하지 못하는 주소 파싱</h3>
+		<p>
+			처음 작성한 <code>parse_uri</code>는 <code>:</code>이 있으면 그 뒤를 <code>sscanf</code>로 숫자와 문자열로 한
+			번에 읽었습니다.
+		</p>
+		<CodeBlock code={parseBeforeCode} lang="c" label="처음 작성한 코드" />
+		<p>
+			이 코드는 <code>http://host:8080</code>처럼 포트 뒤에 경로가 없는 주소에서 경로 변수에 아무 값도 넣지 않습니다.{' '}
+			<code>:</code>과 <code>/</code>가 모두 없는 주소도 같습니다. 초기화하지 않은 경로가 그대로 요청 줄에 들어갈 수
+			있습니다. 캐싱 단계에서 함수를 다시 작성해, 시작할 때 경로를 <code>/</code>로 정해 두고 <code>:</code>이{' '}
+			<code>/</code>보다 앞에 있을 때만 포트로 읽게 했습니다. 어떤 주소가 와도 포트와 경로에 값이 있어야 뒤따르는
+			헤더 조립과 서버 연결이 안전하기 때문입니다. 순차와 동시 처리 파일에는 처음 코드가 남아 있습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>
+				골라 모은 클라이언트 헤더를 고정 헤더 뒤에 그대로 붙여서, 서버가 받는 요청에 <code>User-Agent</code>가 두 번
+				들어가고 <code>Proxy-Connection: close</code> 뒤에 클라이언트의 <code>Proxy-Connection: Keep-Alive</code>가
+				다시 붙습니다. 위 출력에서 볼 수 있습니다. 이 세 헤더는 버리고 나머지 헤더를 전달하게 조건을 뒤집으면
+				과제의 요구와 맞습니다.
+			</li>
+			<li>
+				서버 연결에 실패하면 프로세스를 끝내는 래퍼 함수 <code>Open_clientfd</code>를 사용해서, 꺼진 서버로 가는
+				요청 하나에 프록시 전체가 종료됩니다. 바로 아래의 실패 확인 코드는 실행되지 않습니다. 주차 끝에 제출한 동시
+				처리 파일에서는 리뷰를 반영해 실패를 값으로 돌려주는 <code>open_clientfd</code>로 바꿨습니다.
+			</li>
+			<li>
+				헤더를 모으는 버퍼를 초기화하지 않고 이어 붙여서, 스택에 남아 있던 값에 따라 요청에 쓰레기 문자열이 섞일 수
+				있습니다. 버퍼의 첫 바이트를 0으로 두고 시작하면 해결할 수 있습니다.
+			</li>
+			<li>
+				요청의 메서드를 확인하지 않고 항상 GET으로 다시 써서, POST 요청도 본문 없는 GET으로 서버에 전달됩니다.
+				GET이 아닌 요청에는 501로 답하면 잘못된 전달을 막을 수 있습니다.
+			</li>
+		</ul>
+	</section>
+</Base>

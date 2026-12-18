@@ -1,0 +1,145 @@
+---
+import Base from '../../../layouts/Base.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'pre', x: 20, y: 40, w: 200, h: 104, lines: ['④ 과제 시작 전', '시스템 콜', '가상 메모리'], steps: [4] },
+	{ id: 't1', x: 250, y: 40, w: 200, h: 104, lines: ['① Threads 뒤', '스레드 구조체에', '필드를 더한 이유'], steps: [1], tone: 'accent' as const },
+	{ id: 't2', x: 480, y: 40, w: 200, h: 104, lines: ['② User Programs 뒤', '나눠서 구현한 경험', '팀 발표'], steps: [2] },
+	{ id: 't3', x: 710, y: 40, w: 200, h: 104, lines: ['③ Virtual Memory 중', '키워드 발표', '팀 안에서 돌아가며'], steps: [3] },
+];
+const edges = [
+	{ points: [[220, 92], [250, 92]] as P[] },
+	{ points: [[450, 92], [480, 92]] as P[] },
+	{ points: [[680, 92], [710, 92]] as P[] },
+];
+
+const fields = [
+	{
+		src: '/images/jungle/pintos/talk-thread-base-priority.jpg',
+		alt: '우선순위 30인 스레드 A가 락 X를 기다리고, 락을 쥔 스레드 B의 우선순위 20이 30으로 바뀌는 손그림 슬라이드',
+		caption: 'base_priority: 기부받아 우선순위가 30이 되어도 원래 값 20을 따로 적어 둡니다.',
+	},
+	{
+		src: '/images/jungle/pintos/talk-thread-waiting-lock.jpg',
+		alt: '스레드 A, B, C가 락 X, Y로 이어져 우선순위 30이 B와 C로 차례로 전달되는 손그림 슬라이드',
+		caption: 'waiting_lock: 기다리는 락의 보유자를 따라가며 우선순위 30을 B와 C에 차례로 넘깁니다.',
+	},
+	{
+		src: '/images/jungle/pintos/talk-thread-donation-list.jpg',
+		alt: '스레드 B와 C가 각각 락 X와 Y를 기다리고, 두 락을 쥔 스레드 A가 기부 목록 20, 30을 갖는 손그림 슬라이드',
+		caption: 'donation_list: 락 두 개를 쥔 A는 누가 얼마를 기부했는지 목록으로 기억합니다.',
+	},
+	{
+		src: '/images/jungle/pintos/talk-thread-donation-elem.jpg',
+		alt: '스레드 B와 C가 스레드 A의 기부 목록 안으로 들어가는 것을 보라색 화살표로 나타낸 손그림 슬라이드',
+		caption: 'donation_elem: B와 C가 A의 기부 목록에 들어갈 때 사용하는 연결 고리입니다.',
+	},
+];
+---
+
+<Base
+	title="발표와 지식 공유 | 교육용 운영체제 커널 구현 | 이시영"
+	description="교육용 운영체제 커널 구현 과제를 진행하며 동료에게 설명한 발표를 정리했습니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '교육용 운영체제 커널 구현', href: '/jungle/pintos' },
+	]}
+	current="발표와 지식 공유"
+>
+	<header>
+		<p class="eyebrow">교육용 운영체제 커널 구현 | 발표</p>
+		<h1>발표와 지식 공유</h1>
+		<p class="lead">
+			과제를 진행하는 동안 구현한 내용과 공부한 개념을 동료에게 설명했습니다. 첫 번째와 두 번째 과제를 마칠 때 발표를
+			했고, 세 번째 팀에서는 팀 안에서 개념을 돌아가며 발표하는 방식을 만들어 운영했습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>발표 흐름</h3>
+		<RoughDiagram width={930} height={180} nodes={nodes} edges={edges} title="과제 흐름에 따른 발표" />
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>스레드 구조체에 필드를 더한 이유</h3>
+		<p>
+			Threads 과제를 마치며 한 발표입니다. 부제는 "왜 이렇게 구성이 되어야 할까?"였습니다. 우선순위 기부를 구현하며
+			스레드 구조체에 더한 필드 네 개를 하나씩 떼어 설명했습니다. 필드마다 그 필드가 필요한 상황을 손그림으로 먼저
+			보여 주고, 그 필드를 사용하는 코드를 뒤에 붙였습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/jungle/pintos/talk-thread-fields.jpg" alt="스레드 구조체에 더한 필드 네 개의 코드가 있는 발표 슬라이드" loading="lazy" />
+			<figcaption>발표의 출발점인 필드 네 개</figcaption>
+		</figure>
+		{
+			fields.map((f) => (
+				<figure class="shot">
+					<img src={f.src} alt={f.alt} loading="lazy" />
+					<figcaption>{f.caption}</figcaption>
+				</figure>
+			))
+		}
+		<p>
+			구현 코드는 <a href="/jungle/pintos/threads">Threads 문서</a>에 있습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>나눠서 구현한 경험</h3>
+		<p>
+			User Programs 과제를 마치는 발표는 팀이 함께 준비했습니다. 코어타임에서 주제를 모았고, 코드 이야기 대신 협업
+			이야기를 하기로 정했습니다. 브랜치 전략, 충돌 문제, 나눠서 구현한 방식의 장점과 단점으로 네 부분을 나눠 한
+			사람씩 맡았습니다.
+		</p>
+		<p>저는 충돌 문제를 맡아 세 가지를 준비했습니다.</p>
+		<ul class="bullets">
+			<li>윈도우와 맥의 줄바꿈 방식이 CRLF와 LF로 달라서 생긴 충돌입니다.</li>
+			<li>JetBrains와 VS Code의 코드 포맷이 달라서 생긴 충돌입니다.</li>
+			<li><code>.gitignore</code> 설정 때문에 개발 컨테이너 설정 폴더가 저장소에서 사라진 일입니다.</li>
+		</ul>
+		<p>
+			앞의 두 문제를 어떻게 풀었는지는 <a href="/jungle/pintos/lead">프로젝트 리드와 이슈 관리</a> 문서에 있습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>팀 안에서 돌아가며 한 키워드 발표</h3>
+		<p>
+			Virtual Memory 과제에서는 구현과 함께 개념 발표를 이어 갔습니다. 공부할 키워드를 이슈로 만들어 세 사람이
+			나눠 맡고 코어타임에서 서로에게 발표했습니다. 발표 기준은 이슈에 이렇게 적었습니다.
+		</p>
+		<ul class="bullets">
+			<li>자료를 정리했다는 글이 아니라, 팀원이 그 주제를 하나도 공부하지 않았다고 가정하고 설명하는 내용을 가져옵니다.</li>
+			<li>보기 좋게 정리한 글보다 생각의 흐름을 따라가는 글, 듣는 사람이 이해하기 좋은 구조의 글을 가져옵니다.</li>
+			<li>과제 코드와 최대한 연결해서 준비합니다.</li>
+		</ul>
+		<p>
+			세 차례에 걸쳐 열 개 키워드를 발표했습니다. 저는 Virtual Memory, Page Fault, Anonymous Page, Direct Memory
+			Access를 맡았고, Page Fault는 소스 코드를 따라가며 설명했습니다. 팀원은 Page Table, Swap Disk, Lazy Loading, TLB,
+			Page Replacement Policy, File-backed Page를 맡았습니다. 커밋 메시지 작성법도 코어타임에서 따로 설명했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>과제 시작 전에 한 개념 발표</h3>
+		<p>
+			과제를 시작하기 전 주차에도 같은 주제의 개념을 발표했습니다. 시스템 콜 발표의 부제는 "아직 시스템 콜이 뭔지 잘
+			감이 안 오는 사람들을 위해서"였습니다. 시스템 콜이 무엇이고 왜 필요한지, 응용 프로그램이 <code>open</code>을
+			부르면 유저 모드에서 커널 모드로 넘어가 어떤 순서로 처리되는지를 설명했습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/jungle/pintos/talk-syscall-definition.jpg" alt="시스템 콜을 커널이 제공하는 서비스에 응용 프로그램이 접근하게 하는 인터페이스라고 정의한 발표 슬라이드" loading="lazy" />
+			<figcaption>시스템 콜 발표의 정의 슬라이드</figcaption>
+		</figure>
+		<p>
+			가상 메모리 발표는 논리 주소와 MMU에서 시작해 스와핑, 연속 메모리 할당의 두 가지 문제, 페이징, 페이지 테이블과
+			TLB, 계층적 페이징, 요구 페이징 순서로 설명했습니다. 앞 기술의 문제점을 짚고 다음 기술로 넘어가는 순서입니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/jungle/pintos/talk-vm-demand-paging.jpg" alt="처음부터 모든 페이지를 적재하지 않고 요구되는 페이지만 적재하는 요구 페이징을 설명한 발표 슬라이드" loading="lazy" />
+			<figcaption>가상 메모리 발표의 요구 페이징 슬라이드. 세 번째 과제의 지연 로딩이 이 개념입니다.</figcaption>
+		</figure>
+	</section>
+</Base>

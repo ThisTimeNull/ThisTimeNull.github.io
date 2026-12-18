@@ -1,0 +1,89 @@
+---
+import Base from '../../../layouts/Base.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'study', x: 20, y: 40, w: 180, h: 84, lines: ['과제 문제 풀이', '백준, Python'], tone: 'accent' as const },
+	{ id: 'exam', x: 250, y: 40, w: 180, h: 84, lines: ['목요일 시험', '개인별 3문제'] },
+	{ id: 'pr', x: 480, y: 40, w: 180, h: 84, lines: ['PR 제출', '주차별 브랜치'] },
+	{ id: 'review', x: 710, y: 40, w: 180, h: 84, lines: ['동료 코드 리뷰', '토론 뒤 merge'], tone: 'warn' as const },
+];
+const edges = [
+	{ points: [[200, 82], [250, 82]] as P[] },
+	{ points: [[430, 82], [480, 82]] as P[] },
+	{ points: [[660, 82], [710, 82]] as P[] },
+	{ points: [[800, 124], [800, 170], [110, 170], [110, 124]] as P[], label: '다음 주차로 4번 반복', labelAt: [455, 194] as P },
+];
+
+const docs = [
+	{
+		title: '주차별 시험 풀이',
+		href: '/jungle/algorithm/weekly-exams',
+		summary: '4주 동안 목요일마다 치른 시험에서 낸 풀이를 주차별로 골라 코드와 실행 결과로 정리했습니다.',
+	},
+	{
+		title: '백준 10000번 원 영역 풀이 발표',
+		href: '/jungle/algorithm/circle-area-talk',
+		summary: '플래티넘 4 문제를 정렬, 이분 탐색, 재귀로 푼 과정을 슬라이드로 설명하고 영상으로 남겼습니다.',
+	},
+];
+---
+
+<Base
+	title="알고리즘 주차 | 크래프톤 정글 | 이시영"
+	description="크래프톤 정글 1~4주차에 Python으로 알고리즘 문제를 풀고 시험과 코드 리뷰를 거친 기록입니다."
+	crumbs={[{ label: '크래프톤 정글', href: '/jungle' }]}
+	current="알고리즘 주차"
+>
+	<header>
+		<p class="eyebrow">정글 1~4주차 | 2025.07 ~ 2025.08 | 문제 풀이, 풀이 발표</p>
+		<h1>알고리즘 주차</h1>
+		<p class="lead">
+			크래프톤 정글은 첫 4주를 "컴퓨팅 사고로의 전환" 과정으로 시작합니다. 이 기간에는 Python으로 백준 문제를 풀고,
+			매주 목요일에 시험을 봅니다. C로 자료구조와 운영체제를 구현하는 뒤 과정에 앞서 문제를 코드로 옮기는 힘을 기르는
+			단계입니다.
+		</p>
+		<p class="lead">
+			시험 답안은 주차별 브랜치에서 PR로 냅니다. 리뷰어가 PR에 의견을 남기고 작성자와 토론한 뒤에 merge하는 순서를
+			4주 동안 되풀이했습니다.
+		</p>
+	</header>
+
+	<article class="case">
+		<h3>역할</h3>
+		<p>
+			과제로 나온 백준 문제를 풀고, 매주 시험 답안 3개를 PR로 냈습니다. 과제 문제 목록은 노션 데이터베이스로 직접
+			만들어 정리했습니다. 3주차에는 백준 10000번 풀이를 슬라이드로 만들어 발표했습니다.
+		</p>
+
+		<h3>결과</h3>
+		<p>
+			4주 동안 시험 답안 12개를 냈습니다. 과제 문제는 50개였습니다. 백준 10000번(플래티넘 4) 풀이는 발표 영상으로
+			남겼습니다.
+		</p>
+	</article>
+
+	<section>
+		<h2>한 주의 흐름</h2>
+		<RoughDiagram width={910} height={215} nodes={nodes} edges={edges} title="문제 풀이에서 코드 리뷰까지 이어지는 한 주" />
+	</section>
+
+	<section>
+		<h2>문서</h2>
+		<ul>
+			{
+				docs.map((d) => (
+					<li>
+						<div>
+							<a class="item-link" href={d.href}>
+								<strong>{d.title}</strong>
+							</a>
+							<span>{d.summary}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>

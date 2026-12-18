@@ -1,0 +1,183 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+import transplantCode from '../../../snippets/jungle-data-structures-rb-transplant.c?raw';
+import eraseCode from '../../../snippets/jungle-data-structures-rb-erase.c?raw';
+import fixupCode from '../../../snippets/jungle-data-structures-rb-erase-fixup.c?raw';
+import toArrayCode from '../../../snippets/jungle-data-structures-rb-to-array.c?raw';
+import testMainCode from '../../../snippets/jungle-data-structures-rb-test-main.c?raw';
+import compileError from '../../../snippets/jungle-data-structures-rb-compile-error.txt?raw';
+import testRun from '../../../snippets/jungle-data-structures-rb-test-run.txt?raw';
+
+type P = [number, number];
+type Tone = 'accent' | 'warn' | 'plain';
+const W = 104;
+const H = 56;
+const box = (id: string, x: number, y: number, name: string, sub: string, tone: Tone = 'plain') => ({ id, x, y, w: W, h: H, lines: [name, sub], tone });
+const link = (a: { x: number; y: number }, b: { x: number; y: number }) => ({
+	points: [[a.x + W / 2, a.y + H], [b.x + W / 2, b.y]] as P[],
+});
+
+const flowNodes = [
+	{ id: 'erase', x: 20, y: 40, w: 200, h: 84, lines: ['① 노드 떼어 내기', '자식 수로 갈림'], steps: [1], tone: 'accent' as const },
+	{ id: 'check', x: 270, y: 40, w: 200, h: 84, lines: ['빠진 색 확인', '검정일 때만 복구'] },
+	{ id: 'fix', x: 520, y: 40, w: 200, h: 84, lines: ['② 검정 높이 되돌리기', '형제 색으로 갈림'], steps: [2], tone: 'warn' as const },
+	{ id: 'test', x: 770, y: 40, w: 200, h: 84, lines: ['④ 테스트', '규칙 검사, 누수 검사'], steps: [4] },
+];
+const flowEdges = [
+	{ points: [[220, 82], [270, 82]] as P[] },
+	{ points: [[470, 82], [520, 82]] as P[] },
+	{ points: [[720, 82], [770, 82]] as P[] },
+];
+
+const caseNodes = [
+	{ id: 'c1', x: 20, y: 40, w: 220, h: 104, lines: ['경우 1', '형제가 빨강', '부모를 회전해 경우 2~4로'], tone: 'warn' as const },
+	{ id: 'c2', x: 290, y: 40, w: 220, h: 104, lines: ['경우 2', '형제의 두 자식이 검정', '형제를 빨강으로, 위로 이동'] },
+	{ id: 'c3', x: 560, y: 40, w: 220, h: 104, lines: ['경우 3', '가까운 쪽 자식만 빨강', '형제를 회전해 경우 4로'] },
+	{ id: 'c4', x: 830, y: 40, w: 220, h: 104, lines: ['경우 4', '먼 쪽 자식이 빨강', '부모를 회전하고 종료'], tone: 'accent' as const },
+];
+const caseEdges = [
+	{ points: [[240, 92], [290, 92]] as P[] },
+	{ points: [[780, 92], [830, 92]] as P[] },
+	{ points: [[400, 144], [400, 190], [130, 190], [130, 144]] as P[], label: '부모에서 다시 반복', labelAt: [265, 214] as P },
+];
+
+// 경우 4: x가 부모의 왼쪽 자식일 때
+const t = {
+	p1: box('p1', 150, 50, '부모', '원래 색', 'accent'),
+	x1: box('x1', 50, 150, 'x', '검정 부족'),
+	s1: box('s1', 250, 150, '형제', '검정'),
+	r1: box('r1', 330, 250, '먼 쪽 자식', '빨강', 'warn'),
+	s2: box('s2', 680, 50, '형제', '부모의 원래 색', 'accent'),
+	p2: box('p2', 580, 150, '부모', '검정'),
+	r2: box('r2', 780, 150, '먼 쪽 자식', '검정'),
+	x2: box('x2', 520, 250, 'x', '부족 해소'),
+};
+const case4Nodes = Object.values(t).map((n) => (n.id === 's2' ? { ...n, x: n.x - 18, w: W + 36 } : n));
+const case4Edges = [
+	link(t.p1, t.x1),
+	link(t.p1, t.s1),
+	link(t.s1, t.r1),
+	link(t.s2, t.p2),
+	link(t.s2, t.r2),
+	link(t.p2, t.x2),
+	{ points: [[440, 180], [530, 180]] as P[], label: 'rotate_left(부모)', labelAt: [485, 164] as P },
+];
+const case4Notes = [
+	{ x: 202, y: 30, text: '회전 전' },
+	{ x: 732, y: 30, text: '색칠과 회전 뒤' },
+];
+---
+
+<Base
+	title="레드블랙트리 삭제와 테스트 | 자료구조와 레드블랙트리 | 이시영"
+	description="C로 구현한 레드블랙트리의 삭제, 삭제 뒤 검정 높이 복구, 테스트 실행 결과입니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '자료구조와 레드블랙트리', href: '/jungle/data-structures' },
+	]}
+	current="레드블랙트리 삭제와 테스트"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>레드블랙트리 삭제와 테스트</h1>
+		<p class="lead">
+			삭제는 삽입보다 경우가 많습니다. 노드를 떼어 내는 일 자체가 자식 수에 따라 세 갈래이고, 검정 노드가 빠지면
+			루트에서 잎까지 지나는 검정 노드의 수가 경로마다 달라져 다시 맞춰야 합니다. 이 문서는 삭제 구현과, 구현을
+			마친 뒤 테스트를 돌린 결과를 다룹니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			노드를 떼어 낸 뒤, 트리에서 실제로 빠진 색이 검정일 때만 복구 함수를 부릅니다. 빨강이 빠지면 검정 노드의 수가
+			그대로라서 손댈 것이 없습니다.
+		</p>
+		<RoughDiagram width={990} height={150} nodes={flowNodes} edges={flowEdges} title="삭제 한 번에 일어나는 일" />
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>노드 떼어 내기</h3>
+		<p>
+			한 서브트리를 다른 서브트리로 바꿔 다는 일을 <code>rbtree_transplant</code>로 따로 뺐습니다. 경계 노드 <code>nil</code>도 부모 포인터를 가지므로, 바꿔 다는 쪽이 <code>nil</code>이어도 조건 없이 부모를 적어
+			둡니다. 뒤에서 복구 함수가 <code>nil</code>의 부모를 따라 올라갈 수 있는 이유입니다.
+		</p>
+		<CodeBlock code={transplantCode} lang="c" label="서브트리 바꿔 달기" />
+		<p>
+			자식이 하나 이하이면 그 자식을 지울 노드 자리에 올립니다. 자식이 둘이면 오른쪽 서브트리에서 가장 작은 노드를
+			후계자로 골라 지울 노드 자리에 넣고, 지울 노드의 색을 물려줍니다. 이때 트리에서 실제로 빠지는 색은 후계자의
+			원래 색이므로, 그 색과 후계자 자리를 채운 노드를 기억해 두었다가 복구 함수에 넘깁니다.
+		</p>
+		<CodeBlock code={eraseCode} lang="c" label="삭제" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>검정 높이 되돌리기</h3>
+		<p>
+			빠진 자리를 채운 노드 x 쪽 경로에는 검정이 하나 모자랍니다. x가 빨강이면 검정으로 칠하면 끝나고, 검정이면
+			형제 노드의 색과 형제의 두 자식 색을 보고 네 가지 경우로 나눕니다.
+		</p>
+		<RoughDiagram width={1070} height={235} nodes={caseNodes} edges={caseEdges} title="삭제 뒤 복구의 네 가지 경우" />
+		<ul class="bullets">
+			<li>경우 1은 형제가 빨강일 때입니다. 부모를 빨강으로, 형제를 검정으로 칠하고 부모를 회전하면 형제가 검정인 상황으로 바뀝니다.</li>
+			<li>경우 2는 형제의 두 자식이 모두 검정일 때입니다. 형제를 빨강으로 칠해 양쪽 검정 수를 맞추고, 모자란 검정을 부모에게 넘겨 위에서 다시 반복합니다.</li>
+			<li>경우 3은 형제의 자식 가운데 x와 가까운 쪽만 빨강일 때입니다. 형제를 회전해 빨강 자식을 먼 쪽으로 보냅니다.</li>
+			<li>경우 4는 형제의 먼 쪽 자식이 빨강일 때입니다. 형제가 부모의 색을 물려받고, 부모와 먼 쪽 자식을 검정으로 칠한 뒤 부모를 회전합니다.</li>
+		</ul>
+		<p>
+			경우 4에서는 회전으로 x 쪽 경로에 검정인 부모가 하나 더 놓여 모자란 검정이 채워집니다. 그래서 x를 루트로
+			옮겨 반복을 끝냅니다.
+		</p>
+		<RoughDiagram width={920} height={330} nodes={case4Nodes} edges={case4Edges} notes={case4Notes} title="경우 4: x가 왼쪽 자식일 때" />
+		<p>x가 부모의 오른쪽 자식일 때는 같은 처리를 좌우만 뒤집어 적었습니다.</p>
+		<CodeBlock code={fixupCode} lang="c" label="삭제 뒤 검정 높이 되돌리기" />
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>배열로 옮기기</h3>
+		<p>
+			트리를 중위 순회하면 키가 오름차순으로 나옵니다. 왼쪽 서브트리, 현재 노드, 오른쪽 서브트리 순서로 재귀하며
+			배열에 차례로 적습니다. 다음에 적을 위치는 포인터로 넘겨 재귀 호출이 함께 올립니다.
+		</p>
+		<CodeBlock code={toArrayCode} lang="c" label="중위 순회로 배열에 옮기기" />
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>테스트</h3>
+		<p>
+			과제에 딸린 테스트는 함수 11개를 차례로 부릅니다. 넣고 찾고 지우는 기본 동작 말고도, 값을 넣은 뒤 탐색 트리의
+			순서와 색 규칙이 지켜지는지 트리를 직접 돌며 검사하고, 마지막에는 난수 10,000개를 넣었다가 모두 지웁니다.
+		</p>
+		<CodeBlock code={testMainCode} lang="c" label="테스트 진입점 (과제 제공)" />
+		<p>
+			저장소에 올린 코드는 그대로는 컴파일이 멈춥니다. 배열로 옮기는
+			함수를 인자 두 개로 정의했는데, 헤더는 배열 크기까지 인자 세 개로 선언하기 때문입니다.
+		</p>
+		<CodeBlock code={compileError} lang="text" label="올린 코드 그대로 컴파일한 결과" />
+		<p>
+			함수 정의에 세 번째 인자 <code>const size_t n</code>만 더해 선언과 맞춘 뒤 다시 컴파일하면 테스트를 모두
+			통과합니다. 다른 줄은 고치지 않았습니다. 과제의 <code>make test</code>는 valgrind로 누수를 검사하는데, 이번
+			실행은 macOS에서 했으므로 같은 일을 하는 <code>leaks</code>로 확인했습니다.
+		</p>
+		<CodeBlock code={testRun} lang="text" label="인자를 맞춘 뒤 실행한 결과" />
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>
+				배열로 옮기는 함수의 인자 개수가 헤더 선언과 달라서 컴파일이 멈추므로, 저장소에 올린 코드만으로는 테스트를
+				돌릴 수 없습니다. 삽입과 삭제 로직은 인자만 맞추면 테스트를 통과하므로, 함수 정의를 헤더와 같은 인자 세
+				개로 고쳐 올리면 해결할 수 있습니다.
+			</li>
+			<li>
+				배열로 옮길 때 배열 크기를 확인하지 않아서, 트리의 노드가 배열보다 많으면 배열 밖의 메모리에 값을 적게
+				됩니다. 테스트는 노드 수와 같은 크기의 배열을 넘기므로 드러나지 않습니다. 적을 위치가 배열 크기에 닿으면
+				순회를 멈추게 하면 막을 수 있습니다.
+			</li>
+		</ul>
+	</section>
+</Base>

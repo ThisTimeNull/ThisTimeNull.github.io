@@ -1,0 +1,117 @@
+---
+import Base from '../../../layouts/Base.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'c', x: 20, y: 40, w: 190, h: 104, lines: ['5주차', 'C 자료구조 문제', '27문제 풀이'], tone: 'accent' as const },
+	{ id: 'talk', x: 250, y: 40, w: 190, h: 104, lines: ['5주차 시험', '풀이 제출과 발표', '이진 트리 1번'] },
+	{ id: 'study', x: 480, y: 40, w: 190, h: 104, lines: ['6주차', '개념 학습 코드', '생성, 삽입, 삭제'] },
+	{ id: 'lab', x: 710, y: 40, w: 190, h: 104, lines: ['6주차', '레드블랙트리 구현', '테스트 통과 확인'], tone: 'warn' as const },
+];
+const edges = [
+	{ points: [[210, 92], [250, 92]] as P[] },
+	{ points: [[440, 92], [480, 92]] as P[] },
+	{ points: [[670, 92], [710, 92]] as P[] },
+];
+
+const docs = [
+	{
+		title: 'C 자료구조 문제 풀이',
+		href: '/jungle/data-structures/practice',
+		summary: '연결 리스트, 스택과 큐, 이진 트리, 이진 탐색 트리 문제 27개를 C로 풀었습니다. 갈래마다 풀이 하나와 실행 결과를 실었습니다.',
+	},
+	{
+		title: '이진 트리 동일성 검사 풀이 발표',
+		href: '/jungle/data-structures/identical-talk',
+		summary: '두 이진 트리가 같은지 재귀로 확인하는 함수를 조건문 하나씩 짚어 가며 설명한 발표입니다.',
+	},
+	{
+		title: '레드블랙트리 회전과 삽입',
+		href: '/jungle/data-structures/rbtree-insert',
+		summary: '경계 노드로 트리를 만들고, 회전과 삽입 뒤 색 규칙을 되돌리는 과정을 그림과 코드로 정리했습니다.',
+	},
+	{
+		title: '레드블랙트리 삭제와 테스트',
+		href: '/jungle/data-structures/rbtree-erase',
+		summary: '노드를 지운 뒤 검정 높이를 되돌리는 네 가지 경우와, 테스트를 로컬에서 실행한 결과를 실었습니다.',
+	},
+];
+---
+
+<Base
+	title="자료구조와 레드블랙트리 | 크래프톤 정글 | 이시영"
+	description="크래프톤 정글 5~6주차에 C로 자료구조 문제를 풀고 레드블랙트리를 구현한 기록입니다."
+	crumbs={[{ label: '크래프톤 정글', href: '/jungle' }]}
+	current="자료구조와 레드블랙트리"
+>
+	<header>
+		<p class="eyebrow">정글 5~6주차 | 2025.08 | C 구현, 풀이 발표</p>
+		<h1>자료구조와 레드블랙트리</h1>
+		<p class="lead">
+			Python으로 알고리즘을 푼 4주가 끝나면 언어를 C로 바꿉니다. 5주차에는 포인터로 연결 리스트, 스택과 큐, 트리를
+			다루는 문제를 풀고, 6주차에는 균형 이진 탐색 트리인 레드블랙트리를 처음부터 구현합니다. 뒤이어 메모리
+			할당기와 운영체제를 C로 구현하기에 앞서 포인터와 동적 메모리에 익숙해지는 단계입니다.
+		</p>
+		<p class="lead">
+			두 주 모두 한 주를 마칠 때 시험이 있습니다. 한 주 동안 만든 코드를 PR로 내고, 배정받은 동료의 코드를 GitHub에서
+			리뷰합니다.
+		</p>
+	</header>
+
+	<article class="case">
+		<h3>역할</h3>
+		<p>
+			5주차에는 주어진 틀에서 함수 본문을 채우는 문제 27개를 풀고, 그중 이진 트리 1번 풀이를 시험에 내고
+			발표했습니다. 6주차에는 레드블랙트리의 생성, 삽입, 탐색, 삭제, 배열 변환을 구현했습니다.
+		</p>
+
+		<h3>결과</h3>
+		<p>
+			레드블랙트리는 과제에 딸린 테스트 함수 11개를 모두 통과하고 메모리 누수가 없는 것을 로컬에서 확인했습니다. 다만 저장소에
+			올린 코드는 함수 하나의 인자 개수가 헤더와 달라, 그 한 줄을 맞춘 뒤에 얻은 결과입니다. 자세한 내용은 삭제와
+			테스트 문서에 적었습니다.
+		</p>
+	</article>
+
+	<section>
+		<h2>기술 스택</h2>
+		<ul>
+			<li>
+				<div>
+					<strong>언어와 빌드</strong>
+					<span>C, gcc, GNU Make</span>
+				</div>
+			</li>
+			<li>
+				<div>
+					<strong>개발 환경</strong>
+					<span>Docker DevContainer, VSCode, gdb, valgrind</span>
+				</div>
+			</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2>진행 순서</h2>
+		<RoughDiagram width={920} height={170} nodes={nodes} edges={edges} title="5주차 문제 풀이에서 6주차 레드블랙트리 구현까지" />
+	</section>
+
+	<section>
+		<h2>문서</h2>
+		<ul>
+			{
+				docs.map((d) => (
+					<li>
+						<div>
+							<a class="item-link" href={d.href}>
+								<strong>{d.title}</strong>
+							</a>
+							<span>{d.summary}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>

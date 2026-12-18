@@ -1,0 +1,18 @@
+$ curl -sv -x http://localhost:18081 "http://localhost:18080/cgi-bin/adder?num1=3&num2=5"
+> GET http://localhost:18080/cgi-bin/adder?num1=3&num2=5 HTTP/1.1
+> Host: localhost:18080
+> User-Agent: curl/8.7.1
+> Accept: */*
+> Proxy-Connection: Keep-Alive
+> 
+* HTTP 1.0, assume close after body
+< HTTP/1.0 200 OK
+< Server: Tiny Web Server
+< Content-Type: text/html
+< Content-Length: 129
+< Connection: close
+< 
+QUERY_STRING=num1=3
+<p>Welcome to add.com: THE Internet addition portal.
+<p>The answer is: 3 + 5 = 8
+<p>Thanks for visiting!

@@ -1,0 +1,90 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import firstOut from '../../../snippets/jungle-malloc-mdriver-first.txt?raw';
+import bestOut from '../../../snippets/jungle-malloc-mdriver-implicit.txt?raw';
+import explicitOut from '../../../snippets/jungle-malloc-mdriver-explicit.txt?raw';
+
+const rows = [
+	{ name: '암묵적 가용 리스트, first-fit', util: '74%', kops: '379', score: '44 + 25 = 70' },
+	{ name: '암묵적 가용 리스트, best-fit', util: '75%', kops: '363', score: '45 + 24 = 69' },
+	{ name: '명시적 가용 리스트, first-fit', util: '70%', kops: '2,838', score: '42 + 40 = 82' },
+];
+---
+
+<Base
+	title="mdriver 측정 결과 비교 | 이시영"
+	description="단계별 할당기 코드를 채점 프로그램으로 측정한 결과입니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '동적 메모리 할당기 구현', href: '/jungle/malloc' },
+	]}
+	current="mdriver 측정 결과 비교"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>mdriver 측정 결과 비교</h1>
+		<p class="lead">
+			커밋 기록에서 세 시점의 <code>mm.c</code>를 꺼내 과제의 채점 프로그램 <code>mdriver</code>로 측정했습니다.
+			아래 출력은 모두 그 실행 결과입니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>측정 방법</h3>
+		<ul class="bullets">
+			<li>세 시점은 first-fit으로 처음 완성한 암묵적 가용 리스트, best-fit을 적용한 암묵적 가용 리스트, 명시적 가용 리스트입니다.</li>
+			<li>과제의 Makefile 그대로 빌드했고, 코드는 고치지 않았습니다. Apple Silicon macOS에서 실행했습니다. 과제 때 사용한 Docker 환경과 달라 숫자는 당시와 다를 수 있습니다.</li>
+			<li><code>mdriver</code>는 기본 테스트 11개를 실행합니다. <code>util</code>은 힙 크기 대비 실제로 쓰인 공간의 비율이고, <code>Kops</code>는 초당 처리한 요청 수를 천 단위로 적은 값입니다.</li>
+			<li>점수는 활용도 60점과 처리량 40점을 더합니다. 처리량은 초당 60만 건을 넘으면 만점입니다. 처리량은 실행할 때마다 조금씩 달라집니다.</li>
+		</ul>
+	</section>
+
+	<section class="flow-step">
+		<h3>요약</h3>
+		<ul class="bullets">
+			{rows.map((r) => (
+				<li>
+					<strong>{r.name}</strong>: 활용도 {r.util}, 처리량 {r.kops} Kops, 점수 {r.score}
+				</li>
+			))}
+		</ul>
+		<p>점수는 활용도 점수와 처리량 점수를 더한 값입니다.</p>
+		<p>세 버전 모두 테스트 11개를 올바르게 통과했습니다.</p>
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>암묵적 가용 리스트, first-fit</h3>
+		<CodeBlock code={firstOut} lang="text" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>암묵적 가용 리스트, best-fit</h3>
+		<p>
+			first-fit과 비교하면 임의 크기를 섞어 요청하는 5번과 6번 테스트의 활용도가 92%에서 96%, 95%로 올랐고, 처리량은
+			절반 수준으로 줄었습니다. 전체 점수는 1점 차이로 거의 같았습니다.
+		</p>
+		<CodeBlock code={bestOut} lang="text" />
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>명시적 가용 리스트, first-fit</h3>
+		<p>
+			0번부터 3번까지와 5번, 6번 테스트의 처리량이 수십 배로 늘었습니다. 암묵적 가용 리스트에서 가장 느렸던 7번과
+			8번 테스트도 초당 13만, 16만 건에서 333만, 2,013만 건으로 늘었습니다. 활용도는 대부분의 테스트에서 조금씩
+			줄었습니다.
+		</p>
+		<CodeBlock code={explicitOut} lang="text" />
+	</section>
+
+	<section class="flow-step">
+		<h3>결과 해석</h3>
+		<p>
+			암묵적 가용 리스트에서는 탐색 정책을 바꿔도 점수가 70점 안팎에 머물렀습니다. 처리량 점수가 40점 가운데
+			25점 안팎에 머물렀기 때문입니다. 명시적 가용 리스트로 바꾸자 처리량 점수가 만점이 됐고, 활용도에서 잃은 3점을
+			빼고도 best-fit 버전보다 13점 올랐습니다. 남은 감점은 모두 활용도에서 나옵니다. 활용도가 가장 낮은 테스트는 같은 블록을
+			계속 키우는 9번(26%)과 10번(34%)이어서, 다음에 손볼 곳은 <code>mm_realloc</code>입니다.
+		</p>
+	</section>
+</Base>

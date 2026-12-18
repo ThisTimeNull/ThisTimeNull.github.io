@@ -1,0 +1,112 @@
+---
+import Base from '../../../layouts/Base.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'p1', x: 20, y: 40, w: 250, h: 110, lines: ['1. Threads', '첫 번째 팀', '알람, 우선순위, MLFQS'], tone: 'accent' as const },
+	{ id: 'p2', x: 325, y: 40, w: 250, h: 110, lines: ['2. User Programs', '두 번째 팀', '인자 전달, 시스템 콜'] },
+	{ id: 'p3', x: 630, y: 40, w: 250, h: 110, lines: ['3. Virtual Memory', '세 번째 팀', '지연 로딩, 스왑'] },
+	{ id: 'lead', x: 20, y: 240, w: 860, h: 84, lines: ['프로젝트 리드', '이슈 149개와 PR 139개로 세 팀의 작업을 나누고 합쳤습니다'], tone: 'warn' as const },
+];
+const edges = [
+	{ points: [[270, 95], [325, 95]] as P[] },
+	{ points: [[575, 95], [630, 95]] as P[] },
+	{ points: [[145, 240], [145, 150]] as P[] },
+	{ points: [[450, 240], [450, 150]] as P[] },
+	{ points: [[755, 240], [755, 150]] as P[] },
+];
+
+const docs = [
+	{
+		title: '프로젝트 리드와 이슈 관리',
+		href: '/jungle/pintos/lead',
+		summary: '세 팀에서 작업을 나누고 합친 방식입니다. 이슈 라벨, 코어타임, 분업 방식 결정, 병합 충돌을 줄인 설정을 다룹니다.',
+	},
+	{
+		title: 'Threads: 알람과 우선순위 스케줄링',
+		href: '/jungle/pintos/threads',
+		summary: '잠든 스레드를 깨우는 알람, 우선순위 스케줄링과 우선순위 기부, MLFQS를 구현했습니다.',
+	},
+	{
+		title: 'User Programs: 인자 전달과 시스템 콜',
+		href: '/jungle/pintos/userprog',
+		summary: '명령행 인자를 유저 스택에 쌓고, 시스템 콜 번호에 따라 커널 함수를 부르게 했습니다.',
+	},
+	{
+		title: 'Virtual Memory: 지연 로딩',
+		href: '/jungle/pintos/vm',
+		summary: '페이지를 미리 올리지 않고 페이지 폴트가 났을 때 올리는 구조를 구현했습니다.',
+	},
+	{
+		title: '발표와 지식 공유',
+		href: '/jungle/pintos/talks',
+		summary: '스레드 구조체에 필드를 더한 이유를 동료에게 설명한 발표와, 팀 안에서 돌아가며 한 발표를 정리했습니다.',
+	},
+];
+---
+
+<Base
+	title="교육용 운영체제 커널 구현 | 이시영"
+	description="크래프톤 정글에서 교육용 운영체제 PintOS의 스레드, 유저 프로그램, 가상 메모리를 구현했습니다."
+	crumbs={[{ label: '크래프톤 정글', href: '/jungle' }]}
+	current="교육용 운영체제 커널 구현"
+>
+	<header>
+		<p class="eyebrow">팀 과제 | 2025.09 ~ 2025.10 | 프로젝트 리드</p>
+		<h1>교육용 운영체제 커널 구현</h1>
+		<p class="lead">
+			PintOS는 KAIST 운영체제 수업에서 사용하는 교육용 x86-64 운영체제 커널입니다. 뼈대만 있는 커널에 스레드
+			스케줄링, 시스템 콜, 가상 메모리를 직접 채워 넣는 과제입니다. 정글에서는 자료구조, 메모리 할당기, 웹 서버를
+			C로 구현한 다음에 이 과제를 5주 동안 진행했습니다.
+		</p>
+		<p class="lead">
+			과제는 Threads, User Programs, Virtual Memory 순서로 진행했고, 과제가 바뀔 때마다 팀도 바뀌었습니다. 세 팀
+			모두에서 프로젝트 리드를 맡았습니다.
+		</p>
+	</header>
+
+	<article class="case">
+		<h3>역할</h3>
+		<p>
+			세 팀에서 프로젝트 리드를 맡아 이슈로 작업을 나누고 PR을 합쳤습니다. 저장소의 이슈 149개 가운데 134개를 직접
+			만들었습니다. 최종 브랜치의 커밋 385개 가운데 114개를 작성했고, PR을 합친 커밋 120개 가운데 41개를 직접
+			합쳤습니다.
+		</p>
+
+		<h3>구현 범위</h3>
+		<p>
+			Threads는 뼈대를 뺀 코드를 거의 모두 직접 작성했습니다. User Programs에서는 인자 전달과 프로그램 실행을,
+			Virtual Memory에서는 페이지 등록과 지연 로딩을 맡았습니다. 네 번째 과제인 File System은 진행하지 않았습니다.
+		</p>
+
+		<h3>결과</h3>
+		<p>
+			첫 번째 과제를 마친 시점의 커밋은 테스트 27개를 모두 통과합니다. 세 과제를 합친 최종 브랜치는 전체 테스트
+			141개 가운데 127개를 통과합니다.
+		</p>
+	</article>
+
+	<section>
+		<h2>전체 흐름</h2>
+		<RoughDiagram width={900} height={350} nodes={nodes} edges={edges} title="세 과제를 세 팀에서 차례로 진행한 흐름" />
+	</section>
+
+	<section>
+		<h2>문서</h2>
+		<ul>
+			{
+				docs.map((d) => (
+					<li>
+						<div>
+							<a class="item-link" href={d.href}>
+								<strong>{d.title}</strong>
+							</a>
+							<span>{d.summary}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>

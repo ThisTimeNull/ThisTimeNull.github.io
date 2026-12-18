@@ -1,0 +1,149 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+import configCode from '../../../snippets/jungle-tetris-auth-config.py?raw';
+import loginCode from '../../../snippets/jungle-tetris-auth-login.py?raw';
+import connectCode from '../../../snippets/jungle-tetris-auth-socket-connect.py?raw';
+import userCode from '../../../snippets/jungle-tetris-auth-socket-user.py?raw';
+import versionCode from '../../../snippets/jungle-tetris-auth-version.py?raw';
+import tokensCode from '../../../snippets/jungle-tetris-auth-tokens.py?raw';
+import logoutCode from '../../../snippets/jungle-tetris-auth-logout.py?raw';
+import refreshCode from '../../../snippets/jungle-tetris-auth-refresh.py?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'login', x: 20, y: 130, w: 200, h: 84, lines: ['② 로그인 폼 제출', 'POST /login'], steps: [2] },
+	{ id: 'cookie', x: 320, y: 130, w: 220, h: 84, lines: ['② 쿠키 발급', 'access_token, refresh_token'], steps: [2], tone: 'accent' as const },
+	{ id: 'page', x: 640, y: 20, w: 200, h: 72, lines: ['페이지', '@jwt_required'] },
+	{ id: 'api', x: 640, y: 136, w: 200, h: 72, lines: ['REST API', '@jwt_required'] },
+	{ id: 'socket', x: 640, y: 252, w: 200, h: 72, lines: ['③ 소켓 연결', '쿠키에서 토큰 추출'], steps: [3], tone: 'warn' as const },
+];
+const edges = [
+	{ points: [[220, 172], [320, 172]] as P[] },
+	{ points: [[540, 152], [590, 152], [590, 56], [640, 56]] as P[] },
+	{ points: [[540, 172], [640, 172]] as P[] },
+	{ points: [[540, 192], [590, 192], [590, 288], [640, 288]] as P[] },
+];
+---
+
+<Base
+	title="쿠키 JWT 인증 | 실시간 대결 테트리스 | 이시영"
+	description="쿠키 하나로 페이지, REST API, 소켓 연결을 인증한 방법입니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '실시간 대결 테트리스', href: '/jungle/tetris' },
+	]}
+	current="쿠키 JWT 인증"
+	wide
+>
+	<header>
+		<p class="eyebrow">실시간 대결 테트리스 | 기술 문서</p>
+		<h1>쿠키 JWT 인증</h1>
+		<p class="lead">
+			로그인하면 서버가 JWT를 쿠키에 심습니다. 브라우저는 페이지를 요청할 때도, REST API를 부를 때도, 소켓에 연결할
+			때도 이 쿠키를 함께 보냅니다. 그래서 클라이언트 코드는 토큰을 직접 다루지 않고, 서버는 세 경로를 같은
+			토큰으로 인증합니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			로그인 폼을 제출하면 서버가 액세스 토큰과 리프레시 토큰을 만들어 응답의 쿠키에 담습니다. 그 뒤로 페이지와 REST
+			API는 <code>@jwt_required</code>가 쿠키의 토큰을 검사하고, 소켓은 연결할 때 핸들러가 쿠키에서 토큰을 직접 꺼내
+			검사합니다.
+		</p>
+		<RoughDiagram width={860} height={345} nodes={nodes} edges={edges} title="쿠키 하나로 세 경로를 인증하는 흐름" />
+		<figure class="shot">
+			<img src="/images/jungle/tetris/screen-login.jpg" alt="아이디와 비밀번호를 입력하는 로그인 화면" loading="lazy" />
+			<figcaption>로그인 화면. 폼을 서버로 제출하는 SSR 페이지입니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step">
+		<h3>명세와 구현의 차이</h3>
+		<p>
+			구현 전에 쓴 명세 문서에서는 토큰을 localStorage에 두고 요청 헤더로 보내는 방식으로 정리했습니다. 구현은
+			쿠키로 했습니다. 설정에는 쿠키와 헤더를 모두 받도록 남겨 두었고, 소켓 연결도 쿠키에 토큰이 없으면 연결 인자로
+			받은 토큰을 확인합니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>토큰을 받는 위치 설정</h3>
+		<p>
+			Flask-JWT-Extended가 토큰을 쿠키와 Authorization 헤더 양쪽에서 찾도록 설정했습니다. 액세스 토큰은 2시간,
+			리프레시 토큰은 7일 뒤에 만료됩니다.
+		</p>
+		<CodeBlock code={configCode} lang="python" label="백엔드: 설정" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>폼 로그인과 쿠키 발급</h3>
+		<p>
+			<code>/login</code>은 GET이면 로그인 화면을 그리고, POST면 폼을 처리합니다. 아이디와 비밀번호가 맞으면 토큰 두
+			개를 만들어 메인 화면으로 보내는 응답의 쿠키에 담습니다. 회원가입도 같은 방식으로, 가입에 성공하면 바로 토큰을
+			발급해 로그인한 상태로 넘어갑니다.
+		</p>
+		<CodeBlock code={loginCode} lang="python" label="백엔드" />
+		<p>
+			비밀번호는 werkzeug의 해시 함수로 해시해 저장하고, 로그인할 때 해시를 비교합니다. 가입할 때는 아이디(3~20자
+			영문과 숫자), 이름(2~10자 한글과 영문), 비밀번호(4~20자, 영문과 숫자와 특수문자 포함)를 검증합니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>소켓 연결에서 쿠키 재사용</h3>
+		<p>
+			클라이언트는 <code>withCredentials</code> 옵션만 켜고 소켓에 연결합니다. 서버의 연결 핸들러는 요청의 쿠키에서
+			액세스 토큰을 꺼내 검증하고, 실패하면 오류를 보내고 연결을 끊습니다. 성공하면 사용자 아이디와 이름을 담아 연결
+			성공 이벤트를 보냅니다. 클라이언트는 이 아이디로 나와 상대를 구분합니다.
+		</p>
+		<CodeBlock code={connectCode} lang="python" label="백엔드: 소켓 연결 핸들러" />
+		<p>
+			연결 뒤에 오는 방 입장, 점수 전송, 게임 종료 이벤트도 매번 같은 쿠키에서 사용자를 확인합니다. 클라이언트가
+			보낸 데이터의 사용자 아이디를 믿지 않고, 토큰에서 꺼낸 아이디로 누구의 점수인지 정합니다.
+		</p>
+		<CodeBlock code={userCode} lang="python" label="백엔드: 이벤트마다 사용자 확인" />
+	</section>
+
+	<section class="flow-step">
+		<h3>미완성: 리프레시 토큰 무효화</h3>
+		<p>
+			로그아웃한 사용자의 리프레시 토큰을 서버에서 무효로 만드는 장치를 설계했지만, 실제 흐름에는 연결하지
+			못했습니다. 사용자 모델에는 버전 번호를 올리는 함수와 발급 시각을 비교하는 함수가 있습니다.
+		</p>
+		<CodeBlock code={versionCode} lang="python" label="백엔드: 사용자 모델" />
+		<p>이 버전 번호를 토큰에 담아 발급하는 함수도 만들었습니다.</p>
+		<CodeBlock code={tokensCode} lang="python" label="백엔드: 버전을 담는 발급 함수" />
+		<p>
+			하지만 로그인과 회원가입 라우트는 이 함수를 부르지 않고 토큰을 직접 만듭니다. 로그아웃은 쿠키만 지우고 버전을
+			올리지 않습니다.
+		</p>
+		<CodeBlock code={logoutCode} lang="python" label="백엔드: 로그아웃" />
+		<p>재발급 API도 토큰 종류만 확인하고 버전과 발급 시각은 검증하지 않습니다.</p>
+		<CodeBlock code={refreshCode} lang="python" label="백엔드: 재발급 API" />
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>
+				로그아웃이 브라우저의 쿠키만 지우고 서버에는 아무 기록도 남기지 않아서, 로그아웃 전에 복사된 토큰은 만료될
+				때까지 유효하므로 탈취된 토큰을 서버에서 막을 방법이 없습니다. 만들어 둔 버전 번호를 로그인 때 토큰에 담고,
+				로그아웃 때 올리고, 재발급 때 비교하도록 세 라우트에 연결하면 해결할 수 있습니다.
+			</li>
+			<li>
+				재발급 API가 리프레시 토큰을 요청 본문으로 받는데 토큰은 쿠키에만 있어서, 화면에서 이 API를 부르는 코드가
+				없으므로 액세스 토큰이 만료되는 2시간 뒤에는 다시 로그인해야 합니다. 재발급 API가 쿠키의 리프레시 토큰을
+				읽고 새 액세스 토큰을 쿠키로 내려 주게 바꾸면 됩니다.
+			</li>
+			<li>
+				저장소의 설정은 쿠키의 Secure 옵션과 CSRF 보호를 꺼 둔 개발용 값이어서, 이 값 그대로 운영하면 쿠키가 HTTP로도
+				전송되고 다른 사이트가 사용자 몰래 보낸 요청에도 쿠키가 실리므로 방 생성 같은 요청을 위조할 수 있습니다.
+				운영 환경에서는 두 값을 켜고, 환경 변수로 바꿀 수 있게 해야 합니다.
+			</li>
+		</ul>
+	</section>
+</Base>

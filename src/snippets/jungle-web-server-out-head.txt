@@ -1,0 +1,19 @@
+$ curl -sI http://localhost:18080/
+HTTP/1.0 200 OK
+Server: Tiny Web Server
+Content-Length: 467
+Content-Type: text/html
+
+$ curl -sI "http://localhost:18080/cgi-bin/adder?num1=3&num2=5"
+HTTP/1.0 200 OK
+Server: Tiny Web Server
+Content-Type: text/html
+Content-Length: 129
+Connection: close
+
+$ curl -sI http://localhost:18080/sample.mpg
+HTTP/1.0 200 OK
+Server: Tiny Web Server
+Content-Length: 548754
+Content-Type: video/mpeg
+

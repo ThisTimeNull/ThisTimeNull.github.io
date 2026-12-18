@@ -1,0 +1,130 @@
+---
+import Base from '../../../layouts/Base.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+
+type P = [number, number];
+const docs = [
+	{
+		title: 'Tiny 웹 서버: 정적 콘텐츠',
+		href: '/jungle/web-server/tiny-static',
+		summary: '연결을 하나씩 받아 HTML, 이미지, 동영상 파일을 돌려주는 HTTP/1.0 서버를 만들었습니다.',
+	},
+	{
+		title: 'Tiny 웹 서버: CGI 동적 콘텐츠와 HEAD 메서드',
+		href: '/jungle/web-server/tiny-dynamic',
+		summary: '자식 프로세스로 CGI 프로그램을 실행해 계산 결과를 돌려주고, 본문 없이 헤더만 보내는 HEAD 메서드를 더했습니다.',
+	},
+	{
+		title: '순차 처리 프록시와 요청 재구성',
+		href: '/jungle/web-server/proxy-sequential',
+		summary: '클라이언트의 요청을 받아 주소를 나누고 헤더를 다시 조립해 서버에 전달하는 프록시의 첫 버전입니다.',
+	},
+	{
+		title: '연결마다 스레드를 만드는 동시 처리 프록시',
+		href: '/jungle/web-server/proxy-concurrent',
+		summary: '연결 하나가 멈춰 있어도 다른 요청을 처리하도록, 연결마다 스레드를 만들어 맡겼습니다.',
+	},
+	{
+		title: 'LRU 캐시를 붙인 프록시',
+		href: '/jungle/web-server/proxy-cache',
+		summary: '받아 온 응답을 메모리에 저장해 같은 주소의 요청에는 서버를 거치지 않고 답합니다. 가장 오래 쓰지 않은 항목부터 비웁니다.',
+	},
+	{
+		title: '발표: Tiny 서버 큰 흐름 잡아내기',
+		href: '/jungle/web-server/talk',
+		summary: '네트워크 계층의 주소에서 Tiny 서버의 함수 호출 순서까지, 서버 코드를 읽기 전에 알아야 할 흐름을 정리해 발표했습니다.',
+	},
+];
+
+const nodes = [
+	{ id: 'client', x: 10, y: 50, w: 170, h: 90, lines: ['클라이언트', 'curl, 브라우저'] },
+	{ id: 'proxy', x: 250, y: 50, w: 200, h: 90, lines: ['프록시', '③ 순차 ④ 동시', '⑤ LRU 캐시'], tone: 'warn' as const },
+	{ id: 'tiny', x: 520, y: 50, w: 170, h: 90, lines: ['Tiny 웹 서버', '① 정적 콘텐츠'], tone: 'accent' as const },
+	{ id: 'cgi', x: 740, y: 50, w: 110, h: 90, lines: ['CGI', '② 동적'] },
+];
+const edges = [
+	{ points: [[180, 80], [250, 80]] as P[], label: '요청', labelAt: [215, 68] as P },
+	{ points: [[250, 112], [180, 112]] as P[], label: '응답', labelAt: [215, 134] as P },
+	{ points: [[450, 80], [520, 80]] as P[], label: '재구성', labelAt: [485, 68] as P },
+	{ points: [[520, 112], [450, 112]] as P[] },
+	{ points: [[690, 95], [740, 95]] as P[], label: 'fork', labelAt: [715, 83] as P },
+];
+---
+
+<Base
+	title="웹 서버와 프록시 구현 | 이시영"
+	description="크래프톤 정글에서 C로 구현한 HTTP 웹 서버와 캐싱 프록시입니다."
+	crumbs={[{ label: '크래프톤 정글', href: '/jungle' }]}
+	current="웹 서버와 프록시 구현"
+>
+	<header>
+		<p class="eyebrow">크래프톤 정글 8주차 과제 | 2025.08 ~ 2025.09 | C로 서버와 프록시 구현, 발표</p>
+		<h1>웹 서버와 프록시 구현</h1>
+		<p class="lead">
+			소켓으로 HTTP 요청을 직접 읽고 응답을 직접 써 보는 과제입니다. CS:APP 교재 11장의 Tiny 웹 서버를 먼저 만들고,
+			교재의 Proxy Lab을 따라 클라이언트와 서버 사이에서 요청을 중개하는 프록시를 만들었습니다.
+		</p>
+		<p class="lead">
+			정글 과정에서는 메모리 할당기를 구현한 다음 주에 이 과제를 했습니다. 한 주 동안 구현한 코드를 주차 끝에 제출하고,
+			배정받은 동료와 GitHub PR로 서로 코드를 리뷰했습니다.
+		</p>
+		<nav>
+			<a class="link-button" href="https://github.com/ThisTimeNull/c-webproxy" target="_blank" rel="noopener"
+				>GitHub <span aria-hidden="true">↗</span></a
+			>
+		</nav>
+	</header>
+
+	<article class="case">
+		<h3>과제</h3>
+		<p>
+			Tiny 웹 서버는 교재의 예제 코드에서 출발해, 연습문제 11.7, 11.9, 11.10, 11.11을 풀며 동영상 파일 전송, 파일
+			읽기 방식 변경, HTML 폼과 CGI 연결, HEAD 메서드를 차례로 더했습니다. 프록시는 과제가 나눈 세 단계인 순차 처리,
+			동시 처리, 캐싱을 순서대로 구현했습니다.
+		</p>
+
+		<h3>역할</h3>
+		<p>
+			같은 조 세 명이 저장소 하나에 각자 폴더를 두고 따로 구현했고, 작업한 내용은 PR로 합쳤습니다. 이 문서는 제
+			폴더의 코드를 다룹니다. PR에 붙은 Copilot 리뷰와 동료 리뷰를 읽고 코드를 고쳤습니다. 주차 중간에는 Tiny 서버의
+			흐름을 정리해 발표했습니다.
+		</p>
+
+		<h3>결과</h3>
+		<p>
+			GET과 HEAD로 정적, 동적 콘텐츠를 주는 웹 서버와, 순차, 동시, 캐싱 세 버전의 프록시를 완성했습니다. 이 문서의
+			실행 결과는 저장소의 코드를 빌드하고 서버와 프록시를 띄워 받은 실제 출력입니다.
+		</p>
+	</article>
+
+	<section class="flow-step">
+		<h3>전체 구조와 진행 순서</h3>
+		<p>
+			서버를 먼저 만들고, 그 앞에 프록시를 세웠습니다. 프록시는 클라이언트에게는 서버처럼, 서버에게는 클라이언트처럼
+			동작합니다. 그림의 번호는 만든 순서입니다.
+		</p>
+		<RoughDiagram width={860} height={170} nodes={nodes} edges={edges} title="클라이언트, 프록시, Tiny 웹 서버의 관계와 만든 순서" />
+		<figure class="shot">
+			<img src="/images/jungle/web-server/tiny-home.png" alt="Tiny 웹 서버가 돌려준 첫 화면" loading="lazy" />
+			<figcaption>로컬에서 띄운 Tiny 웹 서버의 첫 화면입니다. 이미지, 동영상, 덧셈 폼이 한 페이지에 있습니다.</figcaption>
+		</figure>
+	</section>
+
+	<section>
+		<h2>문서</h2>
+		<ul>
+			{
+				docs.map((d) => (
+					<li>
+						<div>
+							<a class="item-link" href={d.href}>
+								<strong>{d.title}</strong>
+							</a>
+							<span>{d.summary}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>

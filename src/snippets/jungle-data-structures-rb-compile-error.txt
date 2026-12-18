@@ -1,0 +1,7 @@
+$ gcc -I src -Wall -g -DSENTINEL -o test-rbtree test/test-rbtree.c src/rbtree.c
+src/rbtree.c:467:5: error: conflicting types for 'rbtree_to_array'
+  467 | int rbtree_to_array(const rbtree *t, key_t *arr) {
+      |     ^
+src/rbtree.h:30:5: note: previous declaration is here
+   30 | int rbtree_to_array(const rbtree *, key_t *, const size_t);
+      |     ^

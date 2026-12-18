@@ -1,0 +1,166 @@
+---
+import Base from '../../../layouts/Base.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+
+const weeks = [
+	{ end: '2025.08.10', topic: '네트워크 1 ~ 3장', short: ['네트워크', '1 ~ 3장'] },
+	{ end: '2025.08.17', topic: '네트워크 4 ~ 7장', short: ['네트워크', '4 ~ 7장'] },
+	{ end: '2025.08.24', topic: '컴퓨터구조 1 ~ 3장', short: ['컴퓨터구조', '1 ~ 3장'] },
+	{ end: '2025.08.31', topic: '컴퓨터구조 4 ~ 5장', short: ['컴퓨터구조', '4 ~ 5장'] },
+	{ end: '2025.09.07', topic: '운영체제 1 ~ 6장', short: ['운영체제', '1 ~ 6장'] },
+	{ end: '2025.09.21', topic: '운영체제', short: ['운영체제'] },
+];
+const nodes = weeks.map((w, i) => ({
+	id: `n${i}`,
+	x: 10 + i * 142,
+	y: 30,
+	w: 122,
+	h: 72,
+	lines: w.short,
+	tone: (i < 2 ? 'plain' : i < 4 ? 'accent' : 'warn') as 'plain' | 'accent' | 'warn',
+}));
+const edges = weeks.slice(1).map((_, i) => ({
+	points: [
+		[10 + i * 142 + 122, 66],
+		[10 + (i + 1) * 142 - 2, 66],
+	] as [number, number][],
+}));
+
+const sessions = [
+	{
+		date: '2025.08.17',
+		topic: '네트워크',
+		questions: [
+			'TCP와 UDP의 차이에 대해 설명해주세요.',
+			'TCP에서 흐름을 제어하는 방법에 대해 설명해주세요.',
+			'HTTP와 HTTPS의 차이에 대해 말씀해주세요.',
+			'google.com과 같은 도메인을 주소창에 입력했을 때 발생하는 과정에 대해 설명해주세요.',
+		],
+	},
+	{
+		date: '2025.08.31',
+		topic: '컴퓨터구조',
+		questions: [
+			'SRAM과 DRAM을 비교 설명하고, 각각 주로 어떤 용도로 사용되는지 설명해주세요.',
+			'캐시 히트와 캐시 미스란 무엇이며, 캐시 미스가 프로그램의 성능에 어떤 영향을 끼치는지 설명해 보세요.',
+			'인터럽트 기반 입출력 방식은 프로그램 입출력의 어떤 문제를 해결했나요?',
+		],
+	},
+	{
+		date: '2025.09.07',
+		topic: '운영체제',
+		questions: [
+			'PCB(Process Control Block)란 무엇이며, 주로 어떤 정보를 담고 있나요?',
+			'뮤텍스락과 세마포의 차이는?',
+			'4GB보다 큰 크기의 프로그램을 4GB인 물리 메모리로 실행 가능한가? 가능하다면 이유는?',
+		],
+	},
+	{
+		date: '2025.09.21',
+		topic: '운영체제',
+		questions: [
+			'스택을 스레드마다 독립적으로 할당하는 이유는?',
+			'컨텍스트 스위칭의 과정을 설명한다면(핀토스 기준이면 더 좋음)?',
+			'인터럽트와 시스템 콜의 차이에 대해서 설명하세요.',
+		],
+	},
+	{
+		date: '2025.09.29',
+		topic: '컴퓨터구조와 운영체제 종합',
+		questions: [
+			'print(0.1 + 0.2)의 결과는 0.30000000000000004입니다. 그 이유를 설명해주세요.',
+			'페이지 폴트가 발생했을 때 컴퓨터 내부에서 일어나는 전체 과정을 설명해 주세요.',
+			'빅 엔디안과 리틀 엔디안을 설명해주세요.',
+		],
+	},
+];
+---
+
+<Base
+	title="CS 스터디 | 이시영"
+	description="크래프톤 정글 기간에 동료와 진행한 CS 스터디입니다."
+	crumbs={[{ label: '크래프톤 정글', href: '/jungle' }]}
+	current="CS 스터디"
+>
+	<header>
+		<p class="eyebrow">크래프톤 정글 | 2025.08 ~ 2025.10 | 스터디 진행</p>
+		<h1>CS 스터디</h1>
+		<p class="lead">
+			정글 과제와 별도로, 동료 한 명과 둘이서 정기적으로 진행한 CS 스터디입니다. 가끔 다른 동료가 함께하기도
+			했습니다. 주마다 정한 범위를 각자 공부해 오고, 일요일에 모여 면접 질문을 서로 묻고 답했습니다. 알고리즘 문제
+			풀이도 함께 진행했습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>진행 순서</h3>
+		<p>
+			네트워크, 컴퓨터구조, 운영체제 순서로 주마다 범위를 나눴습니다. 운영체제를 공부한 시기는 정글에서 운영체제
+			커널을 구현하던 시기와 겹칩니다.
+		</p>
+		<RoughDiagram width={870} height={130} nodes={nodes} edges={edges} title="주마다 공부한 범위" />
+		<ul class="bullets">
+			{weeks.map((w) => <li>{w.end}까지: {w.topic}</li>)}
+			<li>2025.10.12까지: 알고리즘 문제 풀이</li>
+		</ul>
+	</section>
+
+	<section class="flow-step">
+		<h3>진행 방식</h3>
+		<p>
+			주제마다 범위와 마감일을 일정표에 적어 두고, 모이는 날에는 그 범위에서 만든 면접 질문을 서로 묻고 답했습니다.
+			일부 질문에는 답을 함께 적어 두었고, 같은 질문을 뒤의 모임에서 다시 묻기도 했습니다. 운영체제 질문에는 "핀토스
+			기준이면 더 좋음"처럼, 그 주에 구현하던 과제와 이어서 답하도록 조건을 붙이기도 했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step">
+		<h3>알고리즘 문제 풀이</h3>
+		<p>
+			백준 문제 385개를 자료구조, 완전탐색, 동적계획법, 그래프탐색 같은 23개 분류로 나눠 노션 표 하나에 모았습니다.
+			문제마다 상태를 "시도 전", "풀이 중", "다시예정", "끝"으로 적고, 푼 사람의 이름을 남겼습니다. 풀지 못했거나
+			다시 볼 문제는 "다시예정"으로 표시해 두었습니다. 지금 표에는 "끝"이 69개, "다시예정"이 13개입니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/jungle/cs-study-algorithm-board.jpg" alt="분류별로 묶은 백준 문제 표. 문제마다 상태와 푼 사람이 적혀 있습니다." loading="lazy" />
+			<figcaption>알고리즘 문제 표. 분류별로 묶어 문제마다 상태와 푼 사람을 적었습니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step">
+		<h3>면접 질문 기록</h3>
+		<p>
+			모이는 날마다 페이지를 하나씩 만들어 그날 서로 물은 질문을 적었습니다. 아래는 운영체제를 다룬 날의 기록이고,
+			날짜별 질문 일부를 이어서 실었습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/jungle/cs-study-questions.jpg" alt="2025.09.07 모임의 운영체제 면접 질문 목록" loading="lazy" />
+			<figcaption>2025.09.07 모임의 질문 기록</figcaption>
+		</figure>
+	</section>
+
+	{
+		sessions.map((s, i) => (
+			<section class="flow-step" id={`step-${i + 1}`}>
+				<h3>
+					<span class="step">{i + 1}</span>
+					{s.topic}
+				</h3>
+				<p class="eyebrow">{s.date}</p>
+				<p>이날 서로 물은 질문 가운데 일부입니다.</p>
+				<ul class="bullets">
+					{s.questions.map((q) => <li>{q}</li>)}
+				</ul>
+			</section>
+		))
+	}
+
+	<section class="flow-step">
+		<h3>과제와 함께 정리한 노트</h3>
+		<p>
+			스터디와 별도로, 과제를 하며 막힌 개념은 노트로 정리했습니다. 컨텍스트 스위칭, 다단계 피드백 큐 스케줄러,
+			인자 전달, 시스템 콜을 호출하는 쪽의 흐름, 원자적 연산, 페이지 폴트 과정, 시스템 콜과 페이지 폴트의 차이,
+			DMA 같은 주제를 과제 주차별로 모아 두었습니다.
+		</p>
+	</section>
+</Base>

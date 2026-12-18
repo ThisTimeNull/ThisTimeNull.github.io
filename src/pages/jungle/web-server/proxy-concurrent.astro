@@ -1,0 +1,105 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+import acceptCode from '../../../snippets/jungle-web-server-proxy-accept.c?raw';
+import threadCode from '../../../snippets/jungle-web-server-proxy-thread.c?raw';
+import concurrencyOut from '../../../snippets/jungle-web-server-out-concurrency.txt?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'main', x: 10, y: 110, w: 210, h: 90, lines: ['메인 스레드', 'Accept만 반복'], tone: 'accent' as const, steps: [undefined, 1] },
+	{ id: 'heap', x: 300, y: 110, w: 200, h: 90, lines: ['① 힙에 담은 fd', '연결마다 따로 할당'], steps: [1], tone: 'warn' as const },
+	{ id: 't1', x: 600, y: 20, w: 250, h: 70, lines: ['② 스레드 1', 'doit, Close'], steps: [2] },
+	{ id: 't2', x: 600, y: 120, w: 250, h: 70, lines: ['② 스레드 2', 'doit, Close'], steps: [2] },
+	{ id: 't3', x: 600, y: 220, w: 250, h: 70, lines: ['② 스레드 3', 'doit, Close'], steps: [2] },
+];
+const edges = [
+	{ points: [[220, 155], [300, 155]] as P[], label: 'Malloc', labelAt: [260, 143] as P },
+	{ points: [[500, 135], [600, 60]] as P[] },
+	{ points: [[500, 155], [600, 155]] as P[], label: 'Pthread_create', labelAt: [540, 185] as P },
+	{ points: [[500, 175], [600, 250]] as P[] },
+];
+---
+
+<Base
+	title="연결마다 스레드를 만드는 동시 처리 프록시 | 이시영"
+	description="연결마다 스레드를 만들어 여러 요청을 동시에 처리하는 프록시입니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '웹 서버와 프록시 구현', href: '/jungle/web-server' },
+	]}
+	current="연결마다 스레드를 만드는 동시 처리 프록시"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>연결마다 스레드를 만드는 동시 처리 프록시</h1>
+		<p class="lead">
+			순차 처리 프록시는 연결 하나를 끝낼 때까지 다음 연결을 받지 못합니다. 과제의 둘째 단계는 여러 요청을 동시에
+			처리하는 것입니다. 요청을 처리하는 <code>doit</code>은 그대로 두고, 연결을 받는 반복문만 바꿔 연결마다 스레드를
+			하나씩 만들어 맡겼습니다. 순차 처리 파일과 비교하면 바뀐 곳은 반복문과 스레드 함수 두 군데입니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			메인 스레드는 연결을 받는 일만 반복합니다. 받은 연결 소켓의 번호를 힙에 담아 새 스레드에 넘기고 곧바로 다음
+			연결을 기다립니다. 요청을 읽고 서버에 전달하고 응답을 중계하는 일은 모두 새 스레드가 합니다.
+		</p>
+		<RoughDiagram width={860} height={310} nodes={nodes} edges={edges} title="메인 스레드와 연결별 스레드의 역할" />
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>연결 소켓 번호를 힙에 담아 넘기기</h3>
+		<p>
+			스레드 함수는 인자를 포인터 하나로만 받습니다. 연결 소켓 번호를 반복문의 지역 변수에 두고 그 주소를 넘기면, 새
+			스레드가 값을 읽기 전에 메인 스레드가 다음 연결을 받아 같은 변수를 덮어쓸 수 있습니다. 그러면 두 스레드가 같은
+			연결을 처리하고 한 연결은 버려집니다. 그래서 연결을 받을 때마다 <code>Malloc</code>으로 정수 하나만큼의 공간을
+			새로 받아 그 안에 소켓 번호를 넣고, 이 주소를 스레드에 넘겼습니다. 스레드마다 자기만의 공간을 갖게 하려는
+			선택입니다.
+		</p>
+		<CodeBlock code={acceptCode} lang="c" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>스레드 함수</h3>
+		<p>
+			스레드는 넘겨받은 주소에서 소켓 번호를 꺼내고, 번호를 담았던 공간을 바로 해제합니다.{' '}
+			<code>Pthread_detach</code>로 자신을 분리해 두어, 스레드가 끝나면 메인 스레드가 기다려 주지 않아도 스레드가
+			쓰던 자원이 회수됩니다. 그다음 <code>doit</code>으로 요청을 처리하고 연결을 닫습니다.
+		</p>
+		<CodeBlock code={threadCode} lang="c" />
+	</section>
+
+	<section class="flow-step">
+		<h3>실행 결과</h3>
+		<p>
+			두 프록시에 같은 실험을 했습니다. 먼저 <code>nc</code>로 프록시에 연결만 하고 요청은 보내지 않는 클라이언트를
+			하나 붙여 둡니다. 그 상태에서 <code>curl</code>로 Tiny 서버의 첫 화면을 3초 제한으로 요청합니다. 과제의 채점
+			스크립트도 같은 방법으로 동시 처리를 확인합니다.
+		</p>
+		<CodeBlock code={concurrencyOut} lang="text" />
+		<p>
+			순차 처리 프록시는 먼저 붙은 연결의 요청을 기다리느라 3초 안에 답하지 못했고, <code>curl</code>은 시간 초과를
+			뜻하는 28번 코드로 끝났습니다. 동시 처리 프록시는 0.01초 만에 200으로 답했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>
+				연결이 올 때마다 스레드를 새로 만들고 개수에 제한을 두지 않아서, 연결이 한꺼번에 몰리면 스레드 수가 그만큼
+				늘어 메모리를 소진할 수 있습니다. 스레드를 미리 정해진 수만큼 만들어 두고 연결을 대기열에 넣어 나눠 주는
+				방식으로 바꾸면 스레드 수를 일정하게 유지할 수 있습니다.
+			</li>
+			<li>
+				클라이언트가 요청을 보내지 않고 연결을 닫을 때를 확인하지 않아서, 빈 요청을 그대로 해석하다 서버 연결에
+				실패하고 프록시 전체가 종료됩니다. 위 실험에서 먼저 붙여 둔 연결을 닫자 두 프록시 모두 종료되는 것을
+				확인했습니다. 첫 줄을 읽은 길이가 0이면 바로 돌아가게 하면 해결할 수 있습니다.
+			</li>
+		</ul>
+	</section>
+</Base>

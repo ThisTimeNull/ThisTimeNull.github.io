@@ -1,0 +1,12 @@
+# 1) Tiny 서버가 켜진 상태에서 캐싱 프록시(18083번 포트)로 요청
+$ curl -s -m 3 -o /dev/null -w '%{http_code} %{size_download}바이트' -x http://localhost:18083 http://localhost:18080/home.html
+200 467바이트
+
+# 2) Tiny 서버를 끈 뒤 서버에 직접 요청
+$ curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:18080/home.html
+000
+curl 종료 코드: 7
+
+# 3) Tiny 서버가 꺼진 상태에서 같은 주소를 프록시로 다시 요청
+$ curl -s -m 3 -o /dev/null -w '%{http_code} %{size_download}바이트' -x http://localhost:18083 http://localhost:18080/home.html
+200 467바이트

@@ -1,0 +1,144 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+import providerCode from '../../../snippets/jungle-monitoring-query-provider.tsx?raw';
+import constantsCode from '../../../snippets/jungle-monitoring-polling-constants.ts?raw';
+import intervalCode from '../../../snippets/jungle-monitoring-interval.ts?raw';
+import labelCode from '../../../snippets/jungle-monitoring-chart-label.ts?raw';
+import beforeCode from '../../../snippets/jungle-monitoring-overview-query-before.tsx?raw';
+import afterCode from '../../../snippets/jungle-monitoring-overview-query.tsx?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'picker', x: 20, y: 40, w: 200, h: 84, lines: ['시간 범위 선택', '지난 15분 ~ 1개월'] },
+	{ id: 'store', x: 330, y: 40, w: 200, h: 84, lines: ['② Zustand 스토어', '범위, 집계 간격'], steps: [2], tone: 'accent' as const },
+	{ id: 'query', x: 330, y: 220, w: 200, h: 96, lines: ['① TanStack Query', '범위가 쿼리 키', '1.5초마다 다시 요청'], steps: [1], tone: 'accent' as const },
+	{ id: 'api', x: 640, y: 220, w: 200, h: 96, lines: ['조회 API', '메트릭, 트레이스', '엔드포인트'] },
+	{ id: 'chart', x: 20, y: 220, w: 200, h: 96, lines: ['③ ECharts 차트', '라벨 형식', 'X축 범위'], steps: [3] },
+];
+const edges = [
+	{ points: [[220, 82], [330, 82]] as P[] },
+	{ points: [[430, 124], [430, 220]] as P[], label: '범위가 바뀌면 키가 바뀜', labelAt: [540, 172] as P },
+	{ points: [[530, 250], [640, 250]] as P[], step: 4, label: '④ 시각 재계산', labelAt: [585, 236] as P },
+	{ points: [[640, 290], [530, 290]] as P[] },
+	{ points: [[330, 268], [220, 268]] as P[] },
+];
+---
+
+<Base
+	title="대시보드 데이터 조회와 상태 관리 | 분산 시스템 통합 모니터링 플랫폼 | 이시영"
+	description="모니터링 대시보드의 데이터 조회와 상태 관리 구조입니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '분산 시스템 통합 모니터링 플랫폼', href: '/jungle/monitoring' },
+	]}
+	current="대시보드 데이터 조회와 상태 관리"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서 | 3단계</p>
+		<h1>대시보드 데이터 조회와 상태 관리</h1>
+		<p class="lead">
+			대시보드의 차트는 사용자가 고른 시간 범위의 데이터를 보여 주고, 화면을 열어 두면 계속 최신 값으로 바뀌어야
+			합니다. 서버에서 오는 데이터는 TanStack Query가, 사용자가 고른 시간 범위는 Zustand가 맡도록 나눴습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			사용자가 시간 범위를 고르면 스토어가 범위와 집계 간격을 함께 바꿉니다. 화면의 쿼리는 이 값을 쿼리 키에 넣고
+			있어서, 범위가 바뀌면 새 키로 다시 요청합니다. 범위를 바꾸지 않아도 1.5초마다 같은 키로 다시 요청해 차트를
+			갱신합니다.
+		</p>
+		<RoughDiagram width={860} height={340} nodes={nodes} edges={edges} title="시간 범위 선택이 차트 갱신으로 이어지는 흐름" />
+		<figure class="shot">
+			<img src="/images/jungle/monitoring/overview.jpg" alt="요청 수와 지연 시간 차트가 있는 서비스 개요 화면" loading="lazy" />
+			<figcaption>서비스 개요 화면. 왼쪽 아래에서 시간 범위를 고릅니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step">
+		<h3>상태를 나눈 방식</h3>
+		<p>
+			대시보드에는 두 가지 상태가 섞여 있습니다. 메트릭, 트레이스, 로그, SLO처럼 서버에서 받아 오는 데이터와, 지금 어떤
+			시간 범위를 보고 있는지 같은 화면 상태입니다. 서버에서 받아 오는 데이터는 모두 <code>useQuery</code>로 받고, 시간
+			범위만 Zustand 스토어 하나에 두었습니다. 두 상태는 쿼리 키에서 만납니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>쿼리 기본값</h3>
+		<p>
+			모든 쿼리가 같은 기본값을 쓰도록 <code>QueryClient</code>에 설정을 모았습니다. 데이터를 30초 동안 신선한 것으로
+			보고, 실패하면 한 번만 다시 시도하며, 창에 다시 들어왔다는 이유만으로는 다시 요청하지 않습니다.{' '}
+			<code>QueryClient</code>는 <code>useState</code>의 초기화 함수로 한 번만 만듭니다.
+		</p>
+		<CodeBlock code={providerCode} lang="tsx" label="프론트엔드" />
+		<p>
+			갱신 주기와 캐시 시간은 데이터 종류별로 다르게 두고 한 파일에 상수로 모았습니다. 서비스 화면의 차트는 1.5초,
+			패널 안의 상세 목록은 5초마다 다시 요청합니다. 로그와 SLO 설정은 5분 동안 캐시를 그대로 씁니다.
+		</p>
+		<CodeBlock code={constantsCode} lang="ts" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>시간 범위에서 집계 간격 구하기</h3>
+		<p>
+			범위가 길어질수록 같은 간격으로 집계하면 점이 너무 많아집니다. 범위마다 점이 40개에서 70개 사이로 나오도록 집계
+			간격을 표로 정해 두고, 스토어가 범위를 바꿀 때 이 간격도 함께 저장합니다. 조회 API에는 이 간격을{' '}
+			<code>interval</code>로 넘깁니다.
+		</p>
+		<CodeBlock code={intervalCode} lang="ts" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>간격에 맞춘 X축 라벨</h3>
+		<p>
+			15분 범위에서는 초까지 보여야 하고, 한 달 범위에서는 날짜가 보여야 합니다. 집계 간격을 보고 라벨 형식을
+			고릅니다. 초 단위 간격이면 시, 분, 초를, 분 단위 간격이면 시와 분을, 시간 단위 간격이면 시만 적습니다.
+		</p>
+		<CodeBlock code={labelCode} lang="ts" label="프론트엔드" />
+		<figure class="shot">
+			<img src="/images/jungle/monitoring/resources.jpg" alt="엔드포인트별 요청 수 막대 차트와 표가 있는 리소스 화면" loading="lazy" />
+			<figcaption>리소스 화면. 엔드포인트별 요청 수, 지연 시간, 에러율도 같은 시간 범위와 폴링을 씁니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>트러블슈팅: 폴링해도 움직이지 않는 차트</h3>
+		<p>
+			폴링을 붙였는데도 차트의 오른쪽 끝이 현재 시각을 따라오지 않았습니다. 요청은 주기마다 나갔지만, 매번 같은
+			구간을 묻고 있었습니다.
+		</p>
+		<p>
+			원인은 시작 시각과 끝 시각을 스토어에 저장해 둔 값으로 넘긴 데 있었습니다. 스토어는 사용자가 범위를 고르는
+			순간에만 "지금부터 15분 전"을 계산합니다. 그 뒤로는 몇 번을 다시 요청해도 범위를 고른 시점의 15분만 다시
+			받았습니다.
+		</p>
+		<CodeBlock code={beforeCode} lang="tsx" label="고치기 전" />
+		<p>
+			쿼리 키에는 "지난 15분" 같은 범위 이름만 넣고, 실제 시작과 끝 시각은 요청을 보내는 함수 안에서 그때마다 다시
+			계산하도록 바꿨습니다. 차트의 X축도 데이터의 처음과 끝이 아니라 현재 시각을 기준으로 범위를 고정했습니다.
+			개요, 리소스, 요청 추적 화면에 같은 방식을 적용했습니다.
+		</p>
+		<CodeBlock code={afterCode} lang="tsx" label="고친 뒤" />
+		<p>
+			범위 이름은 사용자가 바꿀 때만 달라지는 값이고 시각은 요청할 때마다 달라지는 값이라, 앞의 것만 쿼리 키에 두고
+			뒤의 것은 요청 시점에 계산하는 쪽으로 정했습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/jungle/monitoring/demo-overview.gif" alt="서비스 개요 차트의 오른쪽 끝이 시간이 지나며 갱신되는 모습" loading="lazy" />
+			<figcaption>고친 뒤의 개요 화면. 차트가 현재 시각을 따라 갱신됩니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>탭이 가려져 있어도 폴링을 멈추지 않게 설정해서, 사용자가 화면을 보지 않는 동안에도 1.5초마다 조회 요청이 나가므로 조회 API에 필요 없는 부하가 걸립니다. 탭이 보일 때만 폴링하도록 옵션을 끄면 줄일 수 있습니다.</li>
+			<li>날짜를 직접 고르는 범위는 스토어 안에서 집계 간격을 따로 계산해서, 미리 정한 범위의 간격 표와 기준이 두 군데로 나뉘어 있으므로 한쪽만 고치면 차트의 점 개수가 서로 달라집니다. 기간 길이를 받아 간격을 돌려주는 함수 하나로 합치면 해결할 수 있습니다.</li>
+		</ul>
+	</section>
+</Base>

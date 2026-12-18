@@ -1,0 +1,228 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+import newDeleteCode from '../../../snippets/jungle-data-structures-rb-new-delete.c?raw';
+import rotateCode from '../../../snippets/jungle-data-structures-rb-rotate-left.c?raw';
+import insertCode from '../../../snippets/jungle-data-structures-rb-insert.c?raw';
+import fixupCode from '../../../snippets/jungle-data-structures-rb-insert-fixup.c?raw';
+
+type P = [number, number];
+type Tone = 'accent' | 'warn' | 'plain';
+const W = 96;
+const H = 56;
+// 빨강 노드는 붉은 빗금, 검정 노드는 빗금 없는 상자로 그립니다.
+const rb = (id: string, x: number, y: number, name: string, color: 'R' | 'B') => ({
+	id,
+	x,
+	y,
+	w: W,
+	h: H,
+	lines: [name, color === 'R' ? '빨강' : '검정'],
+	tone: (color === 'R' ? 'warn' : 'plain') as Tone,
+});
+const plain = (id: string, x: number, y: number, name: string, tone: Tone = 'plain') => ({ id, x, y, w: W, h: H, lines: [name], tone });
+const link = (a: { x: number; y: number }, b: { x: number; y: number }) => ({
+	points: [[a.x + W / 2, a.y + H], [b.x + W / 2, b.y]] as P[],
+});
+
+const flowNodes = [
+	{ id: 'new', x: 20, y: 40, w: 190, h: 84, lines: ['① 트리 생성', '경계 노드 nil'], steps: [1], tone: 'accent' as const },
+	{ id: 'bst', x: 250, y: 40, w: 190, h: 84, lines: ['③ 자리 찾아 넣기', '새 노드는 빨강'], steps: [3] },
+	{ id: 'fix', x: 480, y: 40, w: 190, h: 84, lines: ['④ 색 규칙 되돌리기', '삼촌 색으로 갈림'], steps: [4], tone: 'warn' as const },
+	{ id: 'rot', x: 710, y: 40, w: 190, h: 84, lines: ['② 회전', '왼쪽, 오른쪽'], steps: [2] },
+];
+const flowEdges = [
+	{ points: [[210, 82], [250, 82]] as P[] },
+	{ points: [[440, 82], [480, 82]] as P[] },
+	{ points: [[670, 82], [710, 82]] as P[], label: '호출', labelAt: [690, 68] as P },
+];
+
+// 회전: 왼쪽은 회전 전, 오른쪽은 회전 후
+const r = {
+	x1: plain('x1', 130, 50, 'x', 'accent'),
+	a1: plain('a1', 40, 150, 'α'),
+	y1: plain('y1', 220, 150, 'y', 'warn'),
+	b1: plain('b1', 150, 250, 'β'),
+	c1: plain('c1', 290, 250, 'γ'),
+	y2: plain('y2', 660, 50, 'y', 'warn'),
+	x2: plain('x2', 570, 150, 'x', 'accent'),
+	c2: plain('c2', 750, 150, 'γ'),
+	a2: plain('a2', 500, 250, 'α'),
+	b2: plain('b2', 640, 250, 'β'),
+};
+const rotNodes = Object.values(r);
+const rotEdges = [
+	link(r.x1, r.a1),
+	link(r.x1, r.y1),
+	link(r.y1, r.b1),
+	link(r.y1, r.c1),
+	link(r.y2, r.x2),
+	link(r.y2, r.c2),
+	link(r.x2, r.a2),
+	link(r.x2, r.b2),
+	{ points: [[400, 180], [480, 180]] as P[], label: 'rotate_left(x)', labelAt: [440, 164] as P },
+];
+const rotNotes = [
+	{ x: 178, y: 30, text: '회전 전' },
+	{ x: 708, y: 30, text: '회전 후' },
+];
+
+// 경우 1: 삼촌이 빨강
+const c1 = {
+	g1: rb('g1', 150, 50, '조부모', 'B'),
+	p1: rb('p1', 60, 150, '부모', 'R'),
+	u1: rb('u1', 240, 150, '삼촌', 'R'),
+	n1: rb('n1', 20, 250, '새 노드', 'R'),
+	g2: rb('g2', 640, 50, '조부모', 'R'),
+	p2: rb('p2', 550, 150, '부모', 'B'),
+	u2: rb('u2', 730, 150, '삼촌', 'B'),
+	n2: rb('n2', 510, 250, '새 노드', 'R'),
+};
+const case1Nodes = Object.values(c1);
+const case1Edges = [
+	link(c1.g1, c1.p1),
+	link(c1.g1, c1.u1),
+	link(c1.p1, c1.n1),
+	link(c1.g2, c1.p2),
+	link(c1.g2, c1.u2),
+	link(c1.p2, c1.n2),
+	{ points: [[380, 180], [470, 180]] as P[], label: '색만 바꾸기', labelAt: [425, 164] as P },
+];
+const case1Notes = [
+	{ x: 198, y: 30, text: '부모와 삼촌이 모두 빨강' },
+	{ x: 688, y: 30, text: '조부모에서 다시 확인' },
+];
+
+// 경우 2, 3: 삼촌이 검정
+const c2 = {
+	g1: rb('g1', 130, 50, '조부모', 'B'),
+	p1: rb('p1', 50, 150, '부모', 'R'),
+	u1: rb('u1', 210, 150, '삼촌', 'B'),
+	n1: rb('n1', 110, 250, '새 노드', 'R'),
+	g2: rb('g2', 480, 50, '조부모', 'B'),
+	n2: rb('n2', 400, 150, '새 노드', 'R'),
+	u2: rb('u2', 560, 150, '삼촌', 'B'),
+	p2: rb('p2', 340, 250, '부모', 'R'),
+	n3: rb('n3', 820, 50, '새 노드', 'B'),
+	p3: rb('p3', 730, 150, '부모', 'R'),
+	g3: rb('g3', 910, 150, '조부모', 'R'),
+	u3: rb('u3', 960, 250, '삼촌', 'B'),
+};
+const case23Nodes = Object.values(c2);
+const case23Edges = [
+	link(c2.g1, c2.p1),
+	link(c2.g1, c2.u1),
+	{ points: [[c2.p1.x + W / 2 + 20, c2.p1.y + H], [c2.n1.x + W / 2, c2.n1.y]] as P[] },
+	link(c2.g2, c2.n2),
+	link(c2.g2, c2.u2),
+	link(c2.n2, c2.p2),
+	link(c2.n3, c2.p3),
+	link(c2.n3, c2.g3),
+	link(c2.g3, c2.u3),
+];
+const case23Notes = [
+	{ x: 178, y: 30, text: '경우 2: 꺾인 모양' },
+	{ x: 528, y: 30, text: '경우 3: 한 줄로 정렬' },
+	{ x: 868, y: 30, text: '색칠과 회전 뒤' },
+	{ x: 330, y: 340, text: 'rotate_left(부모)' },
+	{ x: 700, y: 340, text: '색칠 뒤 rotate_right(조부모)' },
+];
+---
+
+<Base
+	title="레드블랙트리 회전과 삽입 | 자료구조와 레드블랙트리 | 이시영"
+	description="C로 구현한 레드블랙트리의 생성, 회전, 삽입과 삽입 뒤 색 규칙 복구입니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '자료구조와 레드블랙트리', href: '/jungle/data-structures' },
+	]}
+	current="레드블랙트리 회전과 삽입"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>레드블랙트리 회전과 삽입</h1>
+		<p class="lead">
+			레드블랙트리는 노드마다 빨강이나 검정 색을 두고, 넣거나 지운 뒤에 색칠과 회전으로 균형을 되찾는 이진 탐색
+			트리입니다. 한쪽으로 길게 늘어지지 않아서 삽입, 삭제, 탐색이 모두 O(log n)에 끝납니다. 6주차 과제는 헤더에
+			선언된 함수들을 C로 구현해 주어진 테스트를 통과시키는 것입니다.
+		</p>
+		<p class="lead">
+			과제 코드를 쓰기 전에 트리 생성, 삽입, 삭제를 따로 작은 파일로 먼저 구현해 개념을 익혔고, 그다음 과제의 <code>rbtree.c</code>를 생성, 삽입, 탐색, 삭제, 배열 변환 순서로 채웠습니다.
+		</p>
+		<nav>
+			<a class="link-button" href="https://github.com/ThisTimeNull/c-rbtree" target="_blank" rel="noopener"
+				>GitHub <span aria-hidden="true">↗</span></a
+			>
+		</nav>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			삽입은 보통의 이진 탐색 트리처럼 자리를 찾아 빨강 노드를 넣는 데서 시작합니다. 그 결과 빨강 노드가 위아래로
+			연달아 놓이면 색 규칙이 깨지므로, 삼촌 노드의 색을 보고 색칠이나 회전으로 되돌립니다.
+		</p>
+		<RoughDiagram width={920} height={150} nodes={flowNodes} edges={flowEdges} title="삽입 한 번에 일어나는 일" />
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>경계 노드로 트리 만들기</h3>
+		<p>
+			비어 있는 자식을 <code>NULL</code>로 두지 않고, 트리마다 검정색 경계 노드 <code>nil</code> 하나를 만들어 모든
+			빈자리가 이 노드를 가리키게 했습니다. 빈자리도 색을 가진 노드이므로 삼촌이나 형제의 색을 읽을 때 <code>NULL</code>인지 먼저 확인하지 않아도 됩니다. 트리를 지울 때는 <code>nil</code>에서 멈추는 재귀로 노드를
+			모두 해제하고, 마지막에 <code>nil</code>과 트리 구조체를 해제합니다.
+		</p>
+		<CodeBlock code={newDeleteCode} lang="c" label="트리 생성과 해제" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>회전</h3>
+		<p>
+			회전은 이진 탐색 트리의 순서를 지키면서 부모와 자식의 위아래를 바꾸는 동작입니다. 왼쪽 회전에서는 x의 오른쪽
+			자식 y가 x의 자리로 올라오고, x는 y의 왼쪽 자식이 됩니다. y의 왼쪽에 있던 서브트리 β는 x의 오른쪽으로
+			옮겨 붙습니다.
+		</p>
+		<RoughDiagram width={870} height={330} nodes={rotNodes} edges={rotEdges} notes={rotNotes} title="왼쪽 회전: y가 올라오고 β가 x 밑으로 옮겨 갑니다" />
+		<p>
+			포인터는 세 묶음으로 고칩니다. β와 x를 잇고, x의 부모와 y를 잇고, 마지막으로 x와 y를 잇습니다. x가 루트였다면
+			부모가 <code>nil</code>이므로 이때는 트리의 <code>root</code>를 y로 바꿉니다. 오른쪽 회전은 좌우만 뒤집은 같은
+			코드입니다.
+		</p>
+		<CodeBlock code={rotateCode} lang="c" label="왼쪽 회전" />
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>자리 찾아 넣기</h3>
+		<p>
+			새 노드는 빨강으로 만들고 두 자식과 부모를 <code>nil</code>로 둡니다. 루트에서부터 키를 비교하며 내려가 <code>nil</code>을 만나면, 마지막으로 지나온 노드가 부모가 됩니다. 같은 키는 오른쪽으로 보내므로 중복 키도
+			들어갑니다. 연결을 마치면 색 규칙을 되돌리는 함수를 부릅니다.
+		</p>
+		<CodeBlock code={insertCode} lang="c" label="삽입" />
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>색 규칙 되돌리기</h3>
+		<p>
+			새 노드가 빨강이므로, 부모도 빨강이면 "빨강의 자식은 검정"이라는 규칙이 깨집니다. 부모가 빨강인 동안 반복하며
+			삼촌 노드의 색으로 경우를 나눕니다.
+		</p>
+		<p>
+			삼촌이 빨강이면 회전 없이 색만 바꿉니다. 부모와 삼촌을 검정으로, 조부모를 빨강으로 칠합니다. 조부모가 빨강이
+			되면서 그 위에서 같은 문제가 생길 수 있으므로, 확인할 노드를 조부모로 옮겨 반복합니다.
+		</p>
+		<RoughDiagram width={870} height={330} nodes={case1Nodes} edges={case1Edges} notes={case1Notes} title="경우 1: 삼촌이 빨강이면 색만 바꿔 문제를 위로 올립니다" />
+		<p>
+			삼촌이 검정이면 회전이 필요합니다. 새 노드가 부모와 꺾인 방향에 있으면 먼저 부모를 회전해 한 줄로 맞춥니다.
+			그다음 위쪽 노드를 검정으로, 조부모를 빨강으로 칠하고 조부모를 반대 방향으로 회전합니다. 회전이 끝나면 맨
+			위가 검정이라서 반복이 끝납니다.
+		</p>
+		<RoughDiagram width={1080} height={360} nodes={case23Nodes} edges={case23Edges} notes={case23Notes} title="경우 2, 3: 삼촌이 검정이면 한 줄로 맞춘 뒤 조부모를 회전합니다" />
+		<p>
+			부모가 조부모의 오른쪽 자식일 때는 같은 처리를 좌우만 뒤집어 한 번 더 적었습니다. 반복이 끝나면 루트를 항상
+			검정으로 칠해, 경우 1이 루트까지 올라가 루트가 빨강이 된 경우를 마무리합니다.
+		</p>
+		<CodeBlock code={fixupCode} lang="c" label="삽입 뒤 색 규칙 되돌리기" />
+	</section>
+</Base>

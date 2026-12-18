@@ -1,0 +1,170 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+import macroCode from '../../../snippets/jungle-malloc-macros-explicit.c?raw';
+import listCode from '../../../snippets/jungle-malloc-list.c?raw';
+import fitCode from '../../../snippets/jungle-malloc-fit-explicit.c?raw';
+import coalesceCode from '../../../snippets/jungle-malloc-coalesce-explicit.c?raw';
+import reallocCode from '../../../snippets/jungle-malloc-realloc.c?raw';
+
+type P = [number, number];
+const blockNodes = [
+	{ id: 'h', x: 60, y: 50, w: 120, h: 84, lines: ['헤더', '크기/0'], tone: 'accent' as const },
+	{ id: 'pred', x: 180, y: 50, w: 150, h: 84, lines: ['PRED', '앞 가용 블록'], tone: 'warn' as const, steps: [1] },
+	{ id: 'succ', x: 330, y: 50, w: 150, h: 84, lines: ['SUCC', '뒤 가용 블록'], tone: 'warn' as const, steps: [1] },
+	{ id: 'rest', x: 480, y: 50, w: 200, h: 84, lines: ['남는 공간', '쓰지 않음'] },
+	{ id: 'f', x: 680, y: 50, w: 120, h: 84, lines: ['푸터', '크기/0'], tone: 'accent' as const },
+];
+const blockEdges = [{ points: [[180, 170], [180, 138]] as P[], label: 'bp', labelAt: [180, 190] as P }];
+const blockNotes = [{ x: 430, y: 30, text: '가용 블록 하나: 할당 때 payload로 쓰던 자리에 포인터 두 개를 둡니다' }];
+
+const listNodes = [
+	{ id: 'head', x: 10, y: 60, w: 150, h: 70, lines: ['free_listp', '리스트의 맨 앞'], tone: 'accent' as const },
+	{ id: 'a', x: 220, y: 50, w: 170, h: 90, lines: ['가용 블록 C', '가장 늦게 해제', 'PRED = NULL'] },
+	{ id: 'b', x: 450, y: 50, w: 170, h: 90, lines: ['가용 블록 B', '', ''] },
+	{ id: 'c', x: 680, y: 50, w: 170, h: 90, lines: ['가용 블록 A', '가장 먼저 해제', 'SUCC = NULL'] },
+];
+const listEdges = [
+	{ points: [[160, 95], [220, 95]] as P[] },
+	{ points: [[390, 78], [450, 78]] as P[], label: 'SUCC', labelAt: [420, 66] as P },
+	{ points: [[450, 112], [390, 112]] as P[], label: 'PRED', labelAt: [420, 134] as P },
+	{ points: [[620, 78], [680, 78]] as P[], label: 'SUCC', labelAt: [650, 66] as P },
+	{ points: [[680, 112], [620, 112]] as P[], label: 'PRED', labelAt: [650, 134] as P },
+];
+---
+
+<Base
+	title="명시적 가용 리스트 전환 | 이시영"
+	description="빈 블록 안에 앞뒤 포인터를 넣어 빈 블록끼리만 잇는 구조로 할당기를 다시 작성했습니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '동적 메모리 할당기 구현', href: '/jungle/malloc' },
+	]}
+	current="명시적 가용 리스트 전환"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>명시적 가용 리스트 전환</h1>
+		<p class="lead">
+			암묵적 가용 리스트 할당기를 완성한 뒤, 빈 블록끼리만 이중 연결 리스트로 잇는 구조로 <code>mm.c</code>를 다시
+			작성했습니다. 빈 블록은 사용자가 쓰지 않는 공간이므로, 그 안에 앞뒤 빈 블록의 주소를 적어 둡니다. 빈 블록을 찾을
+			때 할당된 블록을 건너갈 필요가 없어집니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			헤더와 푸터, 프롤로그와 에필로그, 네 가지 경우로 나누는 병합은 그대로 가져왔습니다. 달라진 점은 빈 블록이
+			생기거나 사라지는 모든 곳에서 리스트를 함께 고친다는 것입니다. 해제, 병합, 분할, 힙 확장이 여기에 해당합니다.
+		</p>
+		<RoughDiagram
+			width={860}
+			height={205}
+			nodes={blockNodes}
+			edges={blockEdges}
+			notes={blockNotes}
+			title="명시적 가용 리스트의 가용 블록 구조"
+		/>
+		<RoughDiagram width={860} height={170} nodes={listNodes} edges={listEdges} title="빈 블록만 잇는 이중 연결 리스트" seed={11} />
+	</section>
+
+	<section class="flow-step">
+		<h3>암묵적 가용 리스트와 달라진 점</h3>
+		<ul class="bullets">
+			<li>워드 크기를 4바이트에서 <code>sizeof(size_t)</code>로 바꿨습니다. 64비트 환경에서 8바이트이고, 헤더와 푸터도 8바이트가 됩니다.</li>
+			<li>최소 블록 크기가 16바이트에서 32바이트로 커졌습니다. 빈 블록이 되면 헤더, PRED, SUCC, 푸터를 모두 담아야 하기 때문입니다.</li>
+			<li>탐색 정책을 best-fit에서 first-fit으로 바꿨습니다. 탐색 범위는 힙 전체에서 가용 리스트로 줄었습니다.</li>
+			<li>따로 두었던 매크로 헤더 파일을 <code>mm.c</code> 안으로 합쳤습니다.</li>
+			<li><code>mm_realloc</code>에 제자리에서 크기를 줄이는 경로를 더했습니다.</li>
+		</ul>
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>워드 크기와 포인터 매크로</h3>
+		<p>
+			<code>PRED</code>와 <code>SUCC</code>는 블록 포인터가 가리키는 자리와 그다음 워드를 포인터로 읽고 쓰는
+			매크로입니다. 포인터 하나가 워드 하나에 들어가야 하므로 워드 크기를 <code>size_t</code> 크기로 맞추고,{' '}
+			<code>GET</code>과 <code>PUT</code>도 <code>size_t</code> 단위로 읽고 쓰게 바꿨습니다. 리스트의 맨 앞은 전역
+			변수 <code>free_listp</code>가 가리킵니다.
+		</p>
+		<CodeBlock code={macroCode} lang="c" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>리스트에 넣고 빼기</h3>
+		<p>
+			새로 생긴 빈 블록은 항상 리스트의 맨 앞에 넣습니다. 리스트를 훑지 않고 포인터 몇 개만 고치면 됩니다. 뺄 때는
+			그 블록이 맨 앞인지 아닌지로 나눠, 앞뒤 블록이 서로를 가리키게 이어 줍니다.
+		</p>
+		<CodeBlock code={listCode} lang="c" />
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>가용 리스트만 훑는 탐색과 배치</h3>
+		<p>
+			<code>find_fit</code>은 <code>free_listp</code>에서 출발해 <code>SUCC</code>를 따라가며 크기가 충분한 첫 블록을
+			돌려줍니다. 리스트에는 빈 블록만 있으므로 할당 여부는 확인하지 않습니다.
+		</p>
+		<p>
+			<code>place</code>는 고른 블록을 먼저 리스트에서 뺍니다. 남는 공간이 최소 블록 크기 이상이면 잘라서 헤더와
+			푸터를 적고, 남은 조각을 다시 리스트에 넣습니다.
+		</p>
+		<CodeBlock code={fitCode} lang="c" />
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>병합과 리스트 맞추기</h3>
+		<p>
+			병합의 네 가지 경우는 그대로입니다. 여기에 한 단계를 더했습니다. 합쳐져 사라지는 이웃 블록은 리스트에서 빼고,
+			합친 결과 블록을 리스트에 넣습니다. 이 순서를 지키지 않으면 리스트가 이미 다른 블록의 일부가 된 주소를 계속
+			가리키게 됩니다. <code>mm_free</code>와 <code>extend_heap</code>은 모두 <code>coalesce</code>를 거치므로, 빈
+			블록을 리스트에 넣는 일도 이 함수가 맡습니다.
+		</p>
+		<CodeBlock code={coalesceCode} lang="c" />
+	</section>
+
+	<section class="flow-step" id="step-5">
+		<h3><span class="step">5</span>제자리에서 줄이는 realloc</h3>
+		<p>
+			크기를 줄이는 요청이고 남는 공간이 최소 블록 크기 이상이면, 블록을 옮기지 않고 그 자리에서 잘라 뒷부분만 빈
+			블록으로 만듭니다. 이때는 새로 할당하지도, 내용을 복사하지도 않습니다. 그 밖의 요청은 새 블록을 할당해 내용을
+			복사하고 원래 블록을 해제합니다.
+		</p>
+		<CodeBlock code={reallocCode} lang="c" />
+	</section>
+
+	<section class="flow-step" id="tradeoff">
+		<h3>트레이드오프</h3>
+		<p>
+			처리량은 초당 약 36만 건에서 약 284만
+			건으로 늘었고, 활용도는 75%에서 70%로 줄었습니다. 헤더와 푸터가 4바이트에서 8바이트로, 최소 블록이 16바이트에서
+			32바이트로 커지면서 블록마다 관리에 쓰는 공간이 늘었습니다. 점수는 활용도에서 3점을 잃고 처리량에서 16점을 얻어
+			69점에서 82점이 됐습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>
+				<code>mm_realloc</code>이 제자리에서 줄일 때 잘라 낸 조각을 병합하지 않고 바로 리스트에 넣어서, 바로 뒤
+				블록이 비어 있어도 합쳐지지 않으므로 맞닿은 빈 블록 두 개가 따로 남습니다. 큰 요청이 왔을 때 두 블록을
+				합치면 들어갈 수 있는데도 힙을 더 늘리게 됩니다. 조각의 헤더와 푸터를 적은 뒤 <code>coalesce</code>를
+				부르면 해결할 수 있습니다.
+			</li>
+			<li>
+				크기를 늘리는 <code>mm_realloc</code>은 뒤 블록이 비어 있어도 항상 새 블록을 할당하고 내용을 복사해서,
+				같은 블록을 계속 키우는 테스트에서 활용도와 처리량이 가장 낮게 나옵니다. 측정한 결과 이 테스트의
+				활용도는 26%였습니다. 뒤 블록이 비어 있고 합친 크기가 충분하면 그 블록을 흡수해 제자리에서 늘리는 경로를
+				더하면 보완할 수 있습니다.
+			</li>
+			<li>
+				가용 리스트가 하나뿐이어서 작은 블록이 리스트 앞쪽에 많이 쌓이면 큰 요청은 그 블록들을 모두 지나가야
+				합니다. 크기 구간별로 리스트를 나누는 분리 가용 리스트는 구현하지 않았습니다.
+			</li>
+		</ul>
+	</section>
+</Base>

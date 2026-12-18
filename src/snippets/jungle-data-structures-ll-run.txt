@@ -1,0 +1,7 @@
+$ printf '1\n5\n1\n3\n1\n8\n1\n4\n2\n3\n0\n' | ./Q1_A_LL | grep -o 'The resulting linked list is: [0-9 ]*\|The value .*'
+The resulting linked list is: 5 
+The resulting linked list is: 3 5 
+The resulting linked list is: 3 5 8 
+The resulting linked list is: 3 4 5 8 
+The value 4 was added at index 1
+

@@ -1,0 +1,117 @@
+---
+import Base from '../../layouts/Base.astro';
+import RoughDiagram from '../../components/RoughDiagram.astro';
+
+const activities = [
+	{
+		title: '실시간 대결 테트리스',
+		href: '/jungle/tetris',
+		period: '2025.07.07 ~ 2025.07.10',
+		short: ['실시간', '테트리스'],
+		summary: '입소 직후 3인 팀이 3일 동안 만든 미니 프로젝트입니다. 팀 리더와 백엔드를 맡아 Flask와 Socket.IO로 실시간 점수 동기화와 종료 판정을 구현하고 발표했습니다.',
+	},
+	{
+		title: '알고리즘',
+		href: '/jungle/algorithm',
+		period: '1 ~ 4주차, 2025.07 ~ 2025.08',
+		short: ['알고리즘'],
+		summary: 'Python으로 백준 문제를 풀고 매주 시험 답안을 PR로 내 동료 리뷰를 받았습니다. 플래티넘 문제 풀이는 슬라이드로 발표하고 영상으로 남겼습니다.',
+	},
+	{
+		title: '자료구조와 레드블랙트리',
+		href: '/jungle/data-structures',
+		period: '5 ~ 6주차, 2025.08',
+		short: ['자료구조', 'RB 트리'],
+		summary: 'C로 연결 리스트, 스택과 큐, 트리를 구현하고 레드블랙트리의 삽입과 삭제를 만들었습니다.',
+	},
+	{
+		title: '동적 메모리 할당기 구현',
+		href: '/jungle/malloc',
+		period: '7주차, 2025.08',
+		short: ['메모리', '할당기'],
+		summary: 'malloc, free, realloc을 C로 직접 구현했습니다. 힙 전체를 훑는 암묵적 가용 리스트로 먼저 완성한 뒤, 빈 블록만 잇는 명시적 가용 리스트로 다시 작성했습니다.',
+	},
+	{
+		title: '웹 서버와 프록시 구현',
+		href: '/jungle/web-server',
+		period: '8주차, 2025.08 ~ 2025.09',
+		short: ['웹 서버', '프록시'],
+		summary: '정적, 동적 콘텐츠를 주는 HTTP 웹 서버를 C로 만들고, 그 앞에 순차, 동시, LRU 캐싱 프록시를 단계별로 구현했습니다.',
+	},
+	{
+		title: '교육용 운영체제 커널 구현',
+		href: '/jungle/pintos',
+		period: '2025.09.05 ~ 2025.10.13',
+		short: ['운영체제', '커널'],
+		summary: '교육용 운영체제 PintOS에 스레드 스케줄링, 시스템 콜, 가상 메모리를 구현한 5주 팀 과제입니다. 과제마다 바뀐 세 팀에서 프로젝트 리드를 맡아 이슈 149개로 작업을 나누고 합쳤습니다.',
+	},
+	{
+		title: '분산 시스템 통합 모니터링 플랫폼',
+		href: '/jungle/monitoring',
+		period: '2025.10.16 ~ 2025.11.29',
+		short: ['최종', '프로젝트'],
+		summary: '메트릭, 트레이스, 로그를 한 화면에서 이어 보는 모니터링 플랫폼을 5인 팀으로 만든 최종 프로젝트입니다. 프론트엔드와 인증 서버를 맡아 구현하고 AWS에 배포했습니다.',
+	},
+];
+
+const nodes = activities.map((a, i) => ({
+	id: `n${i}`,
+	x: 10 + i * 122,
+	y: 30,
+	w: 106,
+	h: 72,
+	lines: a.short,
+	steps: a.short.map(() => i + 1),
+	tone: (i === 5 || i === 6 ? 'accent' : 'plain') as 'accent' | 'plain',
+}));
+const edges = activities.slice(1).map((_, i) => ({
+	points: [
+		[10 + i * 122 + 106, 66],
+		[10 + (i + 1) * 122 - 2, 66],
+	] as [number, number][],
+}));
+---
+
+<Base title="크래프톤 정글 10기 | 이시영" description="크래프톤 정글 10기에서 한 활동입니다." current="크래프톤 정글">
+	<header>
+		<p class="eyebrow">부트캠프 | 2025.07 ~ 2025.12 | 수료</p>
+		<h1>크래프톤 정글 10기</h1>
+		<p class="lead">
+			크래프톤이 운영하는 소프트웨어 개발 교육 과정입니다. 2025.07.07부터 2025.12.04까지 과정을 마치고
+			수료했습니다. Python 알고리즘에서 시작해 C로 자료구조, 메모리 할당기, 웹 서버, 운영체제 커널을 차례로
+			구현하고, 마지막에 팀 프로젝트로 서비스를 만들었습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>진행 흐름</h3>
+		<p>아래 활동은 교육 과정에서 진행한 순서대로 놓았습니다.</p>
+		<RoughDiagram width={870} height={130} nodes={nodes} edges={edges} title="크래프톤 정글 10기 진행 흐름" />
+	</section>
+
+	{
+		activities.map((a, i) => (
+			<section class="flow-step" id={`step-${i + 1}`}>
+				<h3>
+					<span class="step">{i + 1}</span>
+					<a class="item-link" href={a.href}>
+						{a.title}
+					</a>
+				</h3>
+				<p class="eyebrow">{a.period}</p>
+				<p>{a.summary}</p>
+			</section>
+		))
+	}
+
+	<section class="flow-step">
+		<h3>
+			<a class="item-link" href="/jungle/cs-study">CS 스터디</a>
+		</h3>
+		<p class="eyebrow">2025.08 ~ 2025.10</p>
+		<p>
+			과제와 별도로, 동료 한 명과 둘이서 정기적으로 진행한 스터디입니다. 네트워크, 컴퓨터구조, 운영체제 순서로 주마다
+			범위를 정해 공부하고, 모여서 면접 질문을 서로 묻고 답했습니다.
+		</p>
+	</section>
+</Base>

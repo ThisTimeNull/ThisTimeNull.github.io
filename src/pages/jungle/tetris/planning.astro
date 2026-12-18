@@ -1,0 +1,187 @@
+---
+import Base from '../../../layouts/Base.astro';
+---
+
+<Base
+	title="기획과 팀 운영 | 실시간 대결 테트리스 | 이시영"
+	description="3일 미니 프로젝트를 팀 리더로 이끈 과정입니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '실시간 대결 테트리스', href: '/jungle/tetris' },
+	]}
+	current="기획과 팀 운영"
+>
+	<header>
+		<p class="eyebrow">실시간 대결 테트리스 | 기획 문서</p>
+		<h1>기획과 팀 운영</h1>
+		<p class="lead">
+			입소 직후 처음 만난 세 명이 3일 안에 동작하는 서비스를 만들어 발표해야 했습니다. 팀 리더로서 주제와 화면을
+			정하고, 역할을 나누고, 기획 발표와 최종 발표를 맡은 과정을 시간순으로 정리했습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>배경과 목표</h3>
+		<p>
+			크래프톤 정글 10기의 첫 과제는 3인 팀으로 3일 동안 웹 서비스를 만드는 미니 프로젝트였습니다. 팀은 백엔드 1명,
+			프론트엔드 2명으로 꾸렸고, 저는 백엔드와 팀 리더를 맡았습니다.
+		</p>
+		<p>
+			발표 자료의 부제는 "테트리스를 하며 친해져봐요"입니다. 기능 요구사항 문서에 적은 핵심 목표는 클래식 테트리스
+			구현, JWT 쿠키 인증, Socket.IO로 하는 실시간 대전, 점수와 승리 횟수를 기록하는 랭킹이었습니다.
+		</p>
+	</section>
+
+	<section class="flow-step">
+		<h3>3일 일정</h3>
+		<p>저장소의 커밋 기록으로 확인한 진행 순서입니다.</p>
+		<ul class="bullets">
+			<li>2025.07.07: 저장소를 만들었습니다.</li>
+			<li>
+				2025.07.08: 기능 요구사항 문서(PRD)를 쓰고 기획 발표를 했습니다. 코치님 피드백을 저장소에 기록한 뒤 PRD를 고치고, REST API 명세(OpenAPI)와
+				Socket.IO 이벤트 명세를 작성했습니다. 화면의 HTML 구조도 이날 저장소에 들어왔습니다.
+			</li>
+			<li>
+				2025.07.09: 서버를 구현했습니다. 인증, 방 관리, 소켓 이벤트를 만든 뒤 프론트엔드와 맞춰 가며 하루 동안 버전을
+				1.0.2에서 1.0.9까지 올렸습니다. 프론트엔드 팀원은 같은 날 멀티 모드 매칭과 상대 이름 표시를 붙였습니다.
+			</li>
+			<li>
+				2025.07.10: 종료 판정, 무승부, 랭킹 오류를 고치고 배포 환경에 맞춰 설정을 바꾼 뒤 최종 발표를 했습니다.
+			</li>
+		</ul>
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>화면 기획</h3>
+		<p>
+			Figma로 와이어프레임을 그려 화면과 이동 경로를 먼저 정했습니다. 팀원들과 함께 작업했고, 기획 발표에서 이
+			화면들로 서비스를 설명했습니다. 로그인과 회원가입에서 시작해, 메인 화면에서 혼자 하기, 방 생성, 방 찾기 가운데
+			하나를 고르는 구조입니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/jungle/tetris/plan-wire-auth.jpg" alt="로그인 화면과 회원가입 화면 와이어프레임 슬라이드" loading="lazy" />
+			<figcaption>기획 발표 슬라이드: 로그인과 회원가입. 버튼을 누르면 어느 화면으로 가는지 함께 적었습니다.</figcaption>
+		</figure>
+		<figure class="shot">
+			<img src="/images/jungle/tetris/plan-wire-main.jpg" alt="메인 화면과 방 번호 입력 모달, 게임 키 설명 모달 와이어프레임 슬라이드" loading="lazy" />
+			<figcaption>기획 발표 슬라이드: 메인 화면과 두 개의 모달</figcaption>
+		</figure>
+		<figure class="shot">
+			<img src="/images/jungle/tetris/plan-wire-game.jpg" alt="게임 화면 와이어프레임 슬라이드" loading="lazy" />
+			<figcaption>기획 발표 슬라이드: 게임 화면. 내 점수와 남은 시간 아래에 상대의 이름과 점수를 둡니다.</figcaption>
+		</figure>
+		<figure class="shot">
+			<img src="/images/jungle/tetris/plan-wire-result.jpg" alt="솔로 게임 결과, 멀티 게임 승리, 멀티 게임 패배 창 와이어프레임 슬라이드" loading="lazy" />
+			<figcaption>기획 발표 슬라이드: 게임이 끝났을 때 보여 줄 결과 창</figcaption>
+		</figure>
+		<figure class="shot">
+			<img src="/images/jungle/tetris/plan-wire-ranking.jpg" alt="최다 승리 랭킹과 최고 점수 랭킹 와이어프레임 슬라이드" loading="lazy" />
+			<figcaption>기획 발표 슬라이드: 최다 승리 랭킹과 최고 점수 랭킹</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>기술 구성과 함께 익힐 주제</h3>
+		<p>
+			Flask와 Jinja 템플릿으로 페이지를 만들고, 실시간 통신은 Socket.IO, 인증은 JWT, 저장은 MongoDB로 정했습니다.
+			협업은 Figma와 Notion, 형상 관리는 GitHub로 했습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/jungle/tetris/plan-stack.jpg" alt="협업 도구와 프론트엔드, 백엔드, 데이터베이스 구성을 보여 주는 슬라이드" loading="lazy" />
+			<figcaption>기획 발표 슬라이드: 기술 구성</figcaption>
+		</figure>
+		<p>
+			팀이 함께 익힐 주제도 네 가지로 정해 발표에 넣었습니다. Socket은 개념을 학습하고 주고받을 데이터를 합의합니다.
+			Git과 GitHub는 기본 명령어와 유의 사항을 공유하고 브랜치를 설계합니다. JWT는 만료와 재발급 처리, 토큰을 저장할
+			위치를 정합니다. TailwindCSS는 사용하는 이유와 자주 사용하는 문법을 익힙니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/jungle/tetris/plan-study.jpg" alt="Socket, Git과 GitHub, JWT, TailwindCSS 네 가지 학습 주제를 보여 주는 슬라이드" loading="lazy" />
+			<figcaption>기획 발표 슬라이드: 팀이 함께 익힐 주제</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>역할 분담</h3>
+		<p>최종 발표 자료와 저장소 README에 적은 역할입니다.</p>
+		<ul class="bullets">
+			<li>저(백엔드, 팀 리더): 서버 로직 작성, 인증, 소켓 통신 설계, 게임 시스템 설계, EC2 배포, 앱 흐름 설계와 전체 상황 조율을 맡았습니다.</li>
+			<li>프론트엔드 팀원 1: 테트리스 구현, 솔로와 멀티 모드, 모달, REST API와 소켓 통신 연결을 맡았습니다.</li>
+			<li>프론트엔드 팀원 2: Jinja 템플릿 작성, 와이어프레임 작성, 애플리케이션 검증과 세부 오류 수정을 맡았습니다.</li>
+		</ul>
+		<p>Figma 디자인은 세 사람이 함께 했습니다.</p>
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>기획 발표와 피드백</h3>
+		<p>
+			기획 발표는 제가 했습니다. 발표 뒤 코치님들께 받은 피드백은 팀원 모두가 볼 수 있게 저장소에 문서로 남겼습니다.
+			우리 팀에 해당하는 내용은 다음과 같습니다.
+		</p>
+		<ul class="bullets">
+			<li>무조건 정상적으로 돌아가는 것이 목표입니다.</li>
+			<li>
+				와이어프레임 단계에서 어떤 버튼을 누르면 어떤 일이 생기는지를 구체적으로 적어야 합니다. 그렇지 않으면 세
+				사람이 각자 구현한 결과가 의도와 달라질 수 있습니다.
+			</li>
+			<li>메인 화면에서는 SSR을 사용하기 어려워 보이니, 다른 페이지에서 최대한 SSR을 사용해야 합니다.</li>
+			<li>Socket.IO 숙련도가 우려됩니다.</li>
+			<li>
+				소켓을 다루는 사람이 백엔드 한 명뿐이라, 다른 팀원은 소켓이 무엇인지 모른 채 사용만 하고 끝날 수 있습니다.
+				역할을 백엔드와 프론트엔드로 너무 나누지 않는 편이 좋습니다.
+			</li>
+		</ul>
+	</section>
+
+	<section class="flow-step" id="step-5">
+		<h3><span class="step">5</span>구현 전에 쓴 명세 문서</h3>
+		<p>
+			서버 코드를 쓰기 전에 문서 세 가지를 먼저 썼습니다. 기능 요구사항 문서(PRD)에는 인증, 방 관리, 게임 진행, 랭킹의
+			입력과 응답, 오류 상황을 적었습니다. OpenAPI 문서에는 REST API를, Socket.IO 이벤트 명세에는 이벤트 이름, 보내는
+			방향, 주고받는 데이터 모양을 적었습니다.
+		</p>
+		<p>
+			프론트엔드 팀원은 이 명세의 이벤트 이름 그대로 클라이언트를 붙였습니다. 멀티 모드 화면의 소켓 연결, 방 입장,
+			점수 전송, 종료 처리 코드는 프론트엔드 팀원이 작성했습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/jungle/tetris/userflow.png" alt="로그인부터 솔로 모드, 멀티 모드, 랭킹까지 이어지는 사용자 흐름도" loading="lazy" />
+			<figcaption>저장소 README에 실은 사용자 흐름도. 화면, API 호출, 인증, 소켓 이벤트를 한 장에 이었습니다.</figcaption>
+		</figure>
+		<nav>
+			<a
+				class="link-button"
+				href="https://github.com/ThisTimeNull/jungle10-tetris/blob/main/backend/docs/product-requirements.md"
+				target="_blank"
+				rel="noopener">기능 요구사항 문서 <span aria-hidden="true">↗</span></a
+			>
+			<a
+				class="link-button"
+				href="https://github.com/ThisTimeNull/jungle10-tetris/blob/main/backend/docs/websocket-api.md"
+				target="_blank"
+				rel="noopener">Socket.IO 이벤트 명세 <span aria-hidden="true">↗</span></a
+			>
+		</nav>
+	</section>
+
+	<section class="flow-step" id="step-6">
+		<h3><span class="step">6</span>최종 발표와 결과</h3>
+		<p>
+			최종 발표도 제가 했습니다. 회원가입과 로그인, 혼자 하기, 방 생성과 방 찾기, 실시간 점수 표시, 승리와 패배,
+			무승부 결과 창, 랭킹이 동작하는 상태로 발표했습니다. 로그인과 회원가입은 서버가 폼을 받아 처리하는 SSR
+			페이지로 만들었습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/jungle/tetris/screen-main.jpg" alt="혼자하기, 방 생성, 방 찾기 버튼이 있는 실제 메인 화면" loading="lazy" />
+			<figcaption>실제 메인 화면. 와이어프레임의 구성을 그대로 따랐습니다.</figcaption>
+		</figure>
+		<p>최종 발표에서 받은 피드백은 두 가지였습니다.</p>
+		<ul class="bullets">
+			<li>"소켓 사용한다길래 구현 못 하실 줄 알았는데 하셨네요?"</li>
+			<li>
+				대결 게임이라고 해서 상대의 진행 화면도 함께 그리는 줄 알았는데, 그렇지 않은 점이 아쉽다는 의견이었습니다.
+				시간이 모자라 상대 화면은 그리지 못했고 점수만 동기화했습니다.
+			</li>
+		</ul>
+	</section>
+</Base>

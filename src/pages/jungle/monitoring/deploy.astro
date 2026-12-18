@@ -1,0 +1,156 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+import dockerCode from '../../../snippets/jungle-monitoring-auth.dockerfile?raw';
+import sslCode from '../../../snippets/jungle-monitoring-db-ssl.ts?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 's3', x: 20, y: 40, w: 185, h: 84, lines: ['① S3, CloudFront', 'GitHub Actions'], steps: [1] },
+	{ id: 'vercel', x: 235, y: 40, w: 185, h: 84, lines: ['② Vercel', '도메인 연결'], steps: [2] },
+	{ id: 'docker', x: 450, y: 40, w: 185, h: 84, lines: ['③ Docker 이미지', '프로덕션 빌드'], steps: [3] },
+	{ id: 'amplify', x: 665, y: 40, w: 185, h: 84, lines: ['④ AWS Amplify', '최종 배포 방식'], steps: [4], tone: 'accent' as const },
+	{ id: 'image', x: 20, y: 230, w: 185, h: 84, lines: ['⑤ Docker 이미지', '인증 서버'], steps: [5] },
+	{ id: 'ecr', x: 235, y: 230, w: 185, h: 84, lines: ['ECR', '이미지 저장소'] },
+	{ id: 'ecs', x: 450, y: 230, w: 185, h: 84, lines: ['⑥ ECS Fargate', '컨테이너 실행'], steps: [6], tone: 'warn' as const },
+	{ id: 'rds', x: 665, y: 230, w: 185, h: 84, lines: ['⑦ RDS', 'PostgreSQL'], steps: [7], tone: 'warn' as const },
+];
+const edges = [
+	{ points: [[205, 82], [235, 82]] as P[] },
+	{ points: [[420, 82], [450, 82]] as P[] },
+	{ points: [[635, 82], [665, 82]] as P[] },
+	{ points: [[205, 272], [235, 272]] as P[] },
+	{ points: [[420, 272], [450, 272]] as P[] },
+	{ points: [[635, 272], [665, 272]] as P[] },
+];
+const notes = [
+	{ x: 75, y: 24, text: '프론트엔드' },
+	{ x: 70, y: 214, text: '인증 서버' },
+];
+---
+
+<Base
+	title="배포 | 분산 시스템 통합 모니터링 플랫폼 | 이시영"
+	description="프론트엔드와 인증 서버를 AWS에 배포한 과정입니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '분산 시스템 통합 모니터링 플랫폼', href: '/jungle/monitoring' },
+	]}
+	current="배포"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서 | 7단계</p>
+		<h1>배포</h1>
+		<p class="lead">
+			제가 만든 프론트엔드와 인증 서버를 배포한 과정입니다. 프론트엔드는 배포 방식을 세 번 바꾼 끝에 AWS Amplify에
+			자리를 잡았고, 인증 서버는 Docker 이미지로 만들어 ECS Fargate에서 실행하고 RDS의 PostgreSQL에 연결했습니다. 수집,
+			스트림 처리, 조회 서버의 배포는 백엔드 팀원이 맡았습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>위쪽은 프론트엔드의 배포 방식이 바뀌어 온 순서이고, 아래쪽은 인증 서버가 배포되는 경로입니다.</p>
+		<RoughDiagram width={870} height={340} nodes={nodes} edges={edges} notes={notes} title="프론트엔드 배포 방식의 변화와 인증 서버 배포 경로" />
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>S3와 CloudFront 정적 배포</h3>
+		<p>
+			저장소를 만든 직후 GitHub Actions 워크플로 두 개를 넣었습니다. 하나는 PR마다 타입 검사, 포맷, 린트, 빌드를 돌리고,
+			다른 하나는 <code>main</code>에 병합하면 빌드 결과물을 S3에 올린 뒤 CloudFront 캐시를 비웁니다. 병합할 때마다
+			배포가 돌아 배포 횟수를 줄이려고 <code>dev</code> 브랜치를 나눴고, 이때 배포 환경과 같은 조건으로 실행해 볼 수
+			있도록 Dockerfile도 함께 작성했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>Vercel로 이동</h3>
+		<p>
+			이후 배포를 Vercel로 옮기고, 구입해 둔 도메인을 연결했습니다. S3 배포 워크플로는 이때
+			지웠습니다. 이 시기에는 <code>dev</code>를 <code>main</code>으로 올릴 때마다 버전 번호를 붙여 배포했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>프로덕션용 Docker 이미지</h3>
+		<p>
+			로그인 기능이 들어오면서 화면만 있던 앱에 서버 쪽 코드와 데이터베이스 접속이 생겼습니다. 의존성 설치, 빌드,
+			실행을 세 단계로 나눈 프로덕션용 Dockerfile과 상태 확인 API를 만들었습니다. 이때 개발용 모킹 코드도 모두 걷어
+			냈습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>AWS Amplify 정착</h3>
+		<p>
+			최종 배포는 AWS Amplify로 정했습니다. Next.js 앱은 Amplify가 빌드하고 실행하며, 데이터베이스는 RDS의 PostgreSQL을
+			사용합니다. 직접 만든 Dockerfile과 compose 파일은 이때 정리했습니다.
+		</p>
+		<p>
+			옮긴 뒤 OAuth 로그인 라우트가 서버 쪽 환경 변수를 Amplify의 실행 환경에서 읽지 못했습니다. 라우트에 로그를 넣어
+			어떤 키가 들어오는지 확인한 다음, <code>next.config.ts</code>의 <code>env</code>에 필요한 변수를 적어
+			빌드할 때 포함하도록 했습니다. 데이터베이스 주소가 없는 빌드 환경에서 Prisma가 초기화하다 실패하는 문제도 함께
+			고쳤습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/jungle/monitoring/architecture.jpg" alt="사용자가 Amplify를 거쳐 로드 밸런서 뒤의 조회 API, 에러 스트림, 인증 API에 닿는 배포 구성" loading="lazy" />
+			<figcaption>최종 배포 구성. 사용자는 Amplify의 화면에 접속하고, 화면은 로드 밸런서 뒤의 서버들을 부릅니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-5">
+		<h3><span class="step">5</span>인증 서버 이미지</h3>
+		<p>
+			인증 서버는 빌드 단계와 실행 단계를 나눈 이미지로 만듭니다. 빌드 단계에서 Prisma 클라이언트를 만들고 컴파일한
+			뒤 개발용 의존성을 덜어 내고, 실행 단계에는 <code>node_modules</code>와 컴파일 결과만 복사합니다. 컨테이너가 뜰
+			때 스키마를 데이터베이스에 반영하고 서버를 시작합니다.
+		</p>
+		<CodeBlock code={dockerCode} lang="dockerfile" label="인증 서버" />
+		<p>이 파일은 배포하며 세 번 고친 결과입니다.</p>
+		<ul class="bullets">
+			<li>처음에는 실행 단계에서 프로덕션 의존성을 다시 설치했는데, 배포한 컨테이너에서 일부 패키지를 찾지 못했습니다. 빌드 단계에서 설치한 <code>node_modules</code>를 그대로 복사하도록 바꿨습니다.</li>
+			<li>실행 단계에서 빌드 도구를 설치하던 줄을 지우고, 빌드 단계에서 개발용 의존성을 덜어 내 빌드와 실행 시간을 줄였습니다.</li>
+			<li>Prisma를 붙인 뒤 배포 환경에서 Prisma가 동작하지 않았습니다. 기반 이미지를 Alpine에서 Debian 계열로 바꾸고, 빌드 단계에서 Prisma 클라이언트를 만들도록 순서를 잡았습니다.</li>
+		</ul>
+	</section>
+
+	<section class="flow-step" id="step-6">
+		<h3><span class="step">6</span>ECS Fargate 실행</h3>
+		<p>
+			이미지는 ECR에 올리고, ECS Fargate 작업으로 실행합니다. 작업 정의는 저장소에 파일로 두었습니다. vCPU 0.5개와
+			메모리 1GB를 주고 8080 포트를 열었으며, 로그는 CloudWatch로 보냅니다. 데이터베이스 주소와 JWT 비밀 키는 작업
+			정의에 값을 적지 않고 SSM 파라미터 저장소에서 읽어 오게 했습니다.
+		</p>
+		<p>
+			처음에는 <code>main</code>에 올리면 이미지를 빌드해 ECR에 올리고 ECS 서비스를 갱신하는 GitHub Actions 워크플로를
+			만들었습니다. 배포 시간을 줄이려 빌드 캐시를 붙이고 로드 밸런서의 상태 확인을 기다리는 단계까지 넣었지만, 이후
+			워크플로를 내리고 콘솔에서 직접 배포하는 방식으로 돌렸습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="step-7">
+		<h3><span class="step">7</span>트러블슈팅: RDS 연결과 SSL</h3>
+		<p>
+			컨테이너에서 RDS의 PostgreSQL에 붙을 때 SSL 설정에서 막혔습니다. 세 번에 걸쳐 고쳤습니다. 처음에는 인증서를
+			환경 변수로 받아 검증하는 코드를 넣었고, 다음에는 SSL을 아예 껐고, 마지막에는 접속 주소가 SSL을 요구하거나 환경
+			변수로 켰을 때만 SSL로 접속하되 인증서 검증은 하지 않도록 했습니다.
+		</p>
+		<CodeBlock code={sslCode} lang="ts" label="인증 서버" />
+		<p>
+			접속 주소에 <code>sslmode=require</code>가 있는지만 보면 되므로, 코드를 고치지 않고 환경 변수만 바꿔 로컬
+			데이터베이스와 RDS 양쪽에 붙을 수 있는 조건으로 정했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>SSL로 접속할 때 서버 인증서를 검증하지 않아서, 통신은 암호화되지만 접속한 상대가 진짜 RDS인지 확인하지 못하므로 중간에서 가로채는 공격을 막지 못합니다. AWS가 배포하는 RDS 인증서 묶음을 이미지에 넣고 검증을 켜면 해결할 수 있습니다.</li>
+			<li>컨테이너가 뜰 때마다 데이터 손실을 허용하는 옵션으로 스키마를 반영해서, 스키마를 잘못 고친 이미지를 배포하면 운영 데이터의 열이나 테이블이 지워질 수 있습니다. 마이그레이션 파일을 적용하는 명령으로 바꾸고 배포 단계에서 한 번만 실행하면 막을 수 있습니다.</li>
+			<li>인증 서버 배포를 콘솔에서 손으로 해서, 배포할 때마다 사람이 순서를 기억해야 하므로 빠뜨리는 단계가 생기기 쉽습니다. 내려 둔 워크플로를 다시 살려 이미지 빌드부터 서비스 갱신까지 한 번에 하도록 하면 줄일 수 있습니다.</li>
+		</ul>
+	</section>
+</Base>

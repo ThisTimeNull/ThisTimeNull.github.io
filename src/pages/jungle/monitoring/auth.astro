@@ -1,0 +1,166 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+import schemaCode from '../../../snippets/jungle-monitoring-schema-auth.prisma?raw';
+import jwtCode from '../../../snippets/jungle-monitoring-jwt-service.ts?raw';
+import sessionCode from '../../../snippets/jungle-monitoring-session.ts?raw';
+import guardCode from '../../../snippets/jungle-monitoring-jwt-guard.ts?raw';
+import proxyCode from '../../../snippets/jungle-monitoring-proxy.ts?raw';
+import refreshCode from '../../../snippets/jungle-monitoring-refresh-client.ts?raw';
+import corsCode from '../../../snippets/jungle-monitoring-cors.ts?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'fe', x: 20, y: 40, w: 210, h: 96, lines: ['프론트엔드', '로그인 화면', '⑤ 쿠키 확인'], steps: [undefined, undefined, 5], tone: 'accent' as const },
+	{ id: 'auth', x: 325, y: 40, w: 210, h: 96, lines: ['인증 서버', '② 토큰 발급', '④ 요청 검증'], steps: [undefined, 2, 4], tone: 'warn' as const },
+	{ id: 'provider', x: 630, y: 40, w: 210, h: 96, lines: ['GitHub, Google', '인가 코드', '프로필'] },
+	{ id: 'db', x: 325, y: 270, w: 210, h: 96, lines: ['① PostgreSQL', '사용자, OAuth 계정', '세션(토큰 해시)'], steps: [1], tone: 'warn' as const },
+];
+const edges = [
+	{ points: [[230, 66], [325, 66]] as P[], label: '로그인 시작', labelAt: [277, 52] as P },
+	{ points: [[535, 66], [630, 66]] as P[], label: '코드 교환', labelAt: [582, 52] as P },
+	{ points: [[630, 112], [535, 112]] as P[] },
+	{ points: [[325, 112], [230, 112]] as P[], label: '쿠키 두 개', labelAt: [277, 132] as P },
+	{ points: [[430, 136], [430, 270]] as P[], step: 3, label: '③ 세션 저장, 회전', labelAt: [530, 205] as P },
+];
+---
+
+<Base
+	title="인증 서버와 데이터 모델 | 분산 시스템 통합 모니터링 플랫폼 | 이시영"
+	description="OAuth 로그인과 JWT, Refresh 토큰 회전을 구현한 인증 서버입니다."
+	crumbs={[
+		{ label: '크래프톤 정글', href: '/jungle' },
+		{ label: '분산 시스템 통합 모니터링 플랫폼', href: '/jungle/monitoring' },
+	]}
+	current="인증 서버와 데이터 모델"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서 | 6단계</p>
+		<h1>인증 서버와 데이터 모델</h1>
+		<p class="lead">
+			로그인과 사용자 정보, SLO와 웹훅 설정을 다루는 서버입니다. 백엔드 쪽에서 맡지 않은 영역이라 제가 NestJS, Prisma,
+			PostgreSQL로 만들었습니다. GitHub과 Google 계정으로 로그인하고, 로그인 상태는 쿠키에 담은 JWT와 Refresh 토큰으로
+			유지합니다.
+		</p>
+		<nav>
+			<a class="link-button" href="https://github.com/panopticon-jungle10/panopticon-user-service-server" target="_blank" rel="noopener"
+				>인증 서버 저장소 <span aria-hidden="true">↗</span></a
+			>
+		</nav>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			로그인 버튼을 누르면 브라우저가 인증 서버로 이동하고, 인증 서버가 GitHub이나 Google의 로그인 화면으로 보냅니다.
+			돌아온 인가 코드로 프로필을 받아 사용자를 찾거나 만들고, 쿠키 두 개를 심은 뒤 서비스 목록 화면으로 돌려보냅니다.
+			이후 프론트엔드는 이 쿠키로 로그인 상태를 확인합니다.
+		</p>
+		<RoughDiagram width={860} height={390} nodes={nodes} edges={edges} title="OAuth 로그인에서 쿠키 발급, 페이지 보호까지의 흐름" />
+		<figure class="shot">
+			<img src="/images/jungle/monitoring/login.jpg" alt="GitHub과 Google로 계속하기 버튼이 있는 로그인 화면" loading="lazy" />
+			<figcaption>로그인 화면</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>데이터 모델</h3>
+		<p>
+			사용자와 외부 계정을 다른 테이블로 나눴습니다. 사용자 한 명이 GitHub 계정과 Google 계정을 모두 연결할 수 있고,
+			제공자와 제공자 쪽 계정 id의 조합에 유일 제약을 걸어 같은 외부 계정이 두 번 연결되지 않게 했습니다. 로그인할 때는
+			세 갈래로 처리합니다. 연결된 외부 계정이 있으면 사용자 정보를 갱신하고, 없으면 이메일이 같은 사용자를 찾아
+			계정을 연결하고, 둘 다 없으면 사용자와 외부 계정을 함께 만듭니다.
+		</p>
+		<p>
+			세션 테이블에는 Refresh 토큰의 원문을 두지 않고 SHA-256 해시만 저장합니다. 만료 시각과 폐기 여부, 접속한 IP와
+			브라우저 정보를 함께 남깁니다.
+		</p>
+		<CodeBlock code={schemaCode} lang="prisma" label="인증 서버" />
+		<p>
+			같은 데이터베이스에 SLO 정책, 웹훅 설정, 둘을 잇는 연결 테이블도 두었습니다. 모든 테이블의 기본 키는 UUID이고,
+			사용자를 지우면 그 사용자의 정책과 웹훅도 함께 지워집니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/jungle/monitoring/slo.jpg" alt="Slack, Discord, Teams, Email 연동 상태와 SLO 목록이 있는 알림 설정 화면" loading="lazy" />
+			<figcaption>알림과 SLO 설정 화면. 이 화면의 값이 인증 서버의 정책, 웹훅 테이블에 저장됩니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>액세스 토큰 서명과 검증</h3>
+		<p>
+			액세스 토큰은 <code>jose</code>로 직접 서명하는 HS256 JWT입니다. 검증에 실패하면 예외를 던지지 않고{' '}
+			<code>valid: false</code>를 돌려줘, 부르는 쪽이 응답을 정하게 했습니다.
+		</p>
+		<CodeBlock code={jwtCode} lang="ts" label="인증 서버" />
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>Refresh 토큰 회전</h3>
+		<p>
+			Refresh 토큰은 JWT가 아니라 무작위 48바이트 값입니다. 원문은 쿠키로만 내보내고 데이터베이스에는 해시를 넣습니다.
+			갱신 요청이 오면 받은 값을 다시 해시해, 만료되지 않았고 폐기되지 않은 세션을 찾습니다. 찾으면 그 세션을
+			폐기하고 새 세션과 새 토큰을 발급합니다. 한 번 쓴 Refresh 토큰은 다시 쓸 수 없습니다.
+		</p>
+		<CodeBlock code={sessionCode} lang="ts" label="인증 서버" />
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>요청 검증 가드</h3>
+		<p>
+			사용자, SLO, 웹훅 API는 가드를 거칩니다. 가드는 <code>Authorization</code> 헤더를 먼저 보고, 없으면{' '}
+			<code>auth-token</code> 쿠키를 봅니다. 브라우저는 쿠키로, API 문서 화면이나 다른 클라이언트는 헤더로 인증할 수
+			있습니다.
+		</p>
+		<CodeBlock code={guardCode} lang="ts" label="인증 서버" />
+	</section>
+
+	<section class="flow-step" id="step-5">
+		<h3><span class="step">5</span>프론트엔드의 쿠키 확인과 토큰 갱신</h3>
+		<p>
+			프론트엔드는 Next.js의 <code>proxy.ts</code>에서 요청마다 쿠키를 확인하도록 작성했습니다. 인증 서버와 같은 비밀
+			키로 JWT를 검증합니다. 이미 로그인한 사용자가 첫 화면에 오면 서비스 목록으로 넘기고, 보호할 경로에서 토큰이
+			없거나 유효하지 않으면 로그인 화면으로 보내는 흐름입니다. 다만 공개 경로를 판정하는 조건에 빈틈이 있어, 아래
+			한계에 적었습니다.
+		</p>
+		<CodeBlock code={proxyCode} lang="ts" label="프론트엔드" />
+		<p>
+			인증 서버를 부르는 요청이 401을 받으면 갱신 API를 부른 뒤 원래 요청을 한 번 더 보냅니다. 쿠키가{' '}
+			<code>httpOnly</code>라 스크립트에서 토큰을 읽을 수 없으므로, 요청마다 <code>credentials: 'include'</code>로 쿠키를
+			실어 보냅니다.
+		</p>
+		<CodeBlock code={refreshCode} lang="ts" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="ts-1">
+		<h3>트러블슈팅: 서버를 나눈 뒤 생긴 쿠키 문제</h3>
+		<p>인증을 Next.js 안에서 별도 서버로 옮기자, 같은 서버 안에서는 드러나지 않던 문제가 두 가지 나왔습니다.</p>
+		<ul class="bullets">
+			<li>
+				프론트엔드에서 보낸 요청이 CORS 오류로 막혔습니다. 처음에는 모든 출처를 허용하는 기본 설정이었는데, 쿠키를 싣는
+				요청은 허용할 출처를 정확히 지정하고 자격 증명을 허용해야 브라우저가 통과시킵니다. 배포 도메인과 로컬 주소만
+				허용하고 <code>credentials</code>를 켰습니다.
+			</li>
+			<li>
+				쿠키 만료 시간을 초 단위로 적어 두었습니다. Express의 <code>maxAge</code>는 밀리초를 받기 때문에 7일로 적은
+				값이 약 10분으로 적용됐습니다. 값에 1000을 곱해 밀리초로 맞췄습니다.
+			</li>
+		</ul>
+		<CodeBlock code={corsCode} lang="ts" label="인증 서버" />
+		<p>
+			화면과 인증 서버가 서로 다른 주소에서 쿠키를 주고받는 구조라, 허용할 출처를 서버 설정에 직접 적고 쿠키 옵션의
+			단위를 라이브러리 기준에 맞추는 쪽으로 정했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>로그아웃이 쿠키만 지우고 데이터베이스의 세션은 폐기하지 않아서, 로그아웃 전에 Refresh 토큰이 새어 나갔다면 그 토큰으로 만료 전까지 새 액세스 토큰을 받을 수 있습니다. 로그아웃할 때 쿠키의 토큰을 해시해 해당 세션을 폐기하면 막을 수 있습니다.</li>
+			<li>공개 경로 목록의 <code>/</code>를 "이 글자로 시작하는지"로 비교해서 모든 주소가 공개 경로로 판정되므로, 로그인하지 않은 사용자도 주소를 직접 입력하면 서비스 화면의 틀까지 들어올 수 있습니다. 사용자, SLO, 웹훅 API는 인증 서버의 가드가 막지만 화면 단계의 보호는 동작하지 않습니다. <code>/</code>는 주소가 정확히 일치할 때만 공개로 보도록 고치면 해결할 수 있습니다.</li>
+			<li>화면과 인증 서버가 같은 비밀 키를 나눠 갖는 대칭키 방식이라서, 프론트엔드 쪽 환경 변수가 새면 누구나 유효한 토큰을 만들 수 있습니다. 인증 서버만 개인 키로 서명하고 화면은 공개 키로 검증하는 비대칭키 방식으로 바꾸면 위험을 줄일 수 있습니다.</li>
+		</ul>
+	</section>
+</Base>
