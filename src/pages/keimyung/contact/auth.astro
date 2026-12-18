@@ -17,13 +17,13 @@ const nodes = [
 	{ id: 'storage', x: 20, y: 250, w: 220, h: 84, lines: ['localStorage', '토큰, 역할, id 보관'] },
 	{ id: 'guard', x: 320, y: 250, w: 220, h: 84, lines: ['④ PrivateRoute', '토큰이 있는지 확인'], steps: [4], tone: 'accent' as const },
 	{ id: 'main', x: 620, y: 190, w: 220, h: 84, lines: ['서비스 화면', '/main'] },
-	{ id: 'back', x: 620, y: 330, w: 220, h: 84, lines: ['로그인 화면으로', '경고 알림'], tone: 'warn' as const },
+	{ id: 'back', x: 620, y: 330, w: 220, h: 84, lines: ['로그인 화면 이동', '경고 알림'], tone: 'warn' as const },
 ];
 const edges = [
 	{ points: [[240, 66], [620, 66]] as P[], step: 1, label: '① 로그인 요청', labelAt: [430, 52] as P },
 	{ points: [[620, 104], [240, 104]] as P[], step: 1, label: '① 응답 헤더의 토큰, 역할, id', labelAt: [430, 132] as P },
 	{ points: [[130, 124], [130, 250]] as P[], step: 2, label: '② 저장', labelAt: [170, 195] as P },
-	{ points: [[240, 292], [320, 292]] as P[], step: 5, label: '⑤ 읽기', labelAt: [280, 278] as P },
+	{ points: [[240, 292], [320, 292]] as P[], step: 5, label: '⑤ 조회', labelAt: [280, 278] as P },
 	{ points: [[540, 276], [620, 236]] as P[], step: 5, label: '있으면', labelAt: [565, 238] as P },
 	{ points: [[540, 310], [620, 368]] as P[], step: 5, label: '없으면', labelAt: [565, 362] as P },
 ];
@@ -54,7 +54,7 @@ const edges = [
 			로그인 응답으로 받은 값은 localStorage에 남습니다. 보호된 화면에 들어갈 때마다 <code>PrivateRoute</code>가 이
 			값을 확인해 서비스 화면을 열지, 로그인 화면으로 돌려보낼지 정합니다.
 		</p>
-		<RoughDiagram width={860} height={430} nodes={nodes} edges={edges} title="로그인 한 번이 새로고침 뒤에도 이어지기까지" />
+		<RoughDiagram width={860} height={430} nodes={nodes} edges={edges} title="로그인 한 번이 새로고침 뒤에도 이어지는 과정" />
 	</section>
 
 	<section class="flow-step" id="step-1">
@@ -94,7 +94,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-5">
-		<h3><span class="step">5</span>들어갈 수 없으면 돌려보내기</h3>
+		<h3><span class="step">5</span>토큰이 없을 때 로그인 화면으로 이동</h3>
 		<p>
 			<code>PrivateRoute</code>는 토큰이 있으면 원래 화면을 그리고, 없으면 경고를 띄운 뒤 로그인 화면으로 보냅니다.
 		</p>

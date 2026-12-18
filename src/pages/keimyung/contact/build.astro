@@ -14,18 +14,18 @@ const nodes = [
 	{ id: 'entry', x: 20, y: 30, w: 200, h: 84, lines: ['src/index.js', '진입점'], tone: 'accent' as const },
 	{ id: 'loaders', x: 320, y: 20, w: 220, h: 104, lines: ['로더', 'babel-loader: JS, JSX', '④ css-loader, file-loader'], steps: [undefined, undefined, 4] },
 	{ id: 'bundle', x: 640, y: 30, w: 200, h: 84, lines: ['bundle.js', '하나로 묶인 결과'] },
-	{ id: 'dotenv', x: 20, y: 250, w: 200, h: 84, lines: ['Dotenv', '.env 값을 코드에 넣기'] },
+	{ id: 'dotenv', x: 20, y: 250, w: 200, h: 84, lines: ['Dotenv', '.env 값을 코드에 주입'] },
 	{ id: 'babelrc', x: 330, y: 250, w: 200, h: 84, lines: ['.babelrc', 'preset-env, react'] },
 	{ id: 'html', x: 640, y: 250, w: 200, h: 84, lines: ['index.html', '번들을 자동으로 연결'] },
 	{ id: 'dev', x: 600, y: 440, w: 240, h: 84, lines: ['webpack-dev-server', '/api 프록시, WebSocket'], tone: 'warn' as const },
 ];
 const edges = [
-	{ points: [[220, 72], [320, 72]] as P[], step: 2, label: '② 읽기', labelAt: [270, 58] as P },
-	{ points: [[540, 72], [640, 72]] as P[], step: 2, label: '② 묶기', labelAt: [590, 58] as P },
+	{ points: [[220, 72], [320, 72]] as P[], step: 2, label: '② 파일 로드', labelAt: [270, 58] as P },
+	{ points: [[540, 72], [640, 72]] as P[], step: 2, label: '② 번들링', labelAt: [590, 58] as P },
 	{ points: [[430, 250], [430, 124]] as P[], step: 3, label: '③ 변환 규칙', labelAt: [480, 192] as P },
 	{ points: [[220, 270], [320, 110]] as P[], step: 5, label: '⑤ 환경 변수', labelAt: [230, 190] as P },
 	{ points: [[740, 114], [740, 250]] as P[], step: 5, label: '⑤ 주입', labelAt: [785, 186] as P },
-	{ points: [[740, 334], [720, 440]] as P[], step: 6, label: '⑥ 개발 중 띄우기', labelAt: [630, 392] as P },
+	{ points: [[740, 334], [720, 440]] as P[], step: 6, label: '⑥ 개발 중 실행', labelAt: [630, 392] as P },
 ];
 ---
 
@@ -52,7 +52,7 @@ const edges = [
 		<p>
 			Webpack은 진입점부터 파일을 읽어 로더로 변환하고, 하나의 번들로 묶어 HTML에 주입합니다. Babel 프리셋과 환경 변수는 변환 단계에 들어가고, 개발 중에는 개발 서버가 결과물을 띄우면서 백엔드 요청을 프록시합니다.
 		</p>
-		<RoughDiagram width={860} height={540} nodes={nodes} edges={edges} title="소스 코드가 브라우저에서 열리는 화면이 되기까지" />
+		<RoughDiagram width={860} height={540} nodes={nodes} edges={edges} title="소스 코드가 브라우저에서 열리는 화면이 되는 과정" />
 	</section>
 
 	<section class="flow-step">

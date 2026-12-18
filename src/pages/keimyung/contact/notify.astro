@@ -21,7 +21,7 @@ const edges = [
 	{ points: [[230, 66], [325, 66]] as P[], step: 1, label: '① 구독', labelAt: [277, 52] as P },
 	{ points: [[630, 82], [535, 82]] as P[], step: 3, label: '③ 소통 요청', labelAt: [582, 68] as P },
 	{ points: [[325, 104], [230, 104]] as P[], step: 4, label: '④ 알림', labelAt: [277, 130] as P },
-	{ points: [[125, 124], [125, 300]] as P[], step: 2, label: '② 전역 상태에 쌓기', labelAt: [215, 215] as P },
+	{ points: [[125, 124], [125, 300]] as P[], step: 2, label: '② 전역 상태에 추가', labelAt: [215, 215] as P },
 ];
 ---
 
@@ -51,7 +51,7 @@ const edges = [
 			교사 화면이 먼저 알림 통로를 열어 두고, 학부모의 요청이 서버에 닿으면 서버가 그 통로로 알림을 보냅니다. 받은
 			알림은 전역 상태에 쌓이고, 종 아이콘이 이 상태를 읽어 빨간 점을 띄웁니다.
 		</p>
-		<RoughDiagram width={860} height={430} nodes={nodes} edges={edges} title="학부모의 요청이 교사 화면의 빨간 점이 되기까지" />
+		<RoughDiagram width={860} height={430} nodes={nodes} edges={edges} title="학부모의 요청이 교사 화면의 빨간 점이 되는 과정" />
 	</section>
 
 	<section class="flow-step">
@@ -72,7 +72,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-2">
-		<h3><span class="step">2</span>교사일 때만 알림 받기</h3>
+		<h3><span class="step">2</span>교사일 때만 알림 수신</h3>
 		<p>
 			메인 화면에 들어오면 역할을 확인하고, 교사일 때만 통로를 엽니다. 서버가 <code>sse</code> 이름으로 보낸 이벤트를
 			받아 전역 상태에 쌓습니다.
@@ -100,7 +100,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-5">
-		<h3><span class="step">5</span>종 아이콘에 표시하기</h3>
+		<h3><span class="step">5</span>종 아이콘 표시</h3>
 		<p>
 			종 아이콘은 같은 전역 상태를 읽습니다. 쌓인 요청이 하나라도 있으면 빨간 점을 보여 줍니다. 종을 누르면 요청
 			목록이 열리고, 수락하면 그 요청을 목록에서 지우고 채팅방을 만듭니다.

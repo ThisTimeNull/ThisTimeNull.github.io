@@ -12,12 +12,12 @@ import afterBellCode from '../../../snippets/contact-recoil-after-bell.jsx?raw';
 type P = [number, number];
 const nodes = [
 	{ id: 'main0', x: 110, y: 70, w: 200, h: 84, lines: ['Main', 'useState로 보관'], tone: 'accent' as const },
-	{ id: 'header0', x: 20, y: 270, w: 170, h: 84, lines: ['Header', 'props로 받음'] },
-	{ id: 'chat0', x: 230, y: 270, w: 170, h: 84, lines: ['UserAndChat', 'props로 받음'] },
+	{ id: 'header0', x: 20, y: 270, w: 170, h: 84, lines: ['Header', 'props 수신'] },
+	{ id: 'chat0', x: 230, y: 270, w: 170, h: 84, lines: ['UserAndChat', 'props 수신'] },
 	{ id: 'atom', x: 560, y: 70, w: 200, h: 84, lines: ['③ Recoil atom', 'IconsState'], steps: [3], tone: 'accent' as const },
-	{ id: 'header1', x: 465, y: 270, w: 110, h: 84, lines: ['Header', '직접 읽기'] },
-	{ id: 'main1', x: 605, y: 270, w: 110, h: 84, lines: ['Main', '직접 읽기'] },
-	{ id: 'bell1', x: 745, y: 270, w: 110, h: 84, lines: ['Bell', '직접 읽기'] },
+	{ id: 'header1', x: 465, y: 270, w: 110, h: 84, lines: ['Header', '직접 조회'] },
+	{ id: 'main1', x: 605, y: 270, w: 110, h: 84, lines: ['Main', '직접 조회'] },
+	{ id: 'bell1', x: 745, y: 270, w: 110, h: 84, lines: ['Bell', '직접 조회'] },
 ];
 const edges = [
 	{ points: [[170, 154], [105, 270]] as P[] },
@@ -61,7 +61,7 @@ const notes = [
 			nodes={nodes}
 			edges={edges}
 			notes={notes}
-			title="props로 내려 주던 상태를 atom 하나로 모으기"
+			title="props로 내려 주던 상태를 atom 하나로 모으는 과정"
 		/>
 	</section>
 
@@ -103,7 +103,7 @@ const notes = [
 	<section class="flow-step" id="step-4">
 		<h3><span class="step">4</span>전환 후: 필요한 컴포넌트가 전역 상태를 직접 읽는 형태</h3>
 		<p>
-			헤더는 props 없이 필요한 atom을 직접 읽고 바꿉니다. 값을 바꾸기만 하는 곳에는 <code>useSetRecoilState</code>를 써서, 상태가 바뀌어도 그 컴포넌트가 리렌더링되지 않도록 했습니다.
+			헤더는 props 없이 필요한 atom을 직접 읽고 바꿉니다. 값을 바꾸기만 하는 곳에는 <code>useSetRecoilState</code>를 사용해, 상태가 바뀌어도 그 컴포넌트가 리렌더링되지 않도록 했습니다.
 		</p>
 		<CodeBlock code={afterHeaderCode} lang="jsx" label="전환 후 헤더" />
 		<p>
