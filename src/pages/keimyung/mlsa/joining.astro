@@ -1,0 +1,180 @@
+---
+import Base from '../../../layouts/Base.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+
+const box = (i: number, lines: string[], step: number, tone?: 'accent' | 'warn' | 'plain') => ({
+	id: `n${i}`,
+	x: 10 + i * 170,
+	y: 30,
+	w: 150,
+	h: 76,
+	lines,
+	steps: lines.map(() => step),
+	tone,
+});
+const nodes = [
+	box(0, ['등록'], 2),
+	box(1, ['Technical', 'Training'], 3),
+	box(2, ['경로 선택'], 4),
+	box(3, ['경로별 활동'], 5, 'warn'),
+	box(4, ['합류 승인'], 6, 'accent'),
+];
+const edges = [0, 1, 2, 3].map((i) => ({
+	points: [
+		[10 + i * 170 + 150, 68],
+		[10 + (i + 1) * 170 - 2, 68],
+	] as [number, number][],
+}));
+---
+
+<Base
+	title="앰배서더 합류 과정 | 이시영"
+	description="Microsoft Learn Student Ambassadors에 합류하기까지 밟은 과정입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }, { label: 'MLSA', href: '/keimyung/mlsa' }]}
+	current="앰배서더 합류 과정"
+>
+	<header>
+		<p class="eyebrow">Microsoft Learn Student Ambassadors | 2024.02 ~ 2024.10 | 합류 준비</p>
+		<h1>앰배서더 합류 과정</h1>
+		<p class="lead">
+			Microsoft Learn Student Ambassadors에 등록하고 합류 승인을 받기까지의 과정입니다. 프로그램에 등록한 뒤
+			정해진 교육을 마치고, 고른 경로의 활동 기준을 채워야 앰배서더로 초대받습니다. 저는 유튜브 라이브
+			스트리밍과 교내 개발 교육으로 기준을 채웠습니다. 화면은 모두 DDD Seoul 2024 발표 자료에 넣은 것입니다.
+		</p>
+	</header>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>배경</h3>
+		<p>
+			처음 지원하려고 찾아봤을 때는 무슨 활동을 해야 하는지 알려 주는 자료가 거의 없었습니다. 어떻게 시작하는지,
+			무슨 활동을 해야 하는지, 하면 무엇이 좋은지부터 직접 확인해야 했습니다.
+		</p>
+		<RoughDiagram width={860} height={130} nodes={nodes} edges={edges} title="등록부터 합류 승인까지의 흐름" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>등록</h3>
+		<p>
+			프로그램 페이지에서 지원을 시작해 신청서를 냈습니다. 신청서는 개인 정보와 학교 정보를 적고, 왜 다른 학생의
+			배움을 돕고 싶은지와 처음 듣는 사람에게 기술 개념을 어떻게 가르칠지를 글이나 2분 안쪽의 영상으로 답하는
+			양식이었습니다. 기술 블로그 글, 영상, GitHub 저장소, LinkedIn 주소를 적는 칸도 있었습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/mlsa/joining-landing.jpg" alt="Microsoft Learn Student Ambassadors 프로그램 페이지" loading="lazy" />
+			<figcaption>프로그램 페이지</figcaption>
+		</figure>
+		<figure class="shot">
+			<img src="/images/mlsa/joining-form-written.jpg" alt="Inspire와 Teach 질문에 답하는 신청서의 Written Sample 구역" loading="lazy" />
+			<figcaption>신청서의 서술 질문</figcaption>
+		</figure>
+		<figure class="shot">
+			<img src="/images/mlsa/joining-form-links.jpg" alt="블로그, 영상, GitHub, LinkedIn 주소를 적는 신청서의 Social Media 구역" loading="lazy" />
+			<figcaption>신청서의 활동 링크 칸</figcaption>
+		</figure>
+		<p>
+			2024.02.20에 등록 확인 메일을 받았습니다. 메일은 Microsoft Student Developer Community 디스코드에 들어와
+			경로를 고르고, 그 경로의 활동을 마치면 앰배서더가 된다고 안내했습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/mlsa/joining-registered-mail.jpg" alt="프로그램 등록을 확인하고 디스코드 참여를 안내하는 메일" loading="lazy" />
+			<figcaption>등록 확인 메일 (2024.02.20)</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>Technical Training</h3>
+		<p>
+			어느 경로를 고르든 먼저 Technical Training을 마쳐야 합니다. Microsoft Learn에 올라온 학습 계획이고,
+			Microsoft 클라우드 기술로 AI 기반 솔루션을 만들 때 필요한 기초 지식을 다룹니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/mlsa/joining-technical-training.jpg" alt="Microsoft Learn의 Student Ambassadors Technical Training 학습 계획 화면" loading="lazy" />
+			<figcaption>Technical Training 학습 계획</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>세 가지 경로</h3>
+		<p>등록한 사람은 세 경로 가운데 하나를 골라 그 경로의 기준을 채웁니다. 기준을 채운 사람은 분기마다 초대받습니다.</p>
+		<ul class="bullets">
+			<li>
+				Community Builder는 Student Learn Plan을 열어, 참가자들이 새로 마친 모듈이 1,000개가 되도록 이끌어야
+				합니다.
+			</li>
+			<li>
+				Community Influencer는 자기 Contributor ID를 붙인 Microsoft 콘텐츠 링크를 공유해 방문자 250명을
+				모아야 합니다.
+			</li>
+			<li>
+				Startup Advocate는 Microsoft for Startups Founders Hub에 스타트업을 추천해 승인된 신청 15건을 만들어야
+				합니다.
+			</li>
+		</ul>
+		<figure class="shot">
+			<img src="/images/mlsa/joining-paths.jpg" alt="Community Builder, Community Influencer, Startup Advocate 경로의 합류 기준 안내문" loading="lazy" />
+			<figcaption>디스코드에 올라온 경로별 합류 기준</figcaption>
+		</figure>
+		<p>
+			Student Learn Plan은 Microsoft Learn의 모듈을 미리 묶어 둔 학습 계획입니다. Azure Fundamentals, Azure AI
+			Fundamentals, Azure Data Fundamentals 같은 계획 가운데 하나를 골라 초대 링크를 받습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/mlsa/joining-learn-plans.jpg" alt="고를 수 있는 Student Learn Plan 목록" loading="lazy" />
+			<figcaption>고를 수 있는 Student Learn Plan</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-5">
+		<h3><span class="step">5</span>기준을 채운 활동</h3>
+		<p>
+			멋쟁이사자처럼에서 HTML, CSS, JavaScript 멘토링과 개발 도구 교육을 한 경험이 밑거름이 됐고, 유튜브 라이브
+			스트리밍과 교내 개발 교육으로 기준을 채웠습니다.
+		</p>
+		<p>
+			라이브 스트리밍은 <a href="/keimyung/hackersground/skill-challenge">해커그라운드 클라우드 스킬 챌린지</a>에서
+			진행한 Microsoft 자격증 준비 방송입니다. Microsoft Learn의 학습 경로를 화면에 띄워 함께 읽고, Azure
+			서비스를 직접 다뤄 봤습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/mlsa/joining-live-1.jpg" alt="Microsoft Learn 문서의 CNN 설명을 띄우고 진행하는 라이브 방송 화면" loading="lazy" />
+			<figcaption>라이브 스트리밍: Microsoft Learn 학습 경로를 함께 읽는 화면</figcaption>
+		</figure>
+		<figure class="shot">
+			<img src="/images/mlsa/joining-live-2.jpg" alt="Azure OpenAI Studio에서 이미지를 만드는 라이브 방송 화면" loading="lazy" />
+			<figcaption>라이브 스트리밍: Azure OpenAI Studio 실습 화면</figcaption>
+		</figure>
+		<p>교내 개발 교육은 Git, Node.js, React를 주제로 진행했고, 교육 자료를 주제별 저장소로 남겼습니다.</p>
+		<figure class="shot">
+			<img src="/images/mlsa/joining-workshop-repos.jpg" alt="git-workshop, nodejs-workshop, react-workshop 교육 저장소 목록" loading="lazy" />
+			<figcaption>교내 개발 교육 자료 저장소</figcaption>
+		</figure>
+		<p>
+			활동하는 동안 기준이 한 번 바뀌었습니다. 2024.07.01에 받은 활동 집계 메일은 Community Influencer 경로의
+			기준이 방문자 250명으로 바뀌었다고 알렸습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/mlsa/joining-activity-totals.jpg" alt="Contributor ID 활동 집계와 바뀐 기준을 알리는 메일" loading="lazy" />
+			<figcaption>활동 집계 메일 (2024.07.01)</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-6">
+		<h3><span class="step">6</span>결과</h3>
+		<p>
+			2024.10.17에 합류 승인 메일을 받아 Student Ambassador가 됐습니다. 프로그램에는 Student Ambassador, Beta,
+			Gold 세 단계가 있고, 합류하면 첫 단계에서 시작합니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/mlsa/joining-accepted-mail.jpg" alt="Microsoft Learn Student Ambassadors 프로그램 합류 승인 메일" loading="lazy" />
+			<figcaption>합류 승인 메일 (2024.10.17)</figcaption>
+		</figure>
+		<figure class="shot">
+			<img src="/images/mlsa/joining-milestones.jpg" alt="Student Ambassador, Beta, Gold 단계와 단계별 혜택 안내" loading="lazy" />
+			<figcaption>프로그램의 세 단계</figcaption>
+		</figure>
+		<p>
+			자료가 없어 직접 부딪히며 알아낸 과정이었기 때문에, 합류한 뒤에는 이 과정을 정리해{' '}
+			<a href="/keimyung/mlsa/ddd-seoul">DDD Seoul 2024</a>에서 발표했습니다.
+		</p>
+	</section>
+</Base>

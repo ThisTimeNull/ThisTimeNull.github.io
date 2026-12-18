@@ -1,0 +1,106 @@
+---
+import Base from '../../../layouts/Base.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+
+const docs = [
+	{
+		title: '앰배서더 합류 과정',
+		period: '2024.02 ~ 2024.10',
+		href: '/keimyung/mlsa/joining',
+		summary: '바뀐 합류 기준을 확인하고, 자격증 준비 라이브와 교내 개발 교육으로 기준을 채워 합류했습니다.',
+	},
+	{
+		title: 'DDD Seoul 2024 발표',
+		period: '2024.12',
+		href: '/keimyung/mlsa/ddd-seoul',
+		summary: '"MLSA 되기: 나는 어떻게 맨땅에 헤딩했나"로 앰배서더에 합류한 과정과 한 해 활동을 발표했습니다.',
+	},
+	{
+		title: 'GitHub Copilot 바이브코딩 영상',
+		period: '2025.06',
+		href: '/keimyung/mlsa/vibe-coding',
+		summary: 'Microsoft Developer Korea 유튜브의 GitHub Copilot 바이브코딩 워크샵 6편 가운데 2편을 발표했습니다.',
+	},
+];
+
+const box = (i: number, lines: string[], tone?: 'accent' | 'warn' | 'plain') => ({
+	id: `n${i}`,
+	x: 10 + i * 170,
+	y: 30,
+	w: 150,
+	h: 76,
+	lines,
+	tone,
+});
+const nodes = [
+	box(0, ['프로그램 등록', '2024.02']),
+	box(1, ['합류 기준', '채우기'], 'warn'),
+	box(2, ['앰배서더 합류', '2024.10'], 'accent'),
+	box(3, ['DDD Seoul 발표', '2024.12']),
+	box(4, ['바이브코딩 영상', '2025.06']),
+];
+const edges = [0, 1, 2, 3].map((i) => ({
+	points: [
+		[10 + i * 170 + 150, 68],
+		[10 + (i + 1) * 170 - 2, 68],
+	] as [number, number][],
+}));
+---
+
+<Base
+	title="Microsoft Learn Student Ambassadors | 이시영"
+	description="Microsoft Learn Student Ambassadors로 한 활동입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }]}
+	current="Microsoft Learn Student Ambassadors"
+>
+	<header>
+		<p class="eyebrow">Microsoft | 2024.10 ~ 2025.02 | Student Ambassador</p>
+		<h1>Microsoft Learn Student Ambassadors</h1>
+		<p class="lead">
+			Microsoft Learn Student Ambassadors는 학생이 다른 학생에게 소프트웨어 기술을 가르치며 함께 성장하는
+			Microsoft의 글로벌 학생 프로그램입니다. 저는 바뀐 합류 기준을 채워 앰배서더로 활동했고, 콘퍼런스 발표와
+			영상 출연으로 기술을 나눴습니다.
+		</p>
+	</header>
+
+	<article class="case">
+		<h3>역할</h3>
+		<p>
+			앰배서더 합류 기준은 <a href="/keimyung/hackersground/skill-challenge">해커그라운드 자격증 준비 라이브</a>와
+			교내 개발 교육으로 채웠습니다. 합류한 뒤에는 DDD Seoul 2024에서 그 과정을 발표했고, Microsoft Developer
+			Korea 유튜브의 GitHub Copilot 바이브코딩 시리즈에 발표자로 출연했습니다.
+		</p>
+
+		<h3>성과</h3>
+		<ul class="bullets">
+			<li>DDD Seoul 2024 브레이크아웃 세션 발표 1회</li>
+			<li>GitHub Copilot 바이브코딩 영상 2편 출연</li>
+		</ul>
+	</article>
+
+	<section class="flow-step">
+		<h3>활동 흐름</h3>
+		<p>
+			프로그램에 등록하고 합류 기준을 채워 앰배서더가 됐고, 그 뒤에는 발표와 영상으로 배운 것을 나눴습니다.
+		</p>
+		<RoughDiagram width={860} height={130} nodes={nodes} edges={edges} title="등록부터 영상 출연까지의 활동 흐름" />
+	</section>
+
+	<section>
+		<h2>활동</h2>
+		<ul>
+			{
+				docs.map((d) => (
+					<li>
+						<div>
+							<a class="item-link" href={d.href}>
+								<strong>{d.title}</strong>
+							</a>
+							<span>{d.summary}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>

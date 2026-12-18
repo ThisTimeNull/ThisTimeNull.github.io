@@ -1,0 +1,127 @@
+---
+import Base from '../../../layouts/Base.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+
+const box = (i: number, lines: string[], step: number, tone?: 'accent' | 'warn' | 'plain') => ({
+	id: `n${i}`,
+	x: 10 + i * 285,
+	y: 30,
+	w: 255,
+	h: 76,
+	lines,
+	steps: lines.map(() => step),
+	tone,
+});
+const nodes = [
+	box(0, ['MLSA 소개'], 2),
+	box(1, ['MLSA가 되기까지의', '여정'], 3, 'accent'),
+	box(2, ['대학생의 시선으로 본', '커뮤니티'], 4),
+];
+const edges = [0, 1].map((i) => ({
+	points: [
+		[10 + i * 285 + 255, 68],
+		[10 + (i + 1) * 285 - 2, 68],
+	] as [number, number][],
+}));
+---
+
+<Base
+	title="DDD Seoul 2024 발표 | 이시영"
+	description="DDD Seoul 2024에서 발표한 MLSA 되기 세션입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }, { label: 'MLSA', href: '/keimyung/mlsa' }]}
+	current="DDD Seoul 2024 발표"
+>
+	<header>
+		<p class="eyebrow">DDD Seoul 2024 | 2024.12.07 | 발표자</p>
+		<h1>DDD Seoul 2024 발표</h1>
+		<p class="lead">
+			Microsoft 기술을 중심으로 한 커뮤니티 개발자 콘퍼런스 DDD Seoul 2024에서 "MLSA 되기: 나는 어떻게 맨땅에
+			헤딩했나"를 발표했습니다. 2024.12.07 13시 30분부터 30분 동안 진행한 브레이크아웃 세션으로, 바뀐 기준으로
+			앰배서더에 합류한 경험과 그 기준을 채운 한 해 활동을 돌아봤습니다.
+		</p>
+		<nav>
+			<a class="link-button" href="https://dddseoul.kr/2024/speakers/siyeonglee" target="_blank" rel="noopener">
+				발표자 페이지 보기 <span aria-hidden="true">↗</span>
+			</a>
+			<a class="link-button" href="https://www.youtube.com/@dddseoul" target="_blank" rel="noopener">
+				DDD Seoul 유튜브 채널 <span aria-hidden="true">↗</span>
+			</a>
+		</nav>
+	</header>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>발표 대상과 목표</h3>
+		<p>
+			앰배서더가 되고 싶지만 어떻게 시작하는지, 무슨 활동을 해야 하는지, 하면 무엇이 좋은지 모르는 학생에게
+			전하는 발표였습니다. 발표 자료를 만들 때 세 가지를 목표로 잡았습니다.
+		</p>
+		<ul class="bullets">
+			<li>최신 내용만 담습니다.</li>
+			<li>지원 과정을 자세히 보여 줍니다.</li>
+			<li>유튜브에도 남을 자료로 만듭니다.</li>
+		</ul>
+		<figure class="shot">
+			<img src="/images/ddd-seoul/session-card.jpg" alt="DDD Seoul 2024 세션 안내 이미지" loading="lazy" />
+			<figcaption>세션 안내 이미지</figcaption>
+		</figure>
+		<p>발표는 세 부분으로 짰습니다.</p>
+		<RoughDiagram width={860} height={130} nodes={nodes} edges={edges} title="발표의 세 부분" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>MLSA 소개</h3>
+		<p>
+			MLSA는 16세 이상 학생부터 대학원생까지 지원할 수 있는 Microsoft의 글로벌 학생 프로그램입니다. 다른 학생에게
+			소프트웨어 기술을 가르치며 함께 성장하는 것을 목표로 합니다. 처음 지원하려고 찾아봤을 때는 무슨 활동을 해야
+			하는지 알려 주는 자료가 거의 없었고, 그래서 최신 지원 과정을 자세히 정리해 영상으로도 남을 자료를 만들고자
+			했습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/mlsa/joining-landing.jpg" alt="Microsoft Learn Student Ambassadors 프로그램 페이지" loading="lazy" />
+			<figcaption>발표 자료에 넣은 프로그램 페이지</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>MLSA가 되기까지의 여정</h3>
+		<p>
+			지원 과정을 일곱 단계로 나눠 화면과 함께 설명하고, Community Builder, Community Influencer, Startup Advocate
+			세 가지 경로를 소개했습니다. 이어서 합류 기준을 채운 활동을 돌아봤습니다. 멋쟁이사자처럼에서 HTML, CSS,
+			JavaScript 멘토링과 개발 도구 교육을 한 경험이 밑거름이 됐고, 유튜브 라이브 스트리밍과 교내 개발 교육으로
+			기준을 채웠습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/ddd-seoul/room.jpg" alt='발표장에서 "MLSA가 되는 과정" 슬라이드를 띄운 모습' loading="lazy" />
+			<figcaption>MLSA가 되는 과정을 설명하는 모습</figcaption>
+		</figure>
+		<figure class="shot">
+			<img src="/images/ddd-seoul/talk.jpg" alt="연단에서 Startup Advocate Path 슬라이드로 발표하는 모습" loading="lazy" />
+			<figcaption>세 가지 경로를 소개하는 모습</figcaption>
+		</figure>
+		<figure class="shot">
+			<img src="/images/mlsa/joining-paths.jpg" alt="Community Builder, Community Influencer, Startup Advocate 경로의 합류 기준 안내문" loading="lazy" />
+			<figcaption>발표 자료에 넣은 경로별 합류 기준</figcaption>
+		</figure>
+		<figure class="shot">
+			<img src="/images/ddd-seoul/activities.jpg" alt='"MLSA가 되기까지의 활동들" 슬라이드를 띄운 발표장' loading="lazy" />
+			<figcaption>합류까지 한 활동을 돌아보는 모습</figcaption>
+		</figure>
+		<p>
+			<a class="link-button" href="/keimyung/mlsa/joining">앰배서더 합류 과정 자세히 보기</a>
+		</p>
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>대학생의 시선으로 본 커뮤니티</h3>
+		<p>
+			활동하는 동안 힘든 시간도 있었습니다. 스트리밍을 준비하느라 3주 가까이 하루 2시간씩 들였고, 발표 때 더듬지
+			않으려고 자료를 공부하며 말하기 연습을 계속했습니다. 그래도 버티고 나니 개발 공부와 자격증, 말하는 능력이
+			함께 늘었다고 이야기했습니다. 끝으로 커뮤니티는 여러 길 가운데 하나일 뿐이지만, 방향을 찾고 있는 학생에게는
+			MLSA 같은 활동이 좋은 선택지라고 전했습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/mlsa/joining-milestones.jpg" alt="Student Ambassador, Beta, Gold 단계와 단계별 혜택 안내" loading="lazy" />
+			<figcaption>발표 자료에 넣은 프로그램의 세 단계</figcaption>
+		</figure>
+	</section>
+</Base>

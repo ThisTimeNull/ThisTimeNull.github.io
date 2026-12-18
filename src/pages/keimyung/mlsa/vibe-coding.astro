@@ -1,0 +1,156 @@
+---
+import Base from '../../../layouts/Base.astro';
+import RoughDiagram from '../../../components/RoughDiagram.astro';
+
+const sessions = [
+	{
+		step: 3,
+		title: '세션 3. JavaScript로 React 앱 개발하기',
+		length: '약 31분',
+		id: '-Ylr3B6sdFY',
+		summary:
+			'제품 요구사항 문서(PRD)와 앞 세션에서 만든 OpenAPI 문서를 바탕으로, GitHub Copilot 에이전트에게 JavaScript 기반 React 앱을 만들게 했습니다.',
+		docIntro: '워크샵 저장소의 실습 문서는 이 세션을 다음 순서로 안내합니다.',
+		doc: [
+			'GitHub Copilot 에이전트 모드를 확인합니다.',
+			'커스텀 지침을 준비합니다.',
+			'애플리케이션 프로젝트를 준비합니다.',
+			'Figma MCP 서버를 준비하고, Figma 디자인에서 UI 컴포넌트를 만듭니다.',
+			'FastAPI 백엔드 앱을 실행합니다.',
+			'React 프론트엔드 앱을 만들고 동작을 확인합니다.',
+		],
+	},
+	{
+		step: 4,
+		title: '세션 5. JavaScript 앱을 .NET Blazor 앱으로 마이그레이션하기',
+		length: '약 33분',
+		id: 'KB68QCOYpn4',
+		summary: 'GitHub Copilot 에이전트로 앞서 만든 JavaScript 기반 React 앱을 .NET 기반 Blazor 앱으로 옮겼습니다.',
+		docIntro: '워크샵 저장소의 실습 문서는 이 세션을 다음 순서로 안내합니다.',
+		doc: [
+			'GitHub Copilot 에이전트 모드를 확인합니다.',
+			'커스텀 지침을 준비합니다.',
+			'Blazor 웹 앱 프로젝트를 준비합니다.',
+			'Spring Boot 백엔드 앱을 실행합니다.',
+			'React 웹 앱을 Blazor로 옮기고 동작을 확인합니다.',
+		],
+	},
+];
+
+const box = (i: number, lines: string[], step?: number, tone?: 'accent' | 'warn' | 'plain') => ({
+	id: `n${i}`,
+	x: 10 + i * 142,
+	y: 30,
+	w: 122,
+	h: 76,
+	lines,
+	steps: lines.map(() => step),
+	tone,
+});
+const nodes = [
+	box(0, ['1. 개발 환경', '설정']),
+	box(1, ['2. Python', '백엔드']),
+	box(2, ['3. React 앱', '개발'], 3, 'accent'),
+	box(3, ['4. Java', '마이그레이션']),
+	box(4, ['5. Blazor', '마이그레이션'], 4, 'accent'),
+	box(5, ['6. 컨테이너화']),
+];
+const edges = [0, 1, 2, 3, 4].map((i) => ({
+	points: [
+		[10 + i * 142 + 122, 68],
+		[10 + (i + 1) * 142 - 2, 68],
+	] as [number, number][],
+}));
+---
+
+<Base
+	title="GitHub Copilot 바이브코딩 영상 | 이시영"
+	description="Microsoft Developer Korea 유튜브의 GitHub Copilot 바이브코딩 시리즈 출연 영상입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }, { label: 'MLSA', href: '/keimyung/mlsa' }]}
+	current="GitHub Copilot 바이브코딩 영상"
+>
+	<header>
+		<p class="eyebrow">Microsoft Developer Korea | 2025.06 | 발표자</p>
+		<h1>GitHub Copilot 바이브코딩 영상</h1>
+		<p class="lead">
+			Microsoft Developer Korea 유튜브의 GitHub Copilot 바이브코딩 워크샵 시리즈에 Microsoft Learn Student
+			Ambassador로 출연했습니다. 개발 환경 설정부터 컨테이너화까지 이어지는 6개 세션 가운데 세션 3과 세션 5를
+			발표했습니다. 녹화 전에는 PRD와 촬영 시나리오를 쓰고, 주제별 README 기술 문서를 준비했습니다.
+		</p>
+		<a class="link-button" href="https://aka.ms/ghcp-bootcamp" target="_blank" rel="noopener">
+			워크샵 저장소 보기 <span aria-hidden="true">↗</span>
+		</a>
+	</header>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>시리즈의 배경</h3>
+		<p>
+			이 시리즈는 GitHub Copilot Vibe Coding Workshop 자료를 따라가는 영상입니다. 워크샵은 아웃도어 용품 회사의
+			마케팅팀이 작은 SNS 사이트를 빠르게 띄우려 한다는 상황에서 출발합니다. 보는 사람은 GitHub Copilot 에이전트
+			모드, 커스텀 지침, MCP 서버를 사용해 같은 SNS 앱을 여러 언어로 만들고 옮겨 봅니다.
+		</p>
+		<RoughDiagram width={860} height={130} nodes={nodes} edges={edges} title="6개 세션의 흐름과 발표한 세션" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>녹화 준비</h3>
+		<p>
+			녹화 전에 콘텐츠 기획 단계에서 PRD와 촬영 시나리오를 썼습니다. 이어서 주제별 README 기술 문서를 작성한 뒤
+			녹화했습니다.
+		</p>
+	</section>
+
+	{
+		sessions.map((s) => (
+			<section class="flow-step" id={`step-${s.step}`}>
+				<h3>
+					<span class="step">{s.step}</span>
+					{s.title} | {s.length}
+				</h3>
+				<p>{s.summary}</p>
+				<figure class="video">
+					<iframe
+						src={`https://www.youtube-nocookie.com/embed/${s.id}`}
+						title={s.title}
+						loading="lazy"
+						allow="encrypted-media; picture-in-picture"
+						allowfullscreen
+					/>
+				</figure>
+				<p>{s.docIntro}</p>
+				<ul class="bullets">
+					{s.doc.map((d) => (
+						<li>{d}</li>
+					))}
+				</ul>
+			</section>
+		))
+	}
+
+	<section class="flow-step" id="step-5">
+		<h3><span class="step">5</span>동일 주제(오프라인 현장 세션)</h3>
+		<p>
+			세션 5의 주제는 현장에서도 진행했습니다. 2025.06.25 대구에서 열린 Global AI GitHub Copilot Bootcamp에서
+			"마케팅 팀이 미쳤다. 멀쩡한 React 앱을 Blazor로 마이그레이션 하란다!"라는 제목으로, 참가자 30명이 이미
+			만들어 둔 React 앱을 GitHub Copilot으로 Blazor로 다시 만들어 보게 했습니다. 이 행사는 앰배서더 활동이 아니라
+			지역 AI 커뮤니티의 행사입니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/mlsa/vibe-coding-bootcamp-title.jpg" alt="GitHub Copilot Bootcamp Daegu 세션 발표 자료 표지" loading="lazy" />
+			<figcaption>현장 세션의 발표 자료 표지</figcaption>
+		</figure>
+	</section>
+</Base>
+
+<style>
+	figure.video {
+		margin: 8px 0 12px;
+		aspect-ratio: 16 / 9;
+	}
+	figure.video iframe {
+		width: 100%;
+		height: 100%;
+		border: 0;
+		border-radius: 8px;
+	}
+</style>
