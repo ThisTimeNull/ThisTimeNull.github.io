@@ -264,8 +264,24 @@ main.wide {
 	margin: 0 0 8px;
 	font-size: 1.15rem;
 }
+.flow-step h3 {
+	align-items: center;
+}
 .flow-step h3 .step {
-	color: var(--accent);
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 24px;
+	height: 24px;
+	padding: 0 6px;
+	box-sizing: border-box;
+	border-radius: 999px;
+	background: var(--accent);
+	color: var(--bg);
+	font-size: 0.8rem;
+	font-weight: 700;
+	line-height: 1;
 	font-variant-numeric: tabular-nums;
 }
 .flow-step p {
@@ -320,6 +336,24 @@ figure.diagram text.note {
 figure.diagram text.edge {
 	font-size: 17px;
 	fill: var(--muted);
+}
+/* 그림 속 번호를 누르면 해당 단계로 이동합니다. */
+figure.diagram a text,
+figure.diagram a text.edge {
+	fill: var(--accent);
+	cursor: pointer;
+}
+figure.diagram a:hover text,
+figure.diagram a:focus-visible text {
+	text-decoration: underline;
+}
+.flow-step[id] {
+	scroll-margin-top: 24px;
+}
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
 }
 figure.diagram path.hachure {
 	opacity: 0.7;
