@@ -13,16 +13,16 @@ const nodes = [
 	{ id: 'sender', x: 20, y: 30, w: 210, h: 84, lines: ['학부모 화면', '메시지 입력'], tone: 'accent' as const },
 	{ id: 'server', x: 325, y: 30, w: 210, h: 84, lines: ['Spring 서버', 'hidden 값 설정, 저장'] },
 	{ id: 'model', x: 630, y: 30, w: 210, h: 84, lines: ['KoBERT 분류 서버', '공격적인 말인지 판정'] },
-	{ id: 'teacher', x: 110, y: 330, w: 280, h: 104, lines: ['교사 화면', '"공격적 발언 감지"로 가림', '경고 알림'], tone: 'warn' as const },
-	{ id: 'parent', x: 470, y: 330, w: 280, h: 104, lines: ['학부모 화면', '원문 그대로 보임', '경고 알림'], tone: 'warn' as const },
+	{ id: 'teacher', x: 110, y: 330, w: 280, h: 104, lines: ['교사 화면', '⑤ "공격적 발언 감지"로 가림', '⑥ 경고 알림'], steps: [undefined, 5, 6], tone: 'warn' as const },
+	{ id: 'parent', x: 470, y: 330, w: 280, h: 104, lines: ['학부모 화면', '⑤ 원문 그대로 보임', '⑥ 경고 알림'], steps: [undefined, 5, 6], tone: 'warn' as const },
 ];
 
 const edges = [
-	{ points: [[230, 72], [325, 72]] as [number, number][], label: '① 보내기', labelAt: [277, 58] as [number, number] },
-	{ points: [[535, 56], [630, 56]] as [number, number][], label: '② 판정 요청', labelAt: [582, 42] as [number, number] },
-	{ points: [[630, 92], [535, 92]] as [number, number][], label: '③ 0 또는 1', labelAt: [582, 122] as [number, number] },
+	{ points: [[230, 72], [325, 72]] as [number, number][], step: 2, label: '② 보내기', labelAt: [277, 58] as [number, number] },
+	{ points: [[535, 56], [630, 56]] as [number, number][], step: 3, label: '③ 판정 요청', labelAt: [582, 42] as [number, number] },
+	{ points: [[630, 92], [535, 92]] as [number, number][], step: 3, label: '③ 0 또는 1', labelAt: [582, 122] as [number, number] },
 	{ points: [[400, 114], [260, 330]] as [number, number][] },
-	{ points: [[460, 114], [600, 330]] as [number, number][], label: '④ 채팅방 구독자에게 발행', labelAt: [430, 228] as [number, number] },
+	{ points: [[460, 114], [600, 330]] as [number, number][], step: 4, label: '④ 채팅방 구독자에게 발행', labelAt: [430, 228] as [number, number] },
 ];
 ---
 
@@ -47,69 +47,6 @@ const edges = [
 	</header>
 
 	<section class="flow-step">
-		<h3><span class="step">1</span>채팅방에 연결하기</h3>
-		<p>
-			채팅 화면을 처음 렌더링할 때 STOMP 클라이언트를 만들고 WebSocket에 연결합니다. 클라이언트는{' '}
-			<code>useRef</code>에 담아, 화면이 다시 그려져도 연결이 새로 생기지 않게 했습니다.
-		</p>
-		<p>연결이 끊기면 5초마다 다시 연결하고, 연결에 성공하면 곧바로 채팅방 구독을 시작합니다.</p>
-		<CodeBlock code={connectCode} lang="jsx" label="프론트엔드" />
-	</section>
-
-	<section class="flow-step">
-		<h3><span class="step">2</span>메시지 보내기</h3>
-		<p>
-			전송 버튼을 누르면 <code>/pub/chat/sendMessage</code>로 메시지를 보냅니다. 방 번호, 보낸 사람, 보낸
-			시각을 함께 담고, <code>hidden</code>은 일단 0으로 보냅니다. 공격적인 말인지는 서버가 정하기
-			때문입니다.
-		</p>
-		<CodeBlock code={publishCode} lang="jsx" label="프론트엔드" />
-	</section>
-
-	<section class="flow-step">
-		<h3><span class="step">3</span>서버가 판정하기</h3>
-		<p>
-			서버는 메시지를 KoBERT 분류 서버에 보내 공격적인 말인지 묻습니다. 결과가 1이면 <code>hidden</code>을
-			1로 바꾸고, 메시지를 저장한 뒤 채팅방 구독자 모두에게 보냅니다. 이 부분은 백엔드 팀원이 작성했고,
-			프론트엔드와 주고받는 메시지 형식을 함께 맞췄습니다.
-		</p>
-		<CodeBlock code={serverCode} lang="java" label="백엔드 (팀원 작성)" />
-	</section>
-
-	<section class="flow-step">
-		<h3><span class="step">4</span>구독해서 받기</h3>
-		<p>
-			채팅방 주소 <code>/queue/chat/room/{'{roomId}'}</code>를 구독해 서버가 보낸 메시지를 받습니다. 받은
-			메시지는 채팅 목록 끝에 더합니다. <code>hidden</code> 값이 1이면 경고 횟수를 하나 올립니다.
-		</p>
-		<CodeBlock code={subscribeCode} lang="jsx" label="프론트엔드" />
-	</section>
-
-	<section class="flow-step">
-		<h3><span class="step">5</span>화면에 그리기</h3>
-		<p>
-			메시지마다 <code>hidden</code> 값과 보낸 사람을 확인합니다. 공격적인 말로 판정된 메시지는 다른 말풍선
-			모양으로 그립니다. 보낸 사람 자신에게는 원문을 보여 주고, 받는 사람에게는 원문 대신 "공격적 발언
-			감지"를 보여 줍니다.
-		</p>
-		<CodeBlock code={renderCode} lang="jsx" label="프론트엔드" />
-	</section>
-
-	<section class="flow-step">
-		<h3><span class="step">6</span>경고 띄우기</h3>
-		<p>
-			경고 횟수가 바뀔 때마다 "공격적 언행 발견" 알림을 띄웁니다. 처음 화면을 그릴 때는 값이{' '}
-			<code>null</code>이라 알림이 뜨지 않습니다.
-		</p>
-		<CodeBlock code={warningCode} lang="jsx" label="프론트엔드" />
-		<p>
-			경고 횟수를 올릴 때 메시지를 보낸 사람이 누구인지 코드에서 확인하지 않아, 공격적인 메시지를 받은 교사 화면에도
-			같은 경고 알림이 뜨는 한계가 있었습니다. 프로젝트 기간 안에 고치지 못했지만, 구독 콜백에서 보낸 사람이 자신일
-			때만 경고 횟수를 올리면 해결할 수 있습니다.
-		</p>
-	</section>
-
-	<section class="flow-step">
 		<h3>전체 흐름</h3>
 		<p>
 			학부모가 보낸 메시지는 서버와 분류 모델을 거쳐 판정 결과를 달고 채팅방으로 돌아옵니다. 같은
@@ -122,5 +59,78 @@ const edges = [
 			edges={edges}
 			title="메시지 한 개가 판정을 거쳐 두 화면에 다르게 보이기까지"
 		/>
+	</section>
+
+	<section class="flow-step">
+		<h3>STOMP를 선택한 이유</h3>
+		<p>
+			저장소는 Express와 socket.io로 채팅 기능을 어떻게 구현하는지 직접 만들어 본 PoC에서 시작했습니다. 백엔드 팀원이 채팅을 STOMP로 구현하기로 해서, 프론트엔드도 <code>@stomp/stompjs</code>로 변경했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>채팅방에 연결하기</h3>
+		<p>
+			채팅 화면을 처음 렌더링할 때 STOMP 클라이언트를 만들고 WebSocket에 연결합니다. 클라이언트는{' '}
+			<code>useRef</code>에 담아, 화면이 다시 그려져도 연결이 새로 생기지 않게 했습니다.
+		</p>
+		<p>연결이 끊기면 5초마다 다시 연결하고, 연결에 성공하면 곧바로 채팅방 구독을 시작합니다.</p>
+		<CodeBlock code={connectCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>메시지 보내기</h3>
+		<p>
+			전송 버튼을 누르면 <code>/pub/chat/sendMessage</code>로 메시지를 보냅니다. 방 번호, 보낸 사람, 보낸
+			시각을 함께 담고, <code>hidden</code>은 일단 0으로 보냅니다. 공격적인 말인지는 서버가 정하기
+			때문입니다.
+		</p>
+		<CodeBlock code={publishCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>서버가 판정하기</h3>
+		<p>
+			서버는 메시지를 KoBERT 분류 서버에 보내 공격적인 말인지 묻습니다. 결과가 1이면 <code>hidden</code>을
+			1로 바꾸고, 메시지를 저장한 뒤 채팅방 구독자 모두에게 보냅니다. 이 부분은 백엔드 팀원이 작성했고,
+			프론트엔드와 주고받는 메시지 형식을 함께 맞췄습니다.
+		</p>
+		<CodeBlock code={serverCode} lang="java" label="백엔드 (팀원 작성)" />
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>구독해서 받기</h3>
+		<p>
+			채팅방 주소 <code>/queue/chat/room/{'{roomId}'}</code>를 구독해 서버가 보낸 메시지를 받습니다. 받은
+			메시지는 채팅 목록 끝에 더합니다. <code>hidden</code> 값이 1이면 경고 횟수를 하나 올립니다.
+		</p>
+		<CodeBlock code={subscribeCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-5">
+		<h3><span class="step">5</span>화면에 그리기</h3>
+		<p>
+			메시지마다 <code>hidden</code> 값과 보낸 사람을 확인합니다. 공격적인 말로 판정된 메시지는 다른 말풍선
+			모양으로 그립니다. 보낸 사람 자신에게는 원문을 보여 주고, 받는 사람에게는 원문 대신 "공격적 발언
+			감지"를 보여 줍니다.
+		</p>
+		<CodeBlock code={renderCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-6">
+		<h3><span class="step">6</span>경고 띄우기</h3>
+		<p>
+			경고 횟수가 바뀔 때마다 "공격적 언행 발견" 알림을 띄웁니다. 처음 화면을 그릴 때는 값이{' '}
+			<code>null</code>이라 알림이 뜨지 않습니다.
+		</p>
+		<CodeBlock code={warningCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>경고 횟수를 올릴 때 메시지를 보낸 사람이 누구인지 코드에서 확인하지 않아, 공격적인 메시지를 받은 교사 화면에도 같은 경고 알림이 뜨는 한계가 있었습니다. 프로젝트 기간 안에 고치지 못했지만, 구독 콜백에서 보낸 사람이 자신일 때만 경고 횟수를 올리면 해결할 수 있습니다.</li>
+			<li>연결과 구독을 처음 화면을 렌더링할 때 한 번만 수행하고 연결을 끊는 로직이 없어, 채팅 화면을 닫거나 상대를 바꿔도 처음 맺은 STOMP 연결과 구독이 그대로 남습니다. 화면을 연 채로 다른 상대를 고르면 보내는 메시지는 새 방으로 가는데, 화면은 처음 연 방의 메시지를 계속 받고 이전 대화 목록도 지워지지 않습니다. 화면을 닫았다가 다시 열면 연결이 하나씩 더 쌓이고, 남은 연결은 끊겨도 5초마다 다시 연결합니다. <code>useEffect</code>가 방 번호가 바뀔 때마다 다시 실행되게 하고, 정리 함수에서 만들어 둔 <code>disconnect</code> 함수를 호출하면 두 경우를 함께 해결할 수 있습니다.</li>
+		</ul>
 	</section>
 </Base>

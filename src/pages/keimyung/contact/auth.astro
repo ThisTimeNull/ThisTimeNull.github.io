@@ -7,23 +7,25 @@ import storageCode from '../../../snippets/contact-auth-storage.js?raw';
 import submitCode from '../../../snippets/contact-auth-submit.jsx?raw';
 import appCode from '../../../snippets/contact-auth-app.jsx?raw';
 import privateCode from '../../../snippets/contact-auth-private.jsx?raw';
+import appBeforeCode from '../../../snippets/contact-auth-app-before.jsx?raw';
+import appAfterCode from '../../../snippets/contact-auth-app-after.jsx?raw';
 
 type P = [number, number];
 const nodes = [
 	{ id: 'login', x: 20, y: 40, w: 220, h: 84, lines: ['로그인 화면', '이메일, 비밀번호'], tone: 'accent' as const },
 	{ id: 'server', x: 620, y: 40, w: 220, h: 84, lines: ['Spring 서버', 'auth/sign-in'] },
 	{ id: 'storage', x: 20, y: 250, w: 220, h: 84, lines: ['localStorage', '토큰, 역할, id 보관'] },
-	{ id: 'guard', x: 320, y: 250, w: 220, h: 84, lines: ['PrivateRoute', '토큰이 있는지 확인'], tone: 'accent' as const },
+	{ id: 'guard', x: 320, y: 250, w: 220, h: 84, lines: ['④ PrivateRoute', '토큰이 있는지 확인'], steps: [4], tone: 'accent' as const },
 	{ id: 'main', x: 620, y: 190, w: 220, h: 84, lines: ['서비스 화면', '/main'] },
 	{ id: 'back', x: 620, y: 330, w: 220, h: 84, lines: ['로그인 화면으로', '경고 알림'], tone: 'warn' as const },
 ];
 const edges = [
-	{ points: [[240, 66], [620, 66]] as P[], label: '① 로그인 요청', labelAt: [430, 52] as P },
-	{ points: [[620, 104], [240, 104]] as P[], label: '② 응답 헤더의 토큰, 역할, id', labelAt: [430, 132] as P },
-	{ points: [[130, 124], [130, 250]] as P[], label: '③ 저장', labelAt: [170, 195] as P },
-	{ points: [[240, 292], [320, 292]] as P[], label: '④ 읽기', labelAt: [280, 278] as P },
-	{ points: [[540, 276], [620, 236]] as P[], label: '있으면', labelAt: [565, 238] as P },
-	{ points: [[540, 310], [620, 368]] as P[], label: '없으면', labelAt: [565, 362] as P },
+	{ points: [[240, 66], [620, 66]] as P[], step: 1, label: '① 로그인 요청', labelAt: [430, 52] as P },
+	{ points: [[620, 104], [240, 104]] as P[], step: 1, label: '① 응답 헤더의 토큰, 역할, id', labelAt: [430, 132] as P },
+	{ points: [[130, 124], [130, 250]] as P[], step: 2, label: '② 저장', labelAt: [170, 195] as P },
+	{ points: [[240, 292], [320, 292]] as P[], step: 5, label: '⑤ 읽기', labelAt: [280, 278] as P },
+	{ points: [[540, 276], [620, 236]] as P[], step: 5, label: '있으면', labelAt: [565, 238] as P },
+	{ points: [[540, 310], [620, 368]] as P[], step: 5, label: '없으면', labelAt: [565, 362] as P },
 ];
 ---
 
@@ -47,6 +49,15 @@ const edges = [
 	</header>
 
 	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			로그인 응답으로 받은 값은 localStorage에 남습니다. 보호된 화면에 들어갈 때마다 <code>PrivateRoute</code>가 이
+			값을 확인해 서비스 화면을 열지, 로그인 화면으로 돌려보낼지 정합니다.
+		</p>
+		<RoughDiagram width={860} height={430} nodes={nodes} edges={edges} title="로그인 한 번이 새로고침 뒤에도 이어지기까지" />
+	</section>
+
+	<section class="flow-step" id="step-1">
 		<h3><span class="step">1</span>로그인 요청 전송</h3>
 		<p>
 			이메일과 비밀번호를 <code>auth/sign-in</code>으로 보냅니다. 서버는 토큰을 응답 헤더의{' '}
@@ -56,7 +67,7 @@ const edges = [
 		<CodeBlock code={loginCode} lang="js" label="프론트엔드" />
 	</section>
 
-	<section class="flow-step">
+	<section class="flow-step" id="step-2">
 		<h3><span class="step">2</span>응답 정보를 getter, setter 함수로 추상화</h3>
 		<p>
 			localStorage를 읽고 쓰는 일은 헬퍼 함수로 만들었습니다. 다른 화면은 이 함수로 토큰을 꺼내 요청 헤더에 붙이고,
@@ -65,7 +76,7 @@ const edges = [
 		<CodeBlock code={storageCode} lang="js" label="프론트엔드" />
 	</section>
 
-	<section class="flow-step">
+	<section class="flow-step" id="step-3">
 		<h3><span class="step">3</span>로그인 후 페이지 이동</h3>
 		<p>
 			로그인에 성공하면 앱의 토큰 상태를 바꾸고 메인 화면으로 이동합니다.
@@ -73,7 +84,7 @@ const edges = [
 		<CodeBlock code={submitCode} lang="jsx" label="프론트엔드" />
 	</section>
 
-	<section class="flow-step">
+	<section class="flow-step" id="step-4">
 		<h3><span class="step">4</span>public과 private 경로 분리</h3>
 		<p>
 			public과 private 페이지를 나눠, 누구나 들어갈 수 있는 화면과 토큰을 확인해야만 들어갈 수 있는 화면을
@@ -82,7 +93,7 @@ const edges = [
 		<CodeBlock code={appCode} lang="jsx" label="프론트엔드" />
 	</section>
 
-	<section class="flow-step">
+	<section class="flow-step" id="step-5">
 		<h3><span class="step">5</span>들어갈 수 없으면 돌려보내기</h3>
 		<p>
 			<code>PrivateRoute</code>는 토큰이 있으면 원래 화면을 그리고, 없으면 경고를 띄운 뒤 로그인 화면으로 보냅니다.
@@ -91,11 +102,30 @@ const edges = [
 	</section>
 
 	<section class="flow-step">
-		<h3>전체 흐름</h3>
+		<h3>트러블슈팅: 로그인 뒤 라우팅 오류</h3>
 		<p>
-			로그인 응답으로 받은 값은 localStorage에 남습니다. 보호된 화면에 들어갈 때마다 <code>PrivateRoute</code>가 이
-			값을 확인해 서비스 화면을 열지, 로그인 화면으로 돌려보낼지 정합니다.
+			로그인한 뒤 화면 이동이 제대로 되지 않았습니다.
 		</p>
-		<RoughDiagram width={860} height={430} nodes={nodes} edges={edges} title="로그인 한 번이 새로고침 뒤에도 이어지기까지" />
+		<p>
+			<code>App</code>은 화면을 그릴 때 토큰을 한 번 읽어 <code>PrivateRoute</code>에 넘겼습니다. 로그인으로
+			localStorage에 새 토큰을 저장해도 <code>App</code>이 가진 값은 바뀌지 않아, <code>PrivateRoute</code>는 로그인
+			전의 값을 받았습니다.
+		</p>
+		<CodeBlock code={appBeforeCode} lang="jsx" label="고치기 전" />
+		<p>
+			토큰을 <code>useState</code>로 바꿔, 값이 바뀌면 <code>App</code>이 다시 그려지게 했습니다. 로그인 화면에는{' '}
+			<code>setToken</code>을 넘겨, 로그인에 성공하면 토큰 상태를 먼저 바꾼 뒤 메인 화면으로 이동합니다.
+		</p>
+		<CodeBlock code={appAfterCode} lang="jsx" label="고친 뒤" />
+		<p>
+			같은 커밋에서 로그인 요청에 <code>Cache-Control: no-store</code>도 더했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>접근 토큰이 만료됐을 때 새로 받는 흐름이 없어, 로그인하고 6시간이 지나면 내 정보와 채팅방 목록처럼 토큰을 확인하는 요청이 실패하는데도 화면은 그대로 열려 있습니다. <code>PrivateRoute</code>는 토큰이 있는지만 확인하고 실패한 요청은 빈 값으로 처리하므로, 사용자는 다시 로그인해야 한다는 안내를 받지 못합니다. 백엔드에는 갱신 토큰으로 접근 토큰을 다시 발급하는 로직이 있지만, 프론트엔드가 호출하는 로그인 응답에는 갱신 토큰이 실려 오지 않습니다. 로그인 응답으로 갱신 토큰도 받도록 백엔드와 맞추고, 토큰 확인에 실패하면 새로 발급받아 요청을 다시 보내며, 그것도 실패하면 저장한 토큰을 지우고 로그인 화면으로 보내도록 하면 해결할 수 있습니다.</li>
+		</ul>
 	</section>
 </Base>
