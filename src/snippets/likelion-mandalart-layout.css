@@ -1,0 +1,39 @@
+/* 오른쪽-왼쪽 판 설정 */
+.container {
+    font-family: "Pretendard-Regular";
+    /* 메인의 오른쪽과 왼쪽 가로방향 배치 */
+    display: flex;
+    width: 100%;
+    justify-content: space-around;
+}
+
+.container .right-pane {
+    display: flex;
+    height: inherit;
+    /* header영역 아래 grid-container 쌓이게끔 배치 */
+    flex-direction: column;
+    align-items: flex-end;
+    position: relative;
+    top: 0px;
+}
+
+.container .right-pane .right-pane-header {
+    width: inherit;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 20px;
+}
+
+
+/* 그리드 */
+.grid-container {
+    height: 80vh;
+    font-family: 'Pretendard-Regular';
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    grid-template-rows: repeat(3,1fr);
+    row-gap: 1rem;
+    column-gap: 1rem;
+}

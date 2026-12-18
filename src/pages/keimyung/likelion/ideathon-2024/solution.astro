@@ -1,0 +1,47 @@
+---
+import Base from '../../../../layouts/Base.astro';
+---
+
+<Base
+	title="솔루션 기획 | 12기 아이디어톤 | 이시영"
+	description="12기 아이디어톤에서 기획한 걷기 경로 추천 화면입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '멋쟁이사자처럼', href: '/keimyung/likelion' },
+		{ label: '12기 아이디어톤', href: '/keimyung/likelion/ideathon-2024' },
+	]}
+	current="솔루션 기획"
+>
+	<header>
+		<p class="eyebrow">12기 아이디어톤 | 기획 2단계</p>
+		<h1>솔루션 기획</h1>
+		<p class="lead">조사에서 찾은 빈자리를 채우는 화면을 기획한 과정입니다. 발표 자료의 가운데 부분에 해당합니다.</p>
+	</header>
+
+	<section class="flow-step">
+		<h3><span class="step">1</span>방향: 재미와 성취감</h3>
+		<p>설문에서 걷지 않는 이유는 필요성이 아니라 시간과 귀찮음이었습니다. 그래서 "재미와 성취감을 운동과 함께"를 서비스의 방향으로 정했습니다.</p>
+		<figure class="shot">
+			<img src="/images/likelion/ideathon-2024-direction.jpg" alt="재미와 성취감을 운동과 함께라는 방향을 적은 슬라이드" loading="lazy" />
+			<figcaption>서비스의 방향</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">2</span>목적지와 칼로리를 함께 설정</h3>
+		<p>첫 화면에서 목적지와 소모할 칼로리를 함께 정합니다. 기존 지도 앱에는 없던 칼로리 맞춤을 넣고, 걷기와 관련된 정보를 같은 화면에서 보여 주도록 했습니다. 화면은 깔끔하게 읽히는 것을 기준으로 잡았습니다.</p>
+		<figure class="shot">
+			<img src="/images/likelion/ideathon-2024-solution-1.jpg" alt="목적지와 칼로리를 설정하는 화면 시안 슬라이드" loading="lazy" />
+			<figcaption>목적지와 칼로리를 설정하는 화면</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">3</span>설정에 맞춘 경로 추천</h3>
+		<p>설정한 목적지와 칼로리에 맞는 경로를 추천합니다. 걷기 전에 예상 정보를 미리 보여 주고, 대중교통을 섞은 경로도 추천하도록 기획했습니다.</p>
+		<figure class="shot">
+			<img src="/images/likelion/ideathon-2024-solution-2.jpg" alt="목적지와 칼로리 설정에 따른 경로 추천 화면 시안 슬라이드" loading="lazy" />
+			<figcaption>설정에 따라 경로를 추천하는 화면</figcaption>
+		</figure>
+	</section>
+</Base>

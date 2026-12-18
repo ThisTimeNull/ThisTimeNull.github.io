@@ -1,0 +1,141 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import CodeBlock from '../../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../../components/RoughDiagram.astro';
+import cacheCode from '../../../../snippets/likelion-modala-tour-cache.ts?raw';
+import providerCode from '../../../../snippets/likelion-modala-tour-provider.tsx?raw';
+import rootCode from '../../../../snippets/likelion-modala-tour-root.tsx?raw';
+import fetchCode from '../../../../snippets/likelion-modala-tour-fetch.tsx?raw';
+import carouselCode from '../../../../snippets/likelion-modala-tour-carousel.tsx?raw';
+import savedCode from '../../../../snippets/likelion-modala-tour-saved.tsx?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'view', x: 20, y: 50, w: 210, h: 84, lines: ['대표 명소 화면', '④ 카드로 표시'], steps: [undefined, 4], tone: 'accent' as const },
+	{ id: 'cache', x: 325, y: 50, w: 210, h: 84, lines: ['① 전역 캐시', '데이터와 만료 시각'], steps: [1] },
+	{ id: 'be', x: 630, y: 50, w: 210, h: 84, lines: ['팀 백엔드', 'GET /tour'] },
+	{ id: 'saved', x: 20, y: 270, w: 210, h: 84, lines: ['저장한 장소 화면', '목록과 주소'] },
+];
+const edges = [
+	{ points: [[230, 76], [325, 76]] as P[], step: 3, label: '③ 캐시 확인', labelAt: [277, 40] as P },
+	{ points: [[535, 76], [630, 76]] as P[], step: 3, label: '③ 없으면 요청', labelAt: [582, 40] as P },
+	{ points: [[630, 110], [535, 110]] as P[], step: 3, label: '③ 응답 보관', labelAt: [582, 150] as P },
+	{ points: [[230, 312], [430, 312], [430, 134]] as P[], step: 5, label: '⑤ 같은 캐시 재사용', labelAt: [345, 300] as P },
+];
+---
+
+<Base
+	title="관광 데이터 연동과 1시간 캐시 | 이시영"
+	description="관광 웹 서비스에서 대표 명소 데이터를 받아 전역 캐시에 보관하고 화면에 연결한 과정입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '멋쟁이사자처럼', href: '/keimyung/likelion' },
+		{ label: '2024 관광데이터 활용 공모전', href: '/keimyung/likelion/modala' },
+	]}
+	current="관광 데이터 연동과 1시간 캐시"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>관광 데이터 연동과 1시간 캐시</h1>
+		<p class="lead">
+			스탬프를 받을 수 있는 대표 명소 목록을 백엔드에서 받아 화면에 보여 줍니다. 프론트엔드는 Tour API를 직접
+			부르지 않고, 팀 백엔드의 <code>/tour</code> 주소로 관광 데이터를 받습니다. 받은 데이터는 전역 캐시에 1시간
+			동안 보관해, 메인 화면과 저장한 장소 화면이 함께 사용합니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			화면은 먼저 캐시에 유효한 데이터가 있는지 묻습니다. 있으면 그대로 쓰고, 없으면 백엔드에 요청한 뒤 응답을
+			캐시에 넣습니다. 다른 화면은 같은 키로 캐시를 읽습니다.
+		</p>
+		<RoughDiagram width={860} height={380} nodes={nodes} edges={edges} title="대표 명소 데이터가 캐시를 거쳐 화면에 닿기까지" />
+		<figure class="shot">
+			<img
+				src="/images/likelion/modala-screens.jpg"
+				alt="경주 권역 지도가 있는 메인 화면과 대표 명소 카드가 있는 화면"
+				loading="lazy"
+			/>
+			<figcaption>메인 화면 아래쪽의 대표 명소 구역. 백엔드에서 받은 명소가 카드로 나옵니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>만료 시각을 함께 보관하는 캐시</h3>
+		<p>
+			캐시는 키마다 데이터와 만료 시각을 함께 보관합니다. <code>cachedData</code>는 만료되지 않은 데이터가 있으면
+			그대로 돌려주고, 없으면 넘겨받은 데이터를 새로 넣으면서 만료 시각을 1시간 뒤로 잡습니다.{' '}
+			<code>isDataValid</code>는 그 키의 데이터가 아직 유효한지만 알려 줍니다.
+		</p>
+		<CodeBlock code={cacheCode} lang="ts" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>Context로 앱 전체에 제공하기</h3>
+		<p>
+			캐시의 두 함수를 React Context에 담았습니다. 어느 화면에서든 <code>useContext</code>로 꺼내 쓸 수 있습니다.
+		</p>
+		<CodeBlock code={providerCode} lang="tsx" label="프론트엔드" />
+		<p>이 Provider로 라우터 전체를 감쌌습니다. 로그인 토큰을 담는 Context 안쪽에 두었습니다.</p>
+		<CodeBlock code={rootCode} lang="tsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>캐시를 먼저 확인하고 요청하기</h3>
+		<p>
+			대표 명소 컴포넌트는 처음 그려질 때 캐시부터 확인합니다. 유효한 데이터가 있으면 요청하지 않고 그 데이터로
+			상태를 채웁니다. 없으면 <code>/tour?is_represent=1&amp;page=1</code>로 대표 명소만 요청하고, 응답을 캐시에
+			넣습니다. 요청 상태는 <code>initial</code>, <code>pending</code>, <code>fulfilled</code>,{' '}
+			<code>rejected</code> 네 가지로 나눠 관리합니다.
+		</p>
+		<CodeBlock code={fetchCode} lang="tsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>명소를 카드로 보여 주기</h3>
+		<p>
+			받은 명소 배열을 Swiper 캐러셀의 카드로 그립니다. 카드에는 이름과 사진, "지도" 버튼이 들어갑니다. 이름이
+			일곱 글자 이하이면 이름 아래 여백을 넓게, 더 길면 좁게 줍니다.
+		</p>
+		<CodeBlock code={carouselCode} lang="tsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-5">
+		<h3><span class="step">5</span>저장한 장소 화면에서 다시 쓰기</h3>
+		<p>
+			메인 화면의 북마크 버튼을 누르면 저장한 장소 화면으로 갑니다. 이 화면도 같은 키로 캐시를 확인하므로, 메인
+			화면에서 이미 받은 데이터가 있으면 다시 요청하지 않습니다. 목록에서 명소를 고르면 그 명소 하나의 데이터를
+			지도 화면에 넘깁니다.
+		</p>
+		<CodeBlock code={savedCode} lang="tsx" label="프론트엔드" />
+		<figure class="shot">
+			<img
+				src="/images/likelion/modala-saved.jpg"
+				alt="불국사, 첨성대, 석굴암이 버튼으로 나오는 저장한 장소 목록 화면"
+				loading="lazy"
+			/>
+			<figcaption>저장한 장소 목록. 대표 명소와 같은 데이터로 목록을 그립니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>
+				캐시를 자바스크립트 변수에만 보관해서 새로고침하면 사라지므로, 1시간이 지나지 않았어도 페이지를 다시 열 때마다
+				백엔드에 요청합니다. 데이터와 만료 시각을 <code>sessionStorage</code>에도 적어 두고 앱이 시작할 때 읽어 오면
+				새로고침 뒤에도 캐시를 살릴 수 있습니다.
+			</li>
+			<li>
+				메인 화면과 대표 명소 컴포넌트가 같은 주소를 서로 다른 캐시 키로 요청해서, 첫 화면을 열 때 같은 요청이 두 번
+				나갑니다. 요청과 캐시 확인을 훅 하나로 모으고 키를 하나로 맞추면 한 번만 요청합니다.
+			</li>
+			<li>
+				요청이 실패하면 상태를 <code>rejected</code>로 바꾸기만 하고 화면에 알리지 않아서, 사용자는 대표 명소 구역이
+				빈 채로 남은 이유를 알 수 없습니다. 실패 상태일 때 안내 문구와 다시 시도 버튼을 보여 주면 보완할 수 있습니다.
+			</li>
+		</ul>
+	</section>
+</Base>

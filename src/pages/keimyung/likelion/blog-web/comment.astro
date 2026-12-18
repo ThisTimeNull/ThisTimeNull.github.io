@@ -1,0 +1,103 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import CodeBlock from '../../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../../components/RoughDiagram.astro';
+import submitCode from '../../../../snippets/likelion-blog-web-comment-submit.tsx?raw';
+import ownerCode from '../../../../snippets/likelion-blog-web-comment-owner.tsx?raw';
+import deleteCode from '../../../../snippets/likelion-blog-web-comment-delete.tsx?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'write', x: 20, y: 40, w: 220, h: 84, lines: ['① 댓글 작성', '서버에 저장 요청'], steps: [1], tone: 'accent' as const },
+	{ id: 'append', x: 320, y: 40, w: 220, h: 84, lines: ['① 목록에 바로 붙이기', '다시 받지 않음'], steps: [1] },
+	{ id: 'del', x: 620, y: 40, w: 220, h: 84, lines: ['② 내 댓글 삭제', '글쓴이에게만 버튼'], steps: [2], tone: 'warn' as const },
+];
+const edges = [
+	{ points: [[240, 82], [320, 82]] as P[] },
+	{ points: [[540, 82], [620, 82]] as P[] },
+];
+---
+
+<Base
+	title="댓글 작성과 삭제 | 이시영"
+	description="동아리 블로그 웹의 댓글 기능입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '멋쟁이사자처럼', href: '/keimyung/likelion' },
+		{ label: '동아리 블로그 웹', href: '/keimyung/likelion/blog-web' },
+	]}
+	current="댓글 작성과 삭제"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>댓글 작성과 삭제</h1>
+		<p class="lead">
+			글 상세 화면 아래에서 댓글을 주고받습니다. 댓글을 쓰면 서버에 저장한 뒤 목록을 다시 받지 않고 화면의 목록
+			끝에 바로 붙입니다. 삭제 버튼은 그 댓글을 쓴 사람에게만 보입니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<RoughDiagram width={860} height={160} nodes={nodes} edges={edges} title="댓글을 쓰고 목록에 붙이고 지우는 흐름" />
+		<figure class="shot">
+			<img
+				src="/images/likelion/blog-web-comment.gif"
+				alt="글 상세 화면에서 댓글을 적고 작성 버튼을 누르자 목록에 댓글이 붙는 화면 흐름"
+				loading="lazy"
+			/>
+			<figcaption>댓글을 적고 작성 버튼을 누르면 댓글 수가 늘고 목록 끝에 새 댓글이 붙습니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>작성한 댓글 바로 붙이기</h3>
+		<p>
+			작성 버튼을 누르면 내용, 글 id, 작성 시각, 작성자 이메일을 서버로 보냅니다. 서버가 받는 꼴과 댓글 목록이
+			돌려주는 꼴이 달라서, 보낼 때는 이메일만 담고 화면에 붙일 때는 이메일을 빼고 이름과 이메일을 묶은{' '}
+			<code>user</code>를 넣습니다. 저장에 성공하면 기존 목록 뒤에 새 댓글을 더해 화면을 다시 그립니다.
+		</p>
+		<CodeBlock code={submitCode} lang="tsx" label="Comment.tsx" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>내 댓글에만 보이는 삭제 버튼</h3>
+		<p>
+			댓글마다 글쓴이 이메일을 로그인한 사람의 이메일과 비교해, 같을 때만 삭제 버튼을 그립니다.
+		</p>
+		<CodeBlock code={ownerCode} lang="tsx" label="CommentBox.tsx" />
+		<p>
+			삭제는 확인 창을 거친 뒤 서버에 요청합니다. 성공하면 부모가 넘겨준 상태 변경 함수로 목록에서 그 댓글만
+			걸러 냅니다.
+		</p>
+		<CodeBlock code={deleteCode} lang="tsx" label="CommentBox.tsx" />
+		<figure class="shot">
+			<img
+				src="/images/likelion/blog-web-comment.jpg"
+				alt="댓글 두 개 가운데 내가 쓴 댓글 오른쪽에만 삭제 버튼이 보이는 화면"
+				loading="lazy"
+			/>
+			<figcaption>다른 사람의 댓글에는 삭제 버튼이 없고, 내가 쓴 댓글 오른쪽에만 삭제 버튼이 보입니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>
+				화면에 바로 붙이는 댓글의 id에 서버가 매긴 댓글 번호가 아니라 글 번호를 넣어서, 새로고침하기 전에 그 댓글을
+				지우면 엉뚱한 번호로 삭제를 요청하게 됩니다. 저장 요청의 응답에서 댓글 번호를 받아 그 값으로 붙이면
+				해결됩니다.
+			</li>
+			<li>
+				저장에 실패해도 입력 칸을 비워서, 실패 알림을 본 사용자는 쓴 내용을 처음부터 다시 적어야 합니다. 성공했을
+				때만 입력 칸을 비우면 됩니다.
+			</li>
+			<li>
+				작성 버튼은 로그인했는지만 확인해서, 내용이 빈 댓글도 서버로 갑니다. 내용이 비어 있으면 버튼을 막으면
+				됩니다.
+			</li>
+		</ul>
+	</section>
+</Base>

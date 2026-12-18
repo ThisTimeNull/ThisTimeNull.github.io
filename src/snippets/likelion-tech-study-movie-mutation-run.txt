@@ -1,0 +1,22 @@
+mutation {
+  postTweet(text: "Hello, GraphQL", userId: "1") {
+    id
+    text
+    author {
+      fullName
+    }
+  }
+}
+
+# 응답
+{
+  "data": {
+    "postTweet": {
+      "id": "3",
+      "text": "Hello, GraphQL",
+      "author": {
+        "fullName": "nico las"
+      }
+    }
+  }
+}

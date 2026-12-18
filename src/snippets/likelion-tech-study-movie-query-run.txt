@@ -1,0 +1,25 @@
+query Tweet($tweetId: ID!) {
+  tweet(id: $tweetId) {
+    text
+    author {
+      id
+      fullName
+    }
+  }
+}
+
+# 변수
+{ "tweetId": "2" }
+
+# 응답
+{
+  "data": {
+    "tweet": {
+      "text": "second one",
+      "author": {
+        "id": "1",
+        "fullName": "nico las"
+      }
+    }
+  }
+}

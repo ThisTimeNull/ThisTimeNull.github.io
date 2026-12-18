@@ -1,0 +1,81 @@
+---
+import Base from '../../../../layouts/Base.astro';
+---
+
+<Base
+	title="기획과 발표 자료 | 11기 중앙해커톤 | 이시영"
+	description="11기 중앙해커톤에서 주변 휴식처 정보 앱을 기획한 과정과 발표 자료입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '멋쟁이사자처럼', href: '/keimyung/likelion' },
+		{ label: '11기 중앙해커톤', href: '/keimyung/likelion/hackathon-2023' },
+	]}
+	current="기획과 발표 자료"
+>
+	<header>
+		<p class="eyebrow">11기 중앙해커톤 | 기획</p>
+		<h1>기획과 발표 자료</h1>
+		<p class="lead">
+			대회 주제에서 서비스 아이디어를 떠올린 과정과, 심사에 제출한 발표 자료의 흐름입니다. 팀에 기획자와 디자이너가
+			없어 발표 자료는 제가 Figma로 만들었습니다.
+		</p>
+	</header>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>주제와 아이디어</h3>
+		<p>
+			대회 주제는 디지털 격차 해결이었습니다. 한국에는 벤치가 없다는 건축가의 강연을 보고, 약속 장소에서 기다릴 곳이
+			없어 카페에 들어가야 했던 경험을 떠올렸습니다. 그래서 잠깐 쉬어 갈 공공장소를 지도에 모아 보여 주기로 했습니다.
+		</p>
+		<p>
+			카페에 들어갈 여유가 없어 밖에서 기다리는 사람도 있고, 산책하다 잠시 쉬어 갈 곳을 찾는 사람도 많다고
+			봤습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/likelion/hackathon-2023-slide-cover.jpg" alt="벤치 그림이 있는 발표 자료 표지" loading="lazy" />
+			<figcaption>발표 자료 표지</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>해결 방식</h3>
+		<p>발표에서는 서비스가 하는 일을 세 가지로 정리했습니다.</p>
+		<ul class="bullets">
+			<li>사용자 주변에 있는 휴식 공간을 알려 줍니다.</li>
+			<li>공공장소뿐 아니라 무료로 이용할 수 있는 공간도 알려 줍니다.</li>
+			<li>휴식 공간의 상세 정보도 함께 보여 줍니다.</li>
+		</ul>
+		<figure class="shot">
+			<img src="/images/likelion/hackathon-2023-slide-solution.jpg" alt="서비스의 해결 방식 세 가지를 적은 발표 슬라이드" loading="lazy" />
+			<figcaption>발표 자료: 해결 방식</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>서비스 화면 소개</h3>
+		<p>
+			배포한 서비스를 휴대폰으로 열어 찍은 화면을 발표 자료에 실었습니다. 지도에서 위치를 고르고 종류, 이름, 설명을
+			적으면 휴식처를 추가할 수 있습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/likelion/hackathon-2023-slide-add.jpg" alt="지도에서 위치를 고르고 휴식처를 추가하는 화면을 담은 발표 슬라이드" loading="lazy" />
+			<figcaption>발표 자료: 휴식처 추가</figcaption>
+		</figure>
+		<p>
+			마커를 누르면 장소 이름과 설명이 아래에서 올라옵니다. 발표 자료에는 장소를 평가하는 화면도 함께 실었습니다.
+		</p>
+		<figure class="shot">
+			<img src="/images/likelion/hackathon-2023-slide-detail.jpg" alt="마커를 누르면 장소 이름과 설명이 보이는 화면을 담은 발표 슬라이드" loading="lazy" />
+			<figcaption>발표 자료: 장소 정보와 평가</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>팀의 역할 분담</h3>
+		<ul class="bullets">
+			<li>풀스택 팀원은 서버에서 받은 마커를 지도에 띄우고, 사용자가 직접 마커를 찍어 장소 설명을 추가하는 화면을 만들었습니다. AWS 배포도 맡았습니다.</li>
+			<li>저는 로그인과 회원가입 화면, 지도와 마커 함수, 발표 자료를 맡았습니다.</li>
+			<li>백엔드 팀원은 회원 정보와 마커 정보를 저장하는 서버를 만들었습니다.</li>
+		</ul>
+	</section>
+</Base>

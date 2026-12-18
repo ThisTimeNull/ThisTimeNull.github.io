@@ -1,0 +1,92 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import RoughDiagram from '../../../../components/RoughDiagram.astro';
+
+const docs = [
+	{
+		title: 'GraphQL로 영화 API 만들기 발표',
+		href: '/keimyung/likelion/tech-study/graphql-movie-api',
+		summary: 'REST API의 어떤 점을 개선했는지부터 타입, 리졸버까지 GraphQL 개념을 정리해 발표했습니다.',
+	},
+	{
+		title: '『JavaScript Everywhere』 GraphQL 발표',
+		href: '/keimyung/likelion/tech-study/graphql-notes-api',
+		summary: '스키마, 리졸버, 쿼리와 뮤테이션, 데이터베이스 연동까지 GraphQL이 동작하는 흐름을 발표했습니다.',
+	},
+	{
+		title: '『우아한 타입스크립트 with 리액트』 스터디',
+		href: '/keimyung/likelion/tech-study/typescript',
+		summary: '책을 함께 읽고, 타입을 넓히고 좁히는 방법을 예제 코드로 정리했습니다.',
+	},
+	{
+		title: 'Next.js 스터디 발표',
+		href: '/keimyung/likelion/tech-study/nextjs',
+		summary: '소개, 라우팅, 렌더링, 데이터 가져오기 순서로 발표 자료 4개를 만들어 진행했습니다.',
+	},
+];
+
+const box = (i: number, lines: string[], tone?: 'accent' | 'warn' | 'plain') => ({
+	id: `n${i}`,
+	x: 10 + i * 214,
+	y: 30,
+	w: 190,
+	h: 76,
+	lines,
+	tone,
+});
+const nodes = [
+	box(0, ['GraphQL 개념', '영화 API'], 'accent'),
+	box(1, ['GraphQL 동작 흐름', '노트 API'], 'accent'),
+	box(2, ['TypeScript', '타입 확장과 좁히기']),
+	box(3, ['Next.js', '발표 자료 4개']),
+];
+const edges = [0, 1, 2].map((i) => ({
+	points: [
+		[10 + i * 214 + 190, 68],
+		[10 + (i + 1) * 214 - 2, 68],
+	] as [number, number][],
+}));
+---
+
+<Base
+	title="기술 스터디 | 이시영"
+	description="멋쟁이사자처럼 회원들과 운영한 기술 스터디입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }, { label: '멋쟁이사자처럼', href: '/keimyung/likelion' }]}
+	current="기술 스터디"
+>
+	<header>
+		<p class="eyebrow">멋쟁이사자처럼 | 2024.02 ~ 2024.09 | 스터디 운영</p>
+		<h1>기술 스터디</h1>
+		<p class="lead">
+			멋쟁이사자처럼 회원들과 함께 GraphQL, TypeScript, Next.js를 주제로 기술 스터디를 운영했습니다. 주제마다 제가
+			발표 자료나 실습 코드를 준비해 와서 진행을 맡았습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>스터디 흐름</h3>
+		<p>
+			2024.02부터 2024.05까지 GraphQL을, 2024.06에 TypeScript를, 2024.09에 Next.js를 다뤘습니다. 주제마다 강의나
+			책 하나를 정해 따라가며 코드를 직접 짜고, 그 내용을 발표 자료나 저장소로 정리했습니다.
+		</p>
+		<RoughDiagram width={860} height={130} nodes={nodes} edges={edges} title="기술 스터디에서 다룬 주제의 순서" />
+	</section>
+
+	<section>
+		<h2>문서</h2>
+		<ul>
+			{
+				docs.map((d) => (
+					<li>
+						<div>
+							<a class="item-link" href={d.href}>
+								<strong>{d.title}</strong>
+							</a>
+							<span>{d.summary}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>

@@ -1,0 +1,78 @@
+---
+import Base from '../../../../layouts/Base.astro';
+
+const docs = [
+	{
+		title: '화면 분담과 저장소 운영',
+		href: '/keimyung/likelion/hackathon-2024/team',
+		summary: '팀원들이 화면을 나눠 맡았고, 저는 프로젝트를 세팅하고 PR을 리뷰해 합치며 프론트엔드 저장소를 운영했습니다.',
+	},
+	{
+		title: '메인 화면과 로그인 모달',
+		href: '/keimyung/likelion/hackathon-2024/main',
+		summary: '공통 헤더와 라우터를 잡고, 메인 화면의 슬라이드와 헤더에서 여는 로그인 모달을 만들었습니다.',
+	},
+	{
+		title: '카카오 소셜 로그인',
+		href: '/keimyung/likelion/hackathon-2024/login',
+		summary: '로그인 모달에서 카카오 인가 화면으로 보내고, 돌아오는 경로에서 백엔드를 호출하는 흐름을 붙였습니다.',
+	},
+];
+---
+
+<Base
+	title="12기 해커톤 | 이시영"
+	description="멋쟁이사자처럼 12기 해커톤에서 만든 전문가 찾기 웹 서비스입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }, { label: '멋쟁이사자처럼', href: '/keimyung/likelion' }]}
+	current="12기 해커톤"
+>
+	<header>
+		<p class="eyebrow">멋쟁이사자처럼 | 2024.07 ~ 2024.08 | PM, 프론트엔드</p>
+		<h1>12기 해커톤</h1>
+		<p class="lead">
+			멋쟁이사자처럼 12기 해커톤에서 PM과 프론트엔드를 맡아 웹 서비스를 만들었습니다. "나의 인생 선배를 찾아보세요"를
+			내건 서비스로, 분야별 전문가를 찾아보고 커뮤니티와 오픈 채팅으로 정보를 나누는 웹입니다.
+		</p>
+		<nav>
+			<a class="link-button" href="https://github.com/ThisTimeNull/meetpro-fe" target="_blank" rel="noopener"
+				>프론트엔드 저장소 <span aria-hidden="true">↗</span></a
+			>
+		</nav>
+	</header>
+
+	<article class="case">
+		<h3>역할</h3>
+		<p>
+			Vite와 React로 프로젝트를 세팅하고, 팀원들이 올린 PR을 리뷰해 합쳤습니다. 화면으로는 헤더와 메인 화면,
+			로그인 화면과 모달, 커뮤니티 화면을 다듬었습니다. 카카오 로그인은 인가 화면으로 보내는 주소와 돌아오는 경로까지 만들었습니다. 프론트엔드 저장소
+			커밋 37개 가운데 28개를 작성했습니다.
+		</p>
+	</article>
+
+	<figure class="shot">
+		<img
+			src="/images/likelion/hackathon-2024-main.jpg"
+			alt="검은 배경에 전문가 카드 슬라이드가 있고 아래에 커뮤니티 글 카드가 있는 메인 화면"
+			loading="lazy"
+		/>
+		<figcaption>메인 화면의 전문가 슬라이드와 커뮤니티 글</figcaption>
+	</figure>
+
+	<section>
+		<h2>문서</h2>
+		<ul>
+			{
+				docs.map((d) => (
+					<li>
+						<div>
+							<a class="item-link" href={d.href}>
+								<strong>{d.title}</strong>
+							</a>
+							<span>{d.summary}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>

@@ -1,0 +1,62 @@
+---
+import Base from '../../../../layouts/Base.astro';
+---
+
+<Base
+	title="문제 정의와 조사 | 12기 아이디어톤 | 이시영"
+	description="12기 아이디어톤에서 걷기를 주제로 문제를 정의한 과정입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '멋쟁이사자처럼', href: '/keimyung/likelion' },
+		{ label: '12기 아이디어톤', href: '/keimyung/likelion/ideathon-2024' },
+	]}
+	current="문제 정의와 조사"
+>
+	<header>
+		<p class="eyebrow">12기 아이디어톤 | 기획 1단계</p>
+		<h1>문제 정의와 조사</h1>
+		<p class="lead">건강 서비스 가운데 걷기를 주제로 고른 근거와, 사람들이 걷지 않는 이유를 확인한 과정입니다. 발표 자료의 앞부분에 해당합니다.</p>
+	</header>
+
+	<section class="flow-step">
+		<h3><span class="step">1</span>걷기의 효과</h3>
+		<p>발표는 "걷고 계신가요?"라는 질문으로 시작했습니다. 걸으면 혈당 수치가 22% 줄고 30분에 약 126kcal를 소모한다는 기사를 근거로, 걷기가 일상에서 쉽게 실천할 수 있는 건강 관리라는 점을 먼저 보여 줬습니다.</p>
+		<figure class="shot">
+			<img src="/images/likelion/ideathon-2024-walk.jpg" alt="걷기의 혈당 감소 효과와 소모 칼로리를 보여 주는 슬라이드" loading="lazy" />
+			<figcaption>걷기의 효과. 출처는 중앙일보 기사입니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">2</span>낮은 걷기 실천율</h3>
+		<p>효과가 분명한데도 실천하는 사람은 많지 않았습니다. 질병관리청의 2022년 통계에서 걷기 실천율은 20대 48.5%, 30대 39.6%, 40대 36.3%, 50대 41.1%로 모든 연령대에서 절반에 못 미쳤습니다. 걷기 실천율은 최근 1주일 동안 하루 30분 이상 걷기를 주 5일 이상 실천한 사람의 비율입니다.</p>
+		<figure class="shot">
+			<img src="/images/likelion/ideathon-2024-rate.jpg" alt="2022년 연령대별 걷기 실천율 막대 그래프 슬라이드" loading="lazy" />
+			<figcaption>2022년 연령대별 걷기 실천율. 출처는 질병관리청입니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">3</span>걷지 않는 이유</h3>
+		<p>왜 걷지 않는지 대학생 커뮤니티 에브리타임에서 설문으로 물었습니다. "잠 잘 시간이 부족해서"가 32로 가장 많았고, "쉴 시간이 필요해서" 16, "귀찮아서" 14가 뒤를 이었습니다. 필요성을 모르겠다는 답은 4뿐이었습니다. 걷기가 필요하다는 것은 알지만 시간을 따로 내기 어렵다는 것이 문제라고 정리했습니다.</p>
+		<figure class="shot">
+			<img src="/images/likelion/ideathon-2024-survey.jpg" alt="걷지 않는 이유를 물은 설문 결과 원그래프 슬라이드" loading="lazy" />
+			<figcaption>걷지 않는 이유를 물은 설문 결과</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">4</span>기존 앱의 한계</h3>
+		<p>이미 있는 앱이 이 문제를 풀지 못하는 이유를 두 갈래로 살폈습니다. 지도 앱은 목적지까지 최단 경로와 큰 길 위주로만 안내하고, 소모하고 싶은 칼로리에 맞춘 경로는 주지 않습니다.</p>
+		<figure class="shot">
+			<img src="/images/likelion/ideathon-2024-existing-map.jpg" alt="지도 앱의 한계를 짚은 슬라이드" loading="lazy" />
+			<figcaption>기존 앱 1: 목적지를 정하는 지도 앱</figcaption>
+		</figure>
+		<p>운동 기록 앱은 걸어온 길을 추적하기만 하고, 어디로 걸을지 경로를 정해 주지 않습니다.</p>
+		<figure class="shot">
+			<img src="/images/likelion/ideathon-2024-existing-track.jpg" alt="운동 기록 앱의 한계를 짚은 슬라이드" loading="lazy" />
+			<figcaption>기존 앱 2: 걸어온 길을 기록하는 앱</figcaption>
+		</figure>
+		<p>두 종류의 앱 모두 목적지와 칼로리를 함께 맞춘 경로는 주지 않았고, 이 빈자리를 솔루션의 출발점으로 삼았습니다.</p>
+	</section>
+</Base>

@@ -1,0 +1,101 @@
+---
+import Base from '../../../../layouts/Base.astro';
+
+const docs = [
+	{
+		title: '마크다운 글쓰기와 게시물 목록',
+		href: '/keimyung/likelion/blog-web/post',
+		summary: '마크다운 편집기로 글을 쓰고 고치며, 목록에서 전체 글과 내 글을 나눠 봅니다.',
+	},
+	{
+		title: '댓글 작성과 삭제',
+		href: '/keimyung/likelion/blog-web/comment',
+		summary: '댓글을 쓰면 새로고침 없이 목록에 바로 붙고, 내가 쓴 댓글에만 삭제 버튼이 보입니다.',
+	},
+	{
+		title: '로그인 상태 전역 관리',
+		href: '/keimyung/likelion/blog-web/auth',
+		summary: '로그인으로 받은 토큰과 사용자 정보를 Context에 올려, 머리글과 글, 댓글이 함께 읽습니다.',
+	},
+	{
+		title: '서버 통신을 모은 fetch 훅',
+		href: '/keimyung/likelion/blog-web/fetch-hook',
+		summary: '컴포넌트마다 흩어져 있던 fetch 코드를 훅 하나로 모아, 토큰과 로딩 상태를 한곳에서 다룹니다.',
+	},
+];
+---
+
+<Base
+	title="동아리 블로그 웹 | 이시영"
+	description="멋쟁이사자처럼 계명대학교 동아리 블로그 웹 프로젝트입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }, { label: '멋쟁이사자처럼', href: '/keimyung/likelion' }]}
+	current="동아리 블로그 웹"
+>
+	<header>
+		<p class="eyebrow">멋쟁이사자처럼 | 2023.10 ~ 2024.03 | 프론트엔드</p>
+		<h1>동아리 블로그 웹</h1>
+		<p class="lead">
+			멋쟁이사자처럼 계명대학교 회원들이 공부한 내용을 서로 나누는 문화를 만들고 싶어서 팀을 꾸려 동아리 블로그를
+			만들었습니다. 2024.01.13에 처음 배포했습니다.
+		</p>
+		<nav>
+			<a class="link-button" href="https://kmu-likelion-blog.netlify.app/" target="_blank" rel="noopener"
+				>서비스 보기 <span aria-hidden="true">↗</span></a
+			>
+			<a class="link-button" href="https://github.com/LikeLion-BlogWeb/FrontEnd" target="_blank" rel="noopener"
+				>프론트엔드 저장소 <span aria-hidden="true">↗</span></a
+			>
+		</nav>
+	</header>
+
+	<section class="flow-step">
+		<h3><span class="step">1</span>만든 이유</h3>
+		<p>
+			다른 학교 회원들과 교류하다 보니, 우리 학교는 회원끼리 교류가 유독 적다는 점이 아쉬웠습니다. 회원들의 활동을
+			활발하게 만들 방법으로 동아리 공식 블로그를 떠올렸고, 빠르게 만들어 눈으로 보여 준 뒤 더 나아갈지 판단하기로
+			했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">2</span>맡은 일</h3>
+		<p>
+			React, TypeScript, styled-components로 프론트엔드를 만들었고, 글쓰기와 게시물 목록, 댓글, 로그인 상태 관리, 서버
+			통신을 맡았습니다. 프론트엔드 저장소 커밋 134개 가운데 104개를 작성했습니다.
+		</p>
+		<figure class="shot">
+			<img
+				src="/images/likelion/blog-web-write.gif"
+				alt="로그인한 뒤 마크다운으로 글을 써서 제출하고 목록에서 확인하는 화면 흐름"
+				loading="lazy"
+			/>
+			<figcaption>로그인하고, 마크다운으로 글을 써서 제출하면 목록에 새 글이 나타납니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">3</span>결과</h3>
+		<p>
+			동아리 안에서 직접 홍보하고, 신입 회원들과 스터디 내용을 올려 보며 사용해 보게 했습니다. 그래도 꾸준히 사용하는 사람이
+			생기지 않아 사용자를 모으지 못한 프로젝트로 남았습니다.
+		</p>
+	</section>
+
+	<section>
+		<h2>기술 문서</h2>
+		<ul>
+			{
+				docs.map((d) => (
+					<li>
+						<div>
+							<a class="item-link" href={d.href}>
+								<strong>{d.title}</strong>
+							</a>
+							<span>{d.summary}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>

@@ -1,0 +1,94 @@
+---
+import Base from '../../../../layouts/Base.astro';
+
+const docs = [
+	{
+		title: '만다라트 표 골격과 스타일링',
+		href: '/keimyung/likelion/mandalart/grid',
+		summary: '3x3 표 아홉 개로 81칸을 그리는 메인 화면의 골격을 CSS Grid와 컴포넌트 하나로 만들었습니다.',
+	},
+	{
+		title: '공용 스타일과 작업 병합',
+		href: '/keimyung/likelion/mandalart/collaboration',
+		summary: '색과 글꼴을 공용 파일 한 곳에 모으고, 여섯 명의 작업을 저장소 하나로 합쳤습니다.',
+	},
+];
+---
+
+<Base
+	title="SW교육원 아이디어 해커톤 경진대회 | 이시영"
+	description="대구경북권 멋쟁이사자처럼 연합 해커톤에서 만든 만다라트 웹 서비스입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }, { label: '멋쟁이사자처럼', href: '/keimyung/likelion' }]}
+	current="SW교육원 아이디어 해커톤 경진대회"
+>
+	<header>
+		<p class="eyebrow">경북대학교 소프트웨어교육원 | 2023.09.16 ~ 2023.09.17 | 프론트엔드</p>
+		<h1>SW교육원 아이디어 해커톤 경진대회</h1>
+		<p class="lead">
+			경북대학교 소프트웨어교육원이 주최하고 멋쟁이사자처럼이 주관한 대구경북권 연합 해커톤입니다. 4개 대학 6명이
+			모인 연합팀으로 참가해, 목표를 만다라트 표로 세우는 웹 서비스를 만들었고 최우수상을 받았습니다.
+		</p>
+		<nav>
+			<a class="link-button" href="https://mandal-art.netlify.app/" target="_blank" rel="noopener"
+				>서비스 보기 <span aria-hidden="true">↗</span></a
+			>
+			<a class="link-button" href="https://github.com/ThisTimeNull/Mandalart" target="_blank" rel="noopener"
+				>저장소 <span aria-hidden="true">↗</span></a
+			>
+			<a class="link-button" href="/awards/sw-hackathon">상장 보기</a>
+		</nav>
+	</header>
+
+	<section class="flow-step">
+		<h3><span class="step">1</span>팀 구성</h3>
+		<p>
+			프론트엔드 4명, 백엔드 1명, 기획자 1명으로 팀을 꾸렸습니다. 웬만한 로직은 프론트엔드에서 맡고 백엔드는 간단한
+			처리만 하기로 정했습니다. 경북대학교 IT대학 5호관에서 밤을 새워 개발했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">2</span>맡은 일</h3>
+		<p>
+			저는 메인 화면인 만다라트 표의 HTML 골격과 컴포넌트 분리, 스타일링을 맡았습니다. 기획자가 그린 화면에 맞춰
+			스타일을 다듬었고, 처음 참가한 다른 학교 팀원들이 제가 만든 컴포넌트를 가져다 사용할 수 있게 도왔습니다. Git으로
+			여러 사람의 작업을 합치고 충돌을 해결한 것도 이 대회가 처음이었습니다.
+		</p>
+	</section>
+
+	<section class="flow-step">
+		<h3><span class="step">3</span>만든 서비스</h3>
+		<p>
+			만다라트는 가운데 칸에 핵심 목표를 적고, 둘레 여덟 칸에 그 목표를 이루기 위한 목표를 적는 표입니다. 둘레에 적은
+			목표는 바깥쪽 표의 가운데 칸으로 옮겨 가고, 그 둘레에 다시 세부 목표 여덟 개를 적습니다.
+		</p>
+		<figure class="shot">
+			<img
+				src="/images/likelion/mandalart-main-filled.jpg"
+				alt="핵심 목표와 목표 두 개를 적은 실제 서비스의 메인 화면"
+				loading="lazy"
+			/>
+			<figcaption>
+				가운데 표에 적은 목표가 바깥쪽 표의 가운데 칸에 나타나고, 그 표의 칸이 열립니다.
+			</figcaption>
+		</figure>
+	</section>
+
+	<section>
+		<h2>기술 문서</h2>
+		<ul>
+			{
+				docs.map((d) => (
+					<li>
+						<div>
+							<a class="item-link" href={d.href}>
+								<strong>{d.title}</strong>
+							</a>
+							<span>{d.summary}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>

@@ -1,0 +1,163 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import CodeBlock from '../../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../../components/RoughDiagram.astro';
+import typeCode from '../../../../snippets/likelion-hackathon-2023-map-naver-type.tsx?raw';
+import locationCode from '../../../../snippets/likelion-hackathon-2023-map-location.tsx?raw';
+import createCode from '../../../../snippets/likelion-hackathon-2023-map-create.tsx?raw';
+import iconCode from '../../../../snippets/likelion-hackathon-2023-map-icon.tsx?raw';
+import clickCode from '../../../../snippets/likelion-hackathon-2023-map-click.tsx?raw';
+import selectedCode from '../../../../snippets/likelion-hackathon-2023-map-selected.tsx?raw';
+import teammateCode from '../../../../snippets/likelion-hackathon-2023-map-teammate.tsx?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'loc', x: 10, y: 40, w: 150, h: 84, lines: ['② 현재 위치', '받기'], steps: [2, undefined] },
+	{ id: 'map', x: 185, y: 40, w: 150, h: 84, lines: ['③ 지도 생성', '내 위치가 중심'], steps: [3, undefined], tone: 'accent' as const },
+	{ id: 'marker', x: 360, y: 40, w: 150, h: 84, lines: ['④ 마커 찍기', '종류별 아이콘'], steps: [4, undefined] },
+	{ id: 'click', x: 535, y: 40, w: 150, h: 84, lines: ['⑤ 마커 클릭', '지도 이동'], steps: [5, undefined] },
+	{ id: 'sel', x: 710, y: 40, w: 150, h: 84, lines: ['⑥ 선택 표시', '하나만 크게'], steps: [6, undefined], tone: 'warn' as const },
+];
+const edges = [0, 1, 2, 3].map((i) => ({
+	points: [
+		[10 + i * 175 + 150, 82],
+		[10 + (i + 1) * 175 - 2, 82],
+	] as P[],
+}));
+---
+
+<Base
+	title="네이버 지도와 마커 | 이시영"
+	description="주변 휴식처 정보 앱의 지도와 마커 기능입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '멋쟁이사자처럼', href: '/keimyung/likelion' },
+		{ label: '11기 중앙해커톤', href: '/keimyung/likelion/hackathon-2023' },
+	]}
+	current="네이버 지도와 마커"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>네이버 지도와 마커</h1>
+		<p class="lead">
+			메인 화면은 사용자의 현재 위치를 중심으로 네이버 지도를 띄우고, 주변 휴식처를 마커로 보여 줍니다. 마커를
+			누르면 지도가 그 위치로 이동하고, 누른 마커만 크게 보입니다. 마커의 아이콘을 고르는 일과 선택을 표시하는 일을
+			함수로 나눠, 서버 데이터를 붙이는 풀스택 팀원이 그대로 불러 사용할 수 있게 했습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>위치를 받은 뒤에 지도를 만들고, 그 지도 위에 마커를 찍으면서 마커마다 클릭 이벤트를 답니다.</p>
+		<RoughDiagram width={870} height={150} nodes={nodes} edges={edges} title="현재 위치에서 선택한 마커 표시까지" />
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>네이버 지도 객체 꺼내 쓰기</h3>
+		<p>
+			네이버 지도 API는 <code>index.html</code>의 스크립트 태그로 불러오고, 컴포넌트에서는 <code>window.naver</code>로
+			꺼내 사용합니다. TypeScript가 <code>window</code>에 <code>naver</code>가 없다고 막지 않도록 전역 타입을
+			선언했습니다.
+		</p>
+		<CodeBlock code={typeCode} lang="tsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>현재 위치 받기</h3>
+		<p>
+			브라우저의 <code>navigator.geolocation</code>으로 현재 위치를 받아 상태에 넣습니다. 위치를 받지 못하면
+			미리 정해 둔 기본 좌표를 넣어, 지도가 비지 않게 했습니다.
+		</p>
+		<CodeBlock code={locationCode} lang="tsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>지도 만들고 마커 찍기</h3>
+		<p>
+			위치 상태의 처음 값은 빈 문자열입니다. 위치가 객체로 들어온 뒤에만 그 좌표를 중심으로 지도를 만듭니다. 이어서
+			휴식처 목록을 돌며 좌표마다 마커를 찍고, 마커마다 클릭 이벤트를 답니다. 이 단계에서는 목록을 예시 좌표
+			배열로 두었습니다.
+		</p>
+		<CodeBlock code={createCode} lang="tsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>종류에 따라 아이콘 고르기</h3>
+		<p>
+			휴식처마다 <code>type</code> 값을 두고, 이 값에 맞는 아이콘 이미지를 돌려주는 함수를 만들었습니다. 벤치, 카페,
+			정자를 구분하고, 모르는 값이면 기본 아이콘을 돌려줍니다.
+		</p>
+		<CodeBlock code={iconCode} lang="tsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-5">
+		<h3><span class="step">5</span>마커 클릭 이벤트</h3>
+		<p>
+			마커를 받아 클릭 이벤트를 다는 함수입니다. 마커를 누르면 <code>panTo</code>로 지도를 그 좌표까지 부드럽게
+			옮기고, 선택 표시를 맡은 함수를 부릅니다.
+		</p>
+		<CodeBlock code={clickCode} lang="tsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-6">
+		<h3><span class="step">6</span>선택한 마커 하나만 크게 보이기</h3>
+		<p>
+			직전에 누른 마커를 <code>useRef</code>에 담아 둡니다. 처음 누를 때는 누른 마커를 키우기만 하고, 다른 마커를
+			누르면 담아 둔 마커를 작게 되돌린 뒤 새 마커를 키우고 담아 둔 값을 바꿉니다.
+		</p>
+		<CodeBlock code={selectedCode} lang="tsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="ts-1">
+		<h3>트러블슈팅: 누른 마커가 모두 커진 채 남는 문제</h3>
+		<p>
+			처음에는 클릭 이벤트 안에서 누른 마커의 아이콘을 키우기만 했습니다. 그래서 마커를 여러 개 누르면 누른 마커가
+			모두 커진 채 남아, 지금 어느 마커를 골랐는지 알 수 없었습니다. 직전에 어느 마커를 눌렀는지 기억하는 곳이 없는
+			것이 원인이었습니다.
+		</p>
+		<p>
+			직전 마커를 <code>useRef</code>에 담고, 새 마커를 누를 때 담아 둔 마커의 크기부터 되돌리도록 고쳤습니다. 한
+			번에 한 마커만 선택된 것으로 보여야 하므로, 직전 마커 하나만 기억해 되돌리는 방법으로 정했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step">
+		<h3>팀원이 이어 붙인 서버 데이터</h3>
+		<p>
+			풀스택 팀원은 예시 좌표 배열을 서버에서 받은 휴식처 목록으로 바꾸고, 아이콘을 고르는 함수와 선택을 표시하는
+			함수를 그대로 불러 사용했습니다. 마커를 누르면 장소 이름과 설명이 열리는 동작도 같은 클릭 이벤트에 더했습니다.
+		</p>
+		<CodeBlock code={teammateCode} lang="tsx" label="프론트엔드 (팀원 작성)" />
+		<figure class="shot">
+			<img src="/images/likelion/hackathon-2023-slide-detail.jpg" alt="배포한 서비스에서 마커를 눌러 장소 이름과 설명을 보는 화면을 담은 발표 슬라이드" loading="lazy" />
+			<figcaption>발표 자료에 실은 배포 서비스 화면</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>
+				마커를 처음에는 15픽셀로 찍는데 선택이 풀릴 때는 20픽셀로 되돌려서, 한 번 눌렀던 마커가 누른 적 없는 마커보다
+				크게 남으므로 사용자가 마커 크기에 뜻이 있다고 잘못 읽을 수 있습니다. 기본 크기와 선택 크기를 상수로 두고 두
+				곳에서 같은 값을 사용해야 합니다.
+			</li>
+			<li>
+				지도를 만드는 일과 마커를 찍는 일이 한 <code>useEffect</code>에 있어서, 마커 목록이 바뀌면 지도까지 새로
+				만들므로 사용자가 보던 위치와 확대 정도가 처음으로 돌아갑니다. 지도는 한 번만 만들고, 목록이 바뀔 때는 마커만
+				지우고 다시 찍도록 나눠야 합니다.
+			</li>
+			<li>
+				<code>window.naver</code>와 마커를 모두 <code>any</code>로 선언해서, 지도 API의 메서드 이름이나 인자를 잘못
+				적어도 실행하기 전에는 알 수 없습니다. 설치해 둔 네이버 지도 타입 패키지의 타입을 붙이면 편집기에서 바로 잡을
+				수 있습니다.
+			</li>
+			<li>
+				마커 좌표를 <code>marker.position._lat</code>처럼 밑줄로 시작하는 내부 값에서 읽어서, 지도 API가 내부 구조를
+				바꾸면 클릭했을 때 지도가 이동하지 않습니다. 마커를 만들 때 넘긴 좌표를 그대로 사용하면 내부 값에 기대지
+				않아도 됩니다.
+			</li>
+		</ul>
+	</section>
+</Base>

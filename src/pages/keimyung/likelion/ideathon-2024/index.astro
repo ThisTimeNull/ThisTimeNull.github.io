@@ -1,0 +1,151 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import RoughDiagram from '../../../../components/RoughDiagram.astro';
+
+const docs = [
+	{
+		title: '문제 정의와 조사',
+		href: '/keimyung/likelion/ideathon-2024/problem',
+		summary: '걷기의 효과와 낮은 실천율, 걷지 않는 이유, 기존 앱의 한계를 차례로 확인했습니다.',
+		image: 'rate',
+		alt: '연령대별 걷기 실천율 막대 그래프 슬라이드',
+		caption: '발표 자료: 2022년 연령대별 걷기 실천율',
+		body: '걷기는 혈당을 낮추는 효과가 있는데도 성인의 걷기 실천율은 절반에 못 미칩니다. 대학생 커뮤니티 설문으로 걷지 않는 이유를 묻고, 기존 지도 앱과 운동 기록 앱이 채우지 못하는 부분을 찾았습니다.',
+	},
+	{
+		title: '솔루션 기획',
+		href: '/keimyung/likelion/ideathon-2024/solution',
+		summary: '목적지와 소모할 칼로리를 함께 정하면 걷는 경로를 추천하는 화면을 기획했습니다.',
+		image: 'solution-2',
+		alt: '목적지와 칼로리 설정에 따른 경로 추천 화면 슬라이드',
+		caption: '발표 자료: 목적지와 칼로리 설정에 따른 경로 추천',
+		body: '"재미와 성취감을 운동과 함께"를 방향으로 잡았습니다. 목적지와 소모할 칼로리를 함께 정하면, 그에 맞는 걷기 경로를 추천하는 화면을 기획했습니다.',
+	},
+	{
+		title: '타겟과 사업 모델',
+		href: '/keimyung/likelion/ideathon-2024/business',
+		summary: '연령대별 타겟, 수익 구조, 시장 규모, 사용자를 모으는 전략을 정리했습니다.',
+		image: 'revenue',
+		alt: '제휴 업체, 서비스, 사용자 사이의 수익 구조 슬라이드',
+		caption: '발표 자료: 수익 구조',
+		body: '20대부터 50대까지 연령대별로 서비스를 사용할 이유를 나누고, 정기 구독과 제휴 업체 홍보로 수익을 내는 구조를 잡았습니다.',
+	},
+];
+
+const box = (i: number, lines: string[], step: number, tone?: 'accent' | 'warn' | 'plain') => ({
+	id: `n${i}`,
+	x: 10 + i * 142,
+	y: 30,
+	w: 122,
+	h: 76,
+	lines,
+	steps: lines.map(() => step),
+	tone,
+});
+const nodes = [
+	box(0, ['걷기의 효과'], 1),
+	box(1, ['낮은', '실천율'], 1),
+	box(2, ['걷지 않는', '이유'], 1, 'warn'),
+	box(3, ['기존 앱의', '한계'], 1, 'warn'),
+	box(4, ['솔루션', '기획'], 2, 'accent'),
+	box(5, ['타겟과', '사업 모델'], 3),
+];
+const edges = [0, 1, 2, 3, 4].map((i) => ({
+	points: [
+		[10 + i * 142 + 122, 68],
+		[10 + (i + 1) * 142 - 2, 68],
+	] as [number, number][],
+}));
+---
+
+<Base
+	title="12기 아이디어톤 | 이시영"
+	description="멋쟁이사자처럼 12기 아이디어톤에서 기획한 일상 건강 서비스입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }, { label: '멋쟁이사자처럼', href: '/keimyung/likelion' }]}
+	current="12기 아이디어톤"
+>
+	<header>
+		<p class="eyebrow">멋쟁이사자처럼 | 2024.05 | 팀장, 기획과 발표 자료 제작</p>
+		<h1>12기 아이디어톤</h1>
+		<p class="lead">
+			멋쟁이사자처럼 12기 아이디어톤에 팀장 역할을 맡아 참가해, 오래 실천할 수 있는 일상 건강 서비스를
+			기획했습니다. 걷기를 주제로 삼아, 목적지와 소모할 칼로리에 맞춰 걷는 경로를 추천하는 서비스를 제안했습니다.
+			교내 대표 1팀을 뽑는 심사에서 다음 단계로 나아가지는 못했습니다.
+		</p>
+	</header>
+
+	<article class="case">
+		<h3>역할</h3>
+		<p>
+			팀장으로 회의를 이끌고, 대회 일정에 맞춰 할 일을 나눠 팀원들에게 전달했습니다. Figma로 화면을 그리고 제출할
+			발표 자료를 직접 만들었습니다.
+		</p>
+
+		<h3>팀</h3>
+		<p>12기에 새로 들어온 회원들과 한 팀을 이뤘습니다. 팀원 6명이 모두 프론트엔드 개발자였습니다.</p>
+
+		<h3>결과</h3>
+		<p>교내 대표 1팀을 뽑는 심사에서 뽑히지 못했습니다.</p>
+	</article>
+
+	<section class="flow-step">
+		<h3>기획 흐름</h3>
+		<p>발표는 문제를 확인하고, 해결 방법을 보여 주고, 사업 모델로 이어 가는 순서로 짰습니다.</p>
+		<RoughDiagram width={860} height={130} nodes={nodes} edges={edges} title="발표 자료의 기획 흐름" />
+	</section>
+
+	{
+		docs.map((d, i) => (
+			<section class="flow-step" id={`step-${i + 1}`}>
+				<h3>
+					<span class="step">{i + 1}</span>
+					{d.title}
+				</h3>
+				<p>{d.body}</p>
+				<figure class="shot">
+					<img src={`/images/likelion/ideathon-2024-${d.image}.jpg`} alt={d.alt} loading="lazy" />
+					<figcaption>{d.caption}</figcaption>
+				</figure>
+				<p>
+					<a class="link-button" href={d.href}>
+						{d.title} 자세히 보기
+					</a>
+				</p>
+			</section>
+		))
+	}
+
+	<section class="flow-step">
+		<h3>팀 운영</h3>
+		<p>
+			조용한 분위기를 깨고 팀원들이 의견을 편하게 낼 수 있도록 회의를 이끌었습니다. 공모전과 캡스톤을 함께
+			준비하던 시기라 캘린더로 일정을 관리했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step">
+		<h3>회고</h3>
+		<p>
+			1년 전 아이디어톤에서는 다른 자료를 많이 빌려 와야 했지만, 이번에는 스스로도 만족할 만큼 깔끔한 발표 자료를
+			만들었습니다.
+		</p>
+	</section>
+
+	<section>
+		<h2>문서</h2>
+		<ul>
+			{
+				docs.map((d) => (
+					<li>
+						<div>
+							<a class="item-link" href={d.href}>
+								<strong>{d.title}</strong>
+							</a>
+							<span>{d.summary}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>

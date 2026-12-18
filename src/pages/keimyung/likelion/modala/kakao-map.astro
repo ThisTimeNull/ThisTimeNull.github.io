@@ -1,0 +1,152 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import CodeBlock from '../../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../../components/RoughDiagram.astro';
+import mapCode from '../../../../snippets/likelion-modala-map-kakaomap.tsx?raw';
+import stateCode from '../../../../snippets/likelion-modala-map-state.tsx?raw';
+import usageCode from '../../../../snippets/likelion-modala-map-usage.tsx?raw';
+import handlerCode from '../../../../snippets/likelion-modala-map-handler.tsx?raw';
+import savedCode from '../../../../snippets/likelion-modala-map-saved.tsx?raw';
+import markerFixCode from '../../../../snippets/likelion-modala-map-marker-fix.txt?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'card', x: 10, y: 40, w: 190, h: 84, lines: ['명소 카드', '③ "지도" 버튼'], steps: [undefined, 3], tone: 'accent' as const },
+	{ id: 'state', x: 230, y: 40, w: 190, h: 84, lines: ['대표 명소 상태', '② 고른 명소의 좌표'], steps: [undefined, 2] },
+	{ id: 'comp', x: 450, y: 40, w: 190, h: 84, lines: ['지도 컴포넌트', '① 지도와 마커'], steps: [undefined, 1] },
+	{ id: 'sdk', x: 670, y: 40, w: 180, h: 84, lines: ['카카오맵 SDK', '스크립트로 불러옴'] },
+	{ id: 'saved', x: 450, y: 230, w: 190, h: 84, lines: ['저장한 장소 지도', '④ 같은 컴포넌트'], steps: [undefined, 4] },
+];
+const edges = [
+	{ points: [[200, 82], [230, 82]] as P[] },
+	{ points: [[420, 82], [450, 82]] as P[] },
+	{ points: [[640, 82], [670, 82]] as P[] },
+	{ points: [[545, 230], [545, 124]] as P[] },
+];
+---
+
+<Base
+	title="대표 명소와 카카오맵 위치 연동 | 이시영"
+	description="관광 웹 서비스에서 대표 명소 카드와 카카오맵의 위치를 연결한 과정입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '멋쟁이사자처럼', href: '/keimyung/likelion' },
+		{ label: '2024 관광데이터 활용 공모전', href: '/keimyung/likelion/modala' },
+	]}
+	current="대표 명소와 카카오맵 위치 연동"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>대표 명소와 카카오맵 위치 연동</h1>
+		<p class="lead">
+			대표 명소 카드의 "지도" 버튼을 누르면, 카드 아래의 카카오맵이 그 명소의 위치로 바뀝니다. 지도와 마커를
+			그리는 컴포넌트를 하나 만들어 메인 화면과 저장한 장소 화면에서 함께 사용했습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			카드에서 고른 명소의 이름과 좌표를 대표 명소 컴포넌트의 상태에 담고, 이 상태를 지도 컴포넌트에 props로
+			넘깁니다. 지도 컴포넌트는 좌표가 바뀔 때마다 그 좌표를 중심으로 지도와 마커를 그립니다.
+		</p>
+		<RoughDiagram width={860} height={340} nodes={nodes} edges={edges} title="카드에서 고른 명소가 지도 위치로 이어지는 흐름" />
+		<figure class="shot">
+			<img
+				src="/images/likelion/modala-attractions.gif"
+				alt="메인 화면에서 아래로 내려 대표 명소 카드를 좌우로 넘겨 보는 화면"
+				loading="lazy"
+			/>
+			<figcaption>대표 명소 카드. 카드마다 있는 "지도" 버튼이 아래 지도의 위치를 바꿉니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>SDK를 불러온 뒤 지도와 마커 그리기</h3>
+		<p>
+			카카오맵 SDK는 <code>script</code> 태그를 만들어 불러옵니다. 주소에 <code>autoload=false</code>를 붙여 SDK가
+			스스로 시작하지 않게 하고, 스크립트를 다 불러온 뒤 <code>kakao.maps.load</code> 안에서 지도를 만듭니다.
+			마커는 기본 모양 대신 따로 준비한 이미지를 지정했습니다.
+		</p>
+		<CodeBlock code={mapCode} lang="tsx" label="프론트엔드" />
+		<figure class="shot">
+			<img
+				src="/images/likelion/modala-map.jpg"
+				alt="카카오맵 위에 노란색 마커가 놓인 화면"
+				loading="lazy"
+			/>
+			<figcaption>대표 명소 구역의 카카오맵과 따로 지정한 마커 이미지</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>고른 명소의 좌표를 상태로 두기</h3>
+		<p>
+			대표 명소 컴포넌트가 지금 지도에 보여 줄 명소의 이름과 좌표를 상태로 가집니다. 타입은 관광 데이터 타입에서
+			이름, 위도, 경도만 골라 만들었습니다.
+		</p>
+		<CodeBlock code={stateCode} lang="tsx" label="프론트엔드" />
+		<p>
+			이 상태를 바꾸는 함수는 캐러셀에 넘기고, 상태의 좌표는 숫자로 바꿔 지도 컴포넌트에 넘깁니다. 지도 위 제목도
+			같은 상태에서 읽습니다.
+		</p>
+		<CodeBlock code={usageCode} lang="tsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>카드의 "지도" 버튼으로 위치 바꾸기</h3>
+		<p>
+			캐러셀은 상태를 바꾸는 함수를 props로 받아, 카드의 "지도" 버튼을 누르면 그 카드의 명소를 넘겨 호출합니다.
+			처음에는 이 버튼이 지도 설명 화면으로 이동하는 링크였는데, 같은 화면의 지도를 바꾸는 버튼으로 바꿨습니다.
+		</p>
+		<CodeBlock code={handlerCode} lang="tsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>저장한 장소 지도에서 다시 쓰기</h3>
+		<p>
+			저장한 장소 화면에서 명소를 고르면 나오는 지도 화면도 같은 지도 컴포넌트를 사용합니다. 크기와 좌표만 다르게
+			넘깁니다.
+		</p>
+		<CodeBlock code={savedCode} lang="tsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="ts-1">
+		<h3>트러블슈팅: 마커 이미지 경로</h3>
+		<p>
+			마커 이미지를 지도 컴포넌트와 같은 <code>src</code> 폴더에 두고 <code>/src/shared/kakao-map/marker.png</code>
+			라는 문자열 경로로 지정했더니 마커가 제대로 나오지 않았습니다. Vite로 빌드한 결과물에는 <code>src</code>{' '}
+			폴더가 그대로 남지 않아서, 이 주소로는 이미지를 찾을 수 없습니다.
+		</p>
+		<CodeBlock code={markerFixCode} lang="diff" label="프론트엔드" />
+		<p>
+			카카오맵 SDK의 마커 이미지는 주소를 문자열로 받습니다. <code>public</code> 폴더의 파일은 빌드한 뒤에도 같은
+			주소로 열리므로, 이미지를 <code>public/png</code>로 옮기고 경로를 <code>/png/marker.png</code>로 정했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>
+				좌표가 바뀔 때마다 SDK 스크립트 태그를 새로 붙이고 지도를 처음부터 다시 만들어서, 명소를 고를 때마다 SDK를
+				다시 불러오고 문서에 같은 태그가 쌓입니다. SDK는 한 번만 불러오고, 그 뒤에는 만들어 둔 지도의 중심과 마커
+				위치만 옮기면 됩니다.
+			</li>
+			<li>
+				마커 이미지의 기준점을 왼쪽 위 모서리인 (0, 0)으로 두어서, 가로 34px 세로 39px인 핀의 뾰족한 끝이 실제
+				좌표보다 오른쪽 아래를 가리킵니다. 기준점을 핀 끝인 (17, 39)로 주면 핀 끝이 좌표에 놓입니다.
+			</li>
+			<li>
+				지도의 처음 좌표를 카카오맵 예제의 기본값으로 두어서, 명소를 고르기 전이나 데이터를 받지 못했을 때는 경주가
+				아닌 곳의 지도가 나옵니다. 데이터를 받으면 첫 번째 명소를 바로 고른 상태로 두면 처음부터 경주의 명소가
+				보입니다.
+			</li>
+			<li>
+				지도 옆 안내 문구가 "위치를 못 찾았어요"로 고정이어서, 사용자의 현재 위치에서 명소까지의 거리는 알려
+				주지 못합니다. 브라우저의 위치 정보로 현재 좌표를 받아 거리를 계산하면 채울 수 있습니다.
+			</li>
+		</ul>
+	</section>
+</Base>

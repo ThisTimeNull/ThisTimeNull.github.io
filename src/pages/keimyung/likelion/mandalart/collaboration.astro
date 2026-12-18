@@ -1,0 +1,86 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import CodeBlock from '../../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../../components/RoughDiagram.astro';
+import commonCss from '../../../../snippets/likelion-mandalart-common.css?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'base', x: 20, y: 40, w: 230, h: 84, lines: ['① 공용 파일', '색, 글꼴, 초기화 CSS'], steps: [1], tone: 'accent' as const },
+	{ id: 'branch', x: 330, y: 40, w: 230, h: 84, lines: ['② 기능 브랜치', '화면별로 나눠 작업'], steps: [2] },
+	{ id: 'main', x: 640, y: 40, w: 230, h: 84, lines: ['③ main 병합', 'PR 16개, 충돌 해결'], steps: [3], tone: 'warn' as const },
+];
+const edges = [
+	{ points: [[250, 82], [330, 82]] as P[] },
+	{ points: [[560, 82], [640, 82]] as P[] },
+];
+---
+
+<Base
+	title="공용 스타일과 작업 병합 | 이시영"
+	description="SW교육원 아이디어 해커톤 경진대회에서 여섯 명의 작업을 저장소 하나로 합친 과정입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '멋쟁이사자처럼', href: '/keimyung/likelion' },
+		{ label: 'SW교육원 아이디어 해커톤 경진대회', href: '/keimyung/likelion/mandalart' },
+	]}
+	current="공용 스타일과 작업 병합"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>공용 스타일과 작업 병합</h1>
+		<p class="lead">
+			프론트엔드 4명이 하룻밤 동안 같은 저장소에서 화면을 나눠 만들었습니다. 저장소는 제 계정에 만들었고, 모두가
+			함께 사용하는 스타일을 먼저 한 파일에 모아 두었습니다. 팀원들은 기능별 브랜치에서 작업한 뒤 PR로 합쳤습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<RoughDiagram width={890} height={160} nodes={nodes} edges={edges} title="공용 파일을 먼저 두고 기능 브랜치를 main으로 합치는 흐름" />
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>공용 스타일 파일</h3>
+		<p>
+			화면마다 CSS 파일을 따로 두되, 모든 화면이 함께 사용하는 값은 <code>public.css</code> 한 곳에만 적기로
+			했습니다. 브라우저 기본 스타일을 지우는 <code>reset.css</code>를 여기서 불러오고, 서비스 색과 글꼴을 CSS
+			변수로 정의했습니다. 머리글과 버튼은 색을 직접 적지 않고 <code>var(--dark-blue)</code>처럼 변수로 가져옵니다.
+		</p>
+		<CodeBlock code={commonCss} lang="css" label="public.css" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>기능별 브랜치</h3>
+		<p>
+			팀원들은 <code>feat/login</code>, <code>feat/mypage</code>, <code>feat/header</code>,{' '}
+			<code>feature/guide</code>처럼 화면 이름을 붙인 브랜치에서 작업했습니다. 저는 메인 화면의 골격과 스타일을 맡아
+			main에 바로 올렸고, 버튼처럼 여러 곳에서 쓰이는 부분은 컴포넌트로 떼어 두었습니다. 메인 화면의 저장 버튼과
+			초기화 버튼은 같은 버튼 컴포넌트에 글자와 아이콘만 바꿔 넣은 것입니다.
+		</p>
+		<p>
+			화면 파일이 늘어난 뒤에는 <code>src</code> 바로 아래에 흩어져 있던 화면 파일을 <code>views</code> 폴더로
+			옮겨, 화면과 컴포넌트와 스타일이 폴더로 나뉘게 정리했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>main 병합과 충돌 해결</h3>
+		<p>
+			대회 기간에 쌓인 커밋은 114개이고, 이 가운데 PR 병합이 16개입니다. 제가 작성한 커밋은 33개입니다. 메인 화면
+			파일은 저와 팀원이 함께 고쳐서 충돌이 났습니다. 팀원의 입력 로직과 제 스타일 작업이 같은 파일에서 겹쳤을
+			때는 충돌을 해결한 뒤 합친 결과를 커밋으로 올렸습니다.
+		</p>
+		<figure class="shot">
+			<img
+				src="/images/likelion/mandalart-main-filled.jpg"
+				alt="표, 버튼, 달성률 영역이 합쳐진 실제 서비스의 메인 화면"
+				loading="lazy"
+			/>
+			<figcaption>
+				합친 결과인 메인 화면입니다. 표의 골격과 배치는 제가, 칸 입력과 달성률 계산은 팀원이 만들었습니다.
+			</figcaption>
+		</figure>
+	</section>
+</Base>

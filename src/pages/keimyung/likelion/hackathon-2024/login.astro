@@ -1,0 +1,119 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import CodeBlock from '../../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../../components/RoughDiagram.astro';
+import linkCode from '../../../../snippets/likelion-hackathon-2024-login-link.js?raw';
+import handlerCode from '../../../../snippets/likelion-hackathon-2024-login-handler.jsx?raw';
+import routeCode from '../../../../snippets/likelion-hackathon-2024-login-route.jsx?raw';
+import redirectionCode from '../../../../snippets/likelion-hackathon-2024-login-redirection.jsx?raw';
+import atomCode from '../../../../snippets/likelion-hackathon-2024-login-atom.js?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'modal', x: 20, y: 40, w: 210, h: 84, lines: ['로그인 모달', '② 버튼 클릭'], steps: [undefined, 2], tone: 'accent' as const },
+	{ id: 'kakao', x: 325, y: 40, w: 210, h: 84, lines: ['카카오 인가 화면', '① 인가 주소'], steps: [undefined, 1] },
+	{ id: 'redirect', x: 630, y: 40, w: 210, h: 84, lines: ['돌아오는 경로', '③ 로딩 화면'], steps: [undefined, 3] },
+	{ id: 'be', x: 630, y: 240, w: 210, h: 84, lines: ['백엔드', '④ GET /oauth-login'], steps: [undefined, 4] },
+	{ id: 'main', x: 325, y: 240, w: 210, h: 84, lines: ['메인 화면', '④ 응답 뒤 이동'], steps: [undefined, 4] },
+];
+const edges = [
+	{ points: [[230, 82], [325, 82]] as P[] },
+	{ points: [[535, 82], [630, 82]] as P[] },
+	{ points: [[735, 124], [735, 240]] as P[] },
+	{ points: [[630, 282], [535, 282]] as P[] },
+];
+---
+
+<Base
+	title="카카오 소셜 로그인 | 12기 해커톤 | 이시영"
+	description="분야별 전문가를 찾는 웹 서비스에 카카오 인가 화면으로 보내고 돌아오는 경로를 만든 과정입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '멋쟁이사자처럼', href: '/keimyung/likelion' },
+		{ label: '12기 해커톤', href: '/keimyung/likelion/hackathon-2024' },
+	]}
+	current="카카오 소셜 로그인"
+	wide
+>
+	<header>
+		<p class="eyebrow">12기 해커톤 | 기술 문서</p>
+		<h1>카카오 소셜 로그인</h1>
+		<p class="lead">
+			로그인 모달의 버튼을 누르면 카카오 인가 화면으로 이동하고, 로그인을 마치면 서비스로 돌아옵니다. 돌아오는
+			경로에서는 로딩 화면을 보여 주며 Axios로 백엔드를 호출한 뒤 메인 화면으로 보냅니다. 같은 구조에 네이버 인가
+			주소도 더했습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>사용자는 서비스에서 카카오로 나갔다가 다시 돌아옵니다. 프론트엔드가 맡는 곳은 나가는 주소와 돌아오는 경로입니다.</p>
+		<RoughDiagram width={860} height={350} nodes={nodes} edges={edges} title="로그인 버튼에서 메인 화면으로 돌아오기까지" />
+		<figure class="shot">
+			<img
+				src="/images/likelion/hackathon-2024-login-modal.jpg"
+				alt="흐려진 메인 화면 위에 카카오톡, 네이버, Google 로그인 버튼이 있는 모달"
+				loading="lazy"
+			/>
+			<figcaption>로그인 모달. 카카오톡과 네이버 버튼이 각각의 인가 화면으로 보냅니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>인가 주소 만들기</h3>
+		<p>
+			카카오 인가 주소는 앱 키와 돌아올 주소를 붙여 만듭니다. 두 값은 코드에 적지 않고 환경 변수에서 읽습니다.
+			네이버 인가 주소도 같은 파일에 두었습니다.
+		</p>
+		<CodeBlock code={linkCode} lang="js" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>버튼에서 인가 화면으로 보내기</h3>
+		<p>모달의 버튼을 누르면 브라우저의 주소를 인가 주소로 바꿉니다. 사용자는 카카오 화면에서 로그인합니다.</p>
+		<CodeBlock code={handlerCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>돌아오는 경로 받기</h3>
+		<p>
+			로그인을 마친 사용자가 돌아오는 경로를 라우터에 등록했습니다. 처음에는 경로 끝을 <code>kakao</code>로
+			적었다가, 네이버를 더하면서 회사 이름이 들어가는 자리를 변수로 바꿔 한 경로가 둘을 모두 받게 했습니다.
+		</p>
+		<CodeBlock code={routeCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>백엔드를 호출하고 메인으로 보내기</h3>
+		<p>
+			돌아온 화면은 로딩 표시를 보여 주며 Axios로 백엔드의 <code>/oauth-login</code>을 호출합니다. 응답이 오면
+			메인 화면으로 이동합니다.
+		</p>
+		<CodeBlock code={redirectionCode} lang="jsx" label="프론트엔드" />
+		<p>로그인 여부를 담을 Recoil atom도 만들어 두었습니다. 기본값은 로그인하지 않은 상태입니다.</p>
+		<CodeBlock code={atomCode} lang="js" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>
+				돌아온 화면이 주소에 붙어 온 인가 코드를 읽지 않고 백엔드 응답도 콘솔에만 찍어서, 프론트엔드에는 누가
+				로그인했는지 기억하는 단계가 없으므로 로그인을 마쳐도 화면이 달라지지 않습니다. 인가 코드를 백엔드에 넘겨
+				토큰을 받고, 그 결과를 로그인 상태 atom에 담아 헤더가 읽게 하면 로그인 뒤에 메뉴를 바꿀 수 있습니다.
+			</li>
+			<li>
+				백엔드 호출이 실패했을 때의 처리가 없어서, 서버가 응답하지 않으면 사용자는 로딩 화면에 계속 머뭅니다. 실패하면
+				안내와 함께 메인 화면으로 돌려보내는 처리가 필요합니다.
+			</li>
+			<li>
+				돌아오는 경로의 회사 이름을 읽지 않아서, 카카오로 로그인하든 네이버로 로그인하든 같은 요청을 보냅니다. 경로의
+				값을 읽어 회사별로 다른 주소를 호출하게 나눠야 합니다.
+			</li>
+			<li>
+				Google 버튼은 모양만 있고 누르면 아무 일도 일어나지 않습니다. 인가 주소와 클릭 처리를 카카오와 같은 방식으로
+				더하면 됩니다.
+			</li>
+		</ul>
+	</section>
+</Base>

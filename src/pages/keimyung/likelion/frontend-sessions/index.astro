@@ -1,0 +1,69 @@
+---
+import Base from '../../../../layouts/Base.astro';
+
+const docs = [
+	{
+		title: '12주 교육 프로그램 기획',
+		href: '/keimyung/likelion/frontend-sessions/curriculum',
+		summary: '12주 커리큘럼과 주차별 담당, 교육 규칙, 과제를 내고 검토하는 방식을 정했습니다.',
+	},
+	{
+		title: '3주차 CSS 이론 및 실습 세션',
+		href: '/keimyung/likelion/frontend-sessions/css-session',
+		summary: '2024.04.08에 CSS의 사용 방법과 선택자, 글자와 아이콘 꾸미기를 가르쳤습니다.',
+	},
+	{
+		title: '조별 추가 과제',
+		href: '/keimyung/likelion/frontend-sessions/team-assignments',
+		summary: '1조 회원들에게 Flex, 다크모드, 글자 애니메이션, 알림 과제를 따로 내고 Pull Request로 받았습니다.',
+	},
+];
+---
+
+<Base
+	title="프론트엔드 교육 세션 | 이시영"
+	description="멋쟁이사자처럼 12기 프론트엔드 교육 세션입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }, { label: '멋쟁이사자처럼', href: '/keimyung/likelion' }]}
+	current="프론트엔드 교육 세션"
+>
+	<header>
+		<p class="eyebrow">멋쟁이사자처럼 | 2024.03 ~ 2024.07 | 프론트엔드 멘토</p>
+		<h1>프론트엔드 교육 세션</h1>
+		<p class="lead">
+			멋쟁이사자처럼 계명대학교 12기 프론트엔드 운영진 6명이 신입 회원을 위해 12주 교육을 열었습니다. 매주
+			월요일 18시부터 20시까지 Git과 HTML부터 CSS, JavaScript, React, 클론코딩까지 차례로 다뤘습니다. 저는 이
+			가운데 3주차, 10주차, 11주차 세션을 맡았습니다.
+		</p>
+		<nav>
+			<a class="link-button" href="https://github.com/ThisTimeNull/12th-fe-study" target="_blank" rel="noopener">
+				교육 저장소 보기 <span aria-hidden="true">↗</span>
+			</a>
+		</nav>
+	</header>
+
+	<section class="flow-step">
+		<h3>10주차 라이브러리, 11주차 클론코딩</h3>
+		<p>
+			교육 후반에는 2024.07.08에 라이브러리 이론 및 실습을, 2024.07.15에 클론코딩 세션을 맡았습니다. 앞 주차에서 배운
+			HTML, CSS, JavaScript, React를 이어서 사용하는 마무리 순서였습니다.
+		</p>
+	</section>
+
+	<section>
+		<h2>문서</h2>
+		<ul>
+			{
+				docs.map((d) => (
+					<li>
+						<div>
+							<a class="item-link" href={d.href}>
+								<strong>{d.title}</strong>
+							</a>
+							<span>{d.summary}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>

@@ -1,0 +1,106 @@
+---
+import Base from '../../../layouts/Base.astro';
+
+const activities = [
+	{
+		title: '11기 아이디어톤',
+		href: '/keimyung/likelion/ideathon-2023',
+		summary: '동네 가게도 기프티콘을 발행할 수 있는 서비스를 기획해 교내 투표 1등을 했습니다.',
+	},
+	{
+		title: '11기 중앙해커톤',
+		href: '/keimyung/likelion/hackathon-2023',
+		summary: '무박 2일 동안 주변 휴식처 정보 앱의 프론트엔드를 만들고 배포까지 마쳤습니다.',
+	},
+	{
+		title: 'SW교육원 아이디어 해커톤 경진대회',
+		href: '/keimyung/likelion/mandalart',
+		summary: '대구경북권 멋쟁이사자처럼 연합 해커톤에 참가해 최우수상을 받았습니다.',
+	},
+	{
+		title: '동아리 블로그 웹',
+		href: '/keimyung/likelion/blog-web',
+		summary: '회원들이 공부한 내용을 나누는 동아리 블로그를 만들었습니다.',
+	},
+	{
+		title: '기술 스터디',
+		href: '/keimyung/likelion/tech-study',
+		summary: 'GraphQL, TypeScript, Next.js를 주제로 회원들과 기술 스터디를 운영했습니다.',
+	},
+	{
+		title: '프론트엔드 교육 세션',
+		href: '/keimyung/likelion/frontend-sessions',
+		summary: '12기 프론트엔드 운영진으로 12주 프론트엔드 교육 프로그램을 기획하고 일부 세션 발표를 맡았습니다.',
+	},
+	{
+		title: '12기 아이디어톤',
+		href: '/keimyung/likelion/ideathon-2024',
+		summary: '팀장 역할을 맡아 일상 건강 서비스를 기획했습니다.',
+	},
+	{
+		title: '2024 관광데이터 활용 공모전',
+		href: '/keimyung/likelion/modala',
+		summary: '회원들과 팀을 꾸려 관광 웹 서비스를 만들었습니다.',
+	},
+	{
+		title: '12기 해커톤',
+		href: '/keimyung/likelion/hackathon-2024',
+		summary: 'PM과 프론트엔드를 맡아 분야별 전문가를 찾는 웹 서비스를 만들었습니다.',
+	},
+];
+---
+
+<Base
+	title="멋쟁이사자처럼 | 이시영"
+	description="계명대학교 멋쟁이사자처럼에서 한 활동입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }]}
+	current="멋쟁이사자처럼"
+>
+	<header>
+		<p class="eyebrow">계명대학교 | 2023.03 ~ 2024.12 | 운영진, 프론트엔드 멘토</p>
+		<h1>멋쟁이사자처럼</h1>
+		<p class="lead">
+			멋쟁이사자처럼은 비전공자도 개발을 배울 수 있도록 함께 학습하는 전국 대학 IT 동아리입니다. 복수전공을 시작한
+			뒤 처음 들어간 컴퓨터공학 동아리로, 계명대학교에서 11기와 12기를 수료했고 12기에는 운영진과 프론트엔드
+			멘토를 맡았습니다.
+		</p>
+		<nav>
+			<a class="link-button" href="https://github.com/ThisTimeNull/12th-fe-study" target="_blank" rel="noopener"
+				>프론트엔드 교육 저장소 <span aria-hidden="true">↗</span></a
+			>
+		</nav>
+	</header>
+
+	<article class="case">
+		<h3>역할</h3>
+		<p>
+			11기에는 Learner로 교내 개발 활동과 해커톤에 적극적으로 참여했습니다. 12기에는 운영진과 프론트엔드
+			멘토를 맡아, 다른 운영진과 함께 프론트엔드 교육 세션을 기획하고 발표를 담당했습니다.
+		</p>
+
+		<h3>성과</h3>
+		<ul class="bullets">
+			<li>11기, 12기 수료</li>
+			<li>프론트엔드 교육 세션 기획과 발표</li>
+			<li>SW교육원 아이디어 해커톤 경진대회 최우수상</li>
+		</ul>
+	</article>
+
+	<section>
+		<h2>활동</h2>
+		<ul>
+			{
+				activities.map((a) => (
+					<li>
+						<div>
+							<a class="item-link" href={a.href}>
+								<strong>{a.title}</strong>
+							</a>
+							<span>{a.summary}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>

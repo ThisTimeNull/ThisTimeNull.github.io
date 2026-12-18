@@ -1,0 +1,136 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import CodeBlock from '../../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../../components/RoughDiagram.astro';
+import routesCode from '../../../../snippets/likelion-hackathon-2023-routes.tsx?raw';
+import stateCode from '../../../../snippets/likelion-hackathon-2023-login-state.tsx?raw';
+import fieldCode from '../../../../snippets/likelion-hackathon-2023-login-field.tsx?raw';
+import submitCode from '../../../../snippets/likelion-hackathon-2023-login-submit.tsx?raw';
+import nameCode from '../../../../snippets/likelion-hackathon-2023-register-name.tsx?raw';
+import registerSubmitCode from '../../../../snippets/likelion-hackathon-2023-register-submit.tsx?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'input', x: 20, y: 40, w: 180, h: 84, lines: ['② 입력', '이메일, 비밀번호'], steps: [2, undefined] },
+	{ id: 'submit', x: 250, y: 40, w: 180, h: 84, lines: ['④ 제출', 'checkValidity()'], steps: [4, undefined], tone: 'accent' as const },
+	{ id: 'ok', x: 480, y: 40, w: 180, h: 84, lines: ['통과', '지도 화면으로 이동'] },
+	{ id: 'fail', x: 250, y: 200, w: 180, h: 84, lines: ['③ 실패', '칸 아래 안내 문구'], steps: [3, undefined], tone: 'warn' as const },
+];
+const edges = [
+	{ points: [[200, 82], [250, 82]] as P[] },
+	{ points: [[430, 82], [480, 82]] as P[] },
+	{ points: [[340, 124], [340, 200]] as P[] },
+];
+---
+
+<Base
+	title="로그인, 회원가입 화면과 입력값 검증 | 이시영"
+	description="주변 휴식처 정보 앱의 로그인, 회원가입 화면과 입력값 검증입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '멋쟁이사자처럼', href: '/keimyung/likelion' },
+		{ label: '11기 중앙해커톤', href: '/keimyung/likelion/hackathon-2023' },
+	]}
+	current="로그인, 회원가입 화면과 입력값 검증"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>로그인, 회원가입 화면과 입력값 검증</h1>
+		<p class="lead">
+			이메일과 비밀번호를 받는 로그인 화면과, 이름까지 받는 회원가입 화면을 만들었습니다. 빈 칸이나 형식이 틀린
+			값은 서버로 보내기 전에 화면에서 걸러 내고, 어느 칸이 틀렸는지 칸 아래에 알려 줍니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			사용자가 값을 입력하고 제출하면 브라우저의 폼 검증으로 모든 칸을 확인합니다. 통과하면 지도 화면으로 이동하고,
+			통과하지 못하면 틀린 칸 아래에 안내 문구를 보여 줍니다.
+		</p>
+		<RoughDiagram width={680} height={310} nodes={nodes} edges={edges} title="입력값을 제출해 지도 화면으로 넘어가기까지" />
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>화면 경로 나누기</h3>
+		<p>React Router로 로그인, 회원가입, 지도 화면의 경로를 나눴습니다. 첫 화면은 로그인입니다.</p>
+		<CodeBlock code={routesCode} lang="tsx" label="프론트엔드" />
+		<figure class="shot">
+			<img src="/images/likelion/hackathon-2023-login.jpg" alt="이메일과 비밀번호 칸, 로그인 버튼이 있는 로그인 화면" loading="lazy" />
+			<figcaption>로그인 화면</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>입력값 보관</h3>
+		<p>
+			이메일과 비밀번호는 객체 하나에 담아 상태로 둡니다. 칸의 값이 바뀌면 나머지 값은 그대로 두고 바뀐 값만
+			덮어씁니다.
+		</p>
+		<CodeBlock code={stateCode} lang="tsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>칸마다 검증 조건과 안내 문구 달기</h3>
+		<p>
+			화면은 React Bootstrap의 <code>Form</code>으로 만들었습니다. 칸에 <code>required</code>와{' '}
+			<code>type="email"</code>을 주면 브라우저가 빈 칸과 이메일 형식을 검사합니다. 검사에서 걸렸을 때 보여 줄
+			문구는 <code>Form.Control.Feedback</code>에 적습니다.
+		</p>
+		<CodeBlock code={fieldCode} lang="tsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>제출할 때 한 번에 검증하기</h3>
+		<p>
+			폼에 <code>noValidate</code>를 주어 브라우저의 기본 말풍선을 끄고, 제출할 때 <code>checkValidity()</code>로
+			모든 칸을 직접 확인합니다. 통과하면 지도 화면으로 이동합니다. 통과하지 못하면 <code>validated</code>를 켜서
+			틀린 칸에 빨간 테두리와 안내 문구가 보이게 합니다.
+		</p>
+		<CodeBlock code={submitCode} lang="tsx" label="프론트엔드" />
+		<figure class="shot">
+			<img src="/images/likelion/hackathon-2023-login-invalid.jpg" alt="빈 칸으로 제출해 칸 아래에 안내 문구가 뜬 로그인 화면" loading="lazy" />
+			<figcaption>빈 칸으로 제출했을 때의 로그인 화면</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-5">
+		<h3><span class="step">5</span>회원가입 화면</h3>
+		<p>
+			회원가입 화면은 같은 구조에 이름 칸을 더했습니다. 이름 칸에는 <code>minLength</code>로 글자 수 조건을
+			걸었습니다.
+		</p>
+		<CodeBlock code={nameCode} lang="tsx" label="프론트엔드" />
+		<figure class="shot">
+			<img src="/images/likelion/hackathon-2023-register-invalid.jpg" alt="빈 칸으로 제출해 이름, 비밀번호, 이메일 칸 아래에 안내 문구가 뜬 회원가입 화면" loading="lazy" />
+			<figcaption>빈 칸으로 제출했을 때의 회원가입 화면</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>
+				로그인 화면이 제출할 때 서버에 묻지 않고 형식만 맞으면 지도 화면으로 넘겨서, 가입하지 않은 이메일로도 서비스에
+				들어갈 수 있습니다. 서버의 로그인 응답을 받은 뒤에만 화면을 넘기고, 실패하면 칸 아래에 이유를 보여 주도록
+				고쳐야 합니다.
+			</li>
+			<li>
+				회원가입의 제출 함수가 <code>form.checkValidity === false</code>처럼 검증 함수를 부르지 않고 함수 자체를{' '}
+				<code>false</code>와 비교해서, 이 조건은 항상 거짓이므로 값이 틀려도 옳게 작성된 쪽 분기로 들어갑니다. 안내
+				문구는 <code>validated</code> 덕분에 보이지만, 가입 요청을 붙이면 틀린 값이 그대로 서버로 갑니다.{' '}
+				<code>checkValidity()</code>로 불러서 결과를 확인해야 합니다.
+				<CodeBlock code={registerSubmitCode} lang="tsx" label="프론트엔드" />
+			</li>
+			<li>
+				이름 칸의 조건은 <code>minLength={'{4}'}</code>인데 안내 문구는 "3글자 이상"이어서, 세 글자 이름을 입력한
+				사용자는 문구대로 적고도 통과하지 못합니다. 조건을 3으로 맞춰야 합니다.
+			</li>
+			<li>
+				마지막 배포본에서는 지도 화면을 첫 화면으로 두고 로그인 경로를 빼서, 사용자가 로그인 화면을 거치지 않습니다.
+				로그인을 서버와 연결한 뒤 경로를 되살려야 합니다.
+			</li>
+		</ul>
+	</section>
+</Base>

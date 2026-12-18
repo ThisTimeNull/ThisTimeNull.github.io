@@ -1,0 +1,148 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import CodeBlock from '../../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../../components/RoughDiagram.astro';
+import loadCode from '../../../../snippets/likelion-blog-web-post-load.tsx?raw';
+import submitCode from '../../../../snippets/likelion-blog-web-post-submit.tsx?raw';
+import editorCode from '../../../../snippets/likelion-blog-web-post-editor.tsx?raw';
+import viewerCode from '../../../../snippets/likelion-blog-web-post-viewer.tsx?raw';
+import filterCode from '../../../../snippets/likelion-blog-web-post-filter.tsx?raw';
+import deleteCode from '../../../../snippets/likelion-blog-web-post-delete.tsx?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'form', x: 20, y: 40, w: 200, h: 84, lines: ['① 글쓰기 폼', '새 글과 수정 겸용'], steps: [1], tone: 'accent' as const },
+	{ id: 'md', x: 290, y: 40, w: 200, h: 84, lines: ['② 마크다운', '편집기와 보기'], steps: [2] },
+	{ id: 'list', x: 560, y: 40, w: 200, h: 84, lines: ['③ 게시물 목록', '전체 글, 내 글'], steps: [3] },
+	{ id: 'del', x: 560, y: 210, w: 200, h: 84, lines: ['④ 수정과 삭제', '내 글에만 메뉴'], steps: [4], tone: 'warn' as const },
+];
+const edges = [
+	{ points: [[220, 82], [290, 82]] as P[] },
+	{ points: [[490, 82], [560, 82]] as P[] },
+	{ points: [[660, 124], [660, 210]] as P[] },
+	{ points: [[560, 252], [120, 252], [120, 124]] as P[], label: '수정은 같은 폼으로', labelAt: [330, 238] as P },
+];
+---
+
+<Base
+	title="마크다운 글쓰기와 게시물 목록 | 이시영"
+	description="동아리 블로그 웹의 글쓰기, 목록, 수정과 삭제 기능입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '멋쟁이사자처럼', href: '/keimyung/likelion' },
+		{ label: '동아리 블로그 웹', href: '/keimyung/likelion/blog-web' },
+	]}
+	current="마크다운 글쓰기와 게시물 목록"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>마크다운 글쓰기와 게시물 목록</h1>
+		<p class="lead">
+			회원이 공부한 내용을 마크다운으로 적어 올리고, 다른 회원의 글과 내 글을 나눠 볼 수 있게 했습니다. 새 글 작성과
+			수정은 폼 하나로 처리하고, 수정과 삭제 메뉴는 글쓴이에게만 보여 줍니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<RoughDiagram width={780} height={320} nodes={nodes} edges={edges} title="글을 쓰고, 목록에서 보고, 고치거나 지우는 흐름" />
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>새 글과 수정을 함께 맡는 폼</h3>
+		<p>
+			글쓰기 주소(<code>/posts/new</code>)와 수정 주소(<code>/posts/edit/:id</code>)는 같은 폼 컴포넌트를 그립니다.
+			주소에 글 id가 있으면 그 글을 서버에서 받아 제목, 내용, 카테고리 칸을 채웁니다.
+		</p>
+		<CodeBlock code={loadCode} lang="tsx" label="PostForm.tsx" />
+		<p>
+			제출할 때도 같은 기준으로 갈립니다. 불러온 글이 있으면 <code>PUT</code>으로 고치고, 없으면{' '}
+			<code>POST</code>로 새 글을 만듭니다. 성공하면 알림을 띄우고 첫 화면으로 돌아갑니다.
+		</p>
+		<CodeBlock code={submitCode} lang="tsx" label="PostForm.tsx" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>마크다운 편집기와 보기</h3>
+		<p>
+			내용 칸에는 <code>@uiw/react-md-editor</code>의 편집기를 붙였습니다. 왼쪽에 마크다운을 적으면 오른쪽에 결과가
+			바로 보입니다. 편집기의 값은 폼의 <code>content</code> 상태와 이어져 있어, 제출할 때 마크다운 원문이 그대로
+			서버로 갑니다.
+		</p>
+		<CodeBlock code={editorCode} lang="tsx" label="PostForm.tsx" />
+		<figure class="shot">
+			<img
+				src="/images/likelion/blog-web-editor.jpg"
+				alt="제목, 카테고리, 마크다운 편집기와 미리보기가 있는 글쓰기 화면"
+				loading="lazy"
+			/>
+			<figcaption>글쓰기 화면입니다. 왼쪽에 적은 마크다운이 오른쪽 미리보기에 바로 나타납니다.</figcaption>
+		</figure>
+		<p>
+			글 상세 화면은 같은 라이브러리의 보기 전용 컴포넌트에 저장된 원문을 넘겨 그립니다.
+		</p>
+		<CodeBlock code={viewerCode} lang="tsx" label="PostDetail.tsx" />
+		<figure class="shot">
+			<img
+				src="/images/likelion/blog-web-detail.jpg"
+				alt="제목, 글쓴이, 작성 시각, 카테고리 아래에 마크다운 본문이 그려진 글 상세 화면"
+				loading="lazy"
+			/>
+			<figcaption>글 상세 화면입니다. 제목과 글쓴이, 카테고리 아래에 마크다운 본문을 그립니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>전체 글과 내 글</h3>
+		<p>
+			목록은 화면에 들어올 때 글 전체를 한 번 받아 옵니다. "내 글" 탭을 누르면 서버에 다시 묻지 않고, 받아 둔 글
+			가운데 글쓴이 이메일이 로그인한 사람과 같은 것만 골라 보여 줍니다.
+		</p>
+		<CodeBlock code={filterCode} lang="tsx" label="PostList.tsx" />
+		<figure class="shot">
+			<img
+				src="/images/likelion/blog-web-list.jpg"
+				alt="전체 탭이 선택된 카드 모양의 게시물 목록"
+				loading="lazy"
+			/>
+			<figcaption>게시물 목록의 전체 탭입니다. 카드마다 글쓴이와 작성일, 제목, 내용 앞부분이 보입니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>글쓴이에게만 보이는 수정, 삭제 메뉴</h3>
+		<p>
+			내가 쓴 글의 카드에만 점 세 개 버튼이 보입니다. 누르면 수정과 삭제 메뉴가 열립니다. 수정은 1단계의 폼으로
+			이동하고, 삭제는 확인 창을 거친 뒤 서버에 삭제를 요청합니다. 삭제에 성공하면 목록을 다시 받지 않고, 화면이
+			들고 있는 목록에서 그 글만 빼서 다시 그립니다.
+		</p>
+		<CodeBlock code={deleteCode} lang="tsx" label="PostList.tsx" />
+		<figure class="shot">
+			<img
+				src="/images/likelion/blog-web-more.jpg"
+				alt="내 글 탭에서 카드의 점 세 개 버튼을 눌러 수정과 삭제 메뉴가 열린 화면"
+				loading="lazy"
+			/>
+			<figcaption>내 글 탭에서 카드의 버튼을 누르면 수정과 삭제 메뉴가 열립니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>
+				글 전체를 한 번에 받아 와 브라우저에서 이메일로 걸러서, 글이 늘어날수록 내 글 몇 개만 볼 때도 모든 글을
+				내려받아야 합니다. 서버가 글쓴이 조건과 쪽 번호를 받아 필요한 만큼만 돌려주도록 바꾸면 받는 양이 줄어듭니다.
+			</li>
+			<li>
+				목록 카드의 미리보기는 마크다운 원문의 앞 12자를 그대로 잘라서, <code>## useState</code>처럼 제목 기호가
+				글자로 보입니다. 마크다운 기호를 걷어 낸 글자만 잘라 보여 주면 미리보기가 읽기 쉬워집니다.
+			</li>
+			<li>
+				편집기의 색 모드를 밝은 색으로 고정해 두어서, 팀원이 만든 다크 모드를 켜도 편집기만 밝게 남습니다. 편집기를
+				감싼 요소의 색 모드 값을 화면의 테마 상태와 이으면 함께 바뀝니다.
+			</li>
+		</ul>
+	</section>
+</Base>

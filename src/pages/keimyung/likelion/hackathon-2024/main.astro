@@ -1,0 +1,138 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import CodeBlock from '../../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../../components/RoughDiagram.astro';
+import routerCode from '../../../../snippets/likelion-hackathon-2024-main-router.jsx?raw';
+import fetchCode from '../../../../snippets/likelion-hackathon-2024-main-fetch.jsx?raw';
+import swiperCode from '../../../../snippets/likelion-hackathon-2024-main-swiper.jsx?raw';
+import headerCode from '../../../../snippets/likelion-hackathon-2024-main-header.jsx?raw';
+import overlayCode from '../../../../snippets/likelion-hackathon-2024-main-overlay.jsx?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'router', x: 320, y: 20, w: 220, h: 84, lines: ['① 라우터', 'RecoilRoot, 공통 헤더'], steps: [1], tone: 'accent' as const },
+	{ id: 'header', x: 20, y: 190, w: 220, h: 84, lines: ['③ 헤더', '로그인 버튼'], steps: [3] },
+	{ id: 'modal', x: 20, y: 340, w: 220, h: 84, lines: ['③ 로그인 모달', '배경 흐림'], steps: [3] },
+	{ id: 'main', x: 320, y: 190, w: 220, h: 84, lines: ['② 메인 화면', '슬라이드 세 구역'], steps: [2] },
+	{ id: 'json', x: 620, y: 190, w: 220, h: 84, lines: ['② 임시 데이터', 'JSON 파일 세 개'], steps: [2] },
+];
+const edges = [
+	{ points: [[320, 80], [130, 190]] as P[] },
+	{ points: [[430, 104], [430, 190]] as P[] },
+	{ points: [[130, 274], [130, 340]] as P[] },
+	{ points: [[620, 232], [540, 232]] as P[] },
+];
+---
+
+<Base
+	title="메인 화면과 로그인 모달 | 12기 해커톤 | 이시영"
+	description="분야별 전문가를 찾는 웹 서비스의 라우터, 메인 화면, 로그인 모달 구현입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '멋쟁이사자처럼', href: '/keimyung/likelion' },
+		{ label: '12기 해커톤', href: '/keimyung/likelion/hackathon-2024' },
+	]}
+	current="메인 화면과 로그인 모달"
+	wide
+>
+	<header>
+		<p class="eyebrow">12기 해커톤 | 기술 문서</p>
+		<h1>메인 화면과 로그인 모달</h1>
+		<p class="lead">
+			모든 화면 위에 공통 헤더가 나오도록 라우터를 잡았습니다. 메인 화면은 전문가, 커뮤니티 글, 오픈 채팅방을
+			슬라이드로 보여 주고, 헤더의 로그인 버튼은 화면을 옮기지 않고 모달을 엽니다. 헤더와 메인 화면은 팀원이 만든
+			첫 버전을 이어받아 고쳤습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<p>
+			라우터가 헤더와 화면을 나눠 그립니다. 메인 화면은 JSON 파일에서 데이터를 읽어 슬라이드를 채우고, 헤더는
+			로그인 모달을 열고 닫는 상태를 가집니다.
+		</p>
+		<RoughDiagram width={860} height={450} nodes={nodes} edges={edges} title="라우터 아래에 놓인 헤더, 메인 화면, 로그인 모달" />
+		<figure class="shot">
+			<img
+				src="/images/likelion/hackathon-2024-main.jpg"
+				alt="검은 배경에 전문가 카드 슬라이드가 있고 아래에 커뮤니티 글 카드가 있는 메인 화면"
+				loading="lazy"
+			/>
+			<figcaption>메인 화면. 헤더, 전문가 슬라이드, 커뮤니티 글 순서로 나옵니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>라우터와 공통 헤더</h3>
+		<p>
+			화면 컴포넌트를 한데 모아 그리던 <code>App.jsx</code>를 <code>Router.jsx</code>로 바꾸고, 전체를{' '}
+			<code>RecoilRoot</code>로 감쌌습니다. 헤더는 <code>Routes</code> 바깥에 두어, 어느 경로에서나 같은 헤더가
+			나옵니다.
+		</p>
+		<CodeBlock code={routerCode} lang="jsx" label="프론트엔드" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>JSON 파일로 채운 메인 화면</h3>
+		<p>
+			메인 화면의 슬라이드는 처음에 내용이 같은 카드 여섯 장을 그렸습니다. 여기에 전문가, 커뮤니티 글, 오픈 채팅방 데이터를
+			JSON 파일 세 개로 만들어 <code>public/cache</code>에 두고, 화면이 처음 그려질 때 <code>fetch</code>로 읽어
+			상태에 담도록 바꿨습니다.
+		</p>
+		<CodeBlock code={fetchCode} lang="jsx" label="프론트엔드" />
+		<p>
+			데이터가 도착한 뒤에만 Swiper를 그립니다. 전문가 슬라이드는 한 번에 세 장씩 보여 주고 3초마다 자동으로
+			넘어갑니다.
+		</p>
+		<CodeBlock code={swiperCode} lang="jsx" label="프론트엔드" />
+		<figure class="shot">
+			<img
+				src="/images/likelion/hackathon-2024-openchat.jpg"
+				alt="주제별 오픈 채팅방 카드가 세 개 나오는 메인 화면 아래쪽"
+				loading="lazy"
+			/>
+			<figcaption>같은 방식으로 채운 오픈 채팅 구역. 방 제목과 현재 인원, 정원이 나옵니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>헤더에서 여는 로그인 모달</h3>
+		<p>
+			로그인은 따로 화면을 두지 않고 모달로 만들었습니다. 헤더가 모달이 열렸는지를 상태로 가지고, 로그인 버튼을
+			누를 때마다 값을 뒤집습니다. <code>useReducer</code>로 값을 뒤집는 토글 함수를 만들어 헤더와 모달이 함께
+			사용합니다.
+		</p>
+		<CodeBlock code={headerCode} lang="jsx" label="프론트엔드" />
+		<p>
+			모달은 <code>react-modal</code>로 만들었습니다. 모달이 열리면 뒤 화면을 반투명한 검은색으로 덮고
+			흐리게 처리합니다.
+		</p>
+		<CodeBlock code={overlayCode} lang="jsx" label="프론트엔드" />
+		<figure class="shot">
+			<img
+				src="/images/likelion/hackathon-2024-login-modal.jpg"
+				alt="흐려진 메인 화면 위에 카카오톡, 네이버, Google 로그인 버튼이 있는 모달"
+				loading="lazy"
+			/>
+			<figcaption>헤더의 로그인 버튼을 누르면 뒤 화면이 흐려지고 로그인 모달이 열립니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>
+				메인 화면의 데이터를 서버가 아니라 프론트엔드에 넣어 둔 JSON 파일에서 읽어서, 누가 언제 열어도 같은 전문가와
+				글이 나옵니다. 읽는 주소만 백엔드 API로 바꾸면 상태에 담아 그리는 나머지 코드는 그대로 쓸 수 있습니다.
+			</li>
+			<li>
+				데이터를 읽다 실패하면 오류를 다시 던지기만 하고 화면에 알리지 않아서, 사용자는 슬라이드 자리가 빈 이유를 알
+				수 없습니다. 실패했을 때 안내 문구를 보여 주는 상태를 하나 더 두면 보완할 수 있습니다.
+			</li>
+			<li>
+				헤더의 검색창과 매칭 메뉴 네 개 가운데 세 개는 화면만 있고 동작이 연결되지 않아서, 눌러도 아무 일도 일어나지
+				않습니다. 검색어와 메뉴 종류를 전문가 목록 화면에 넘겨 걸러 보여 주는 작업이 남았습니다.
+			</li>
+		</ul>
+	</section>
+</Base>

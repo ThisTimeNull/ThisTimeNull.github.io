@@ -1,0 +1,124 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import CodeBlock from '../../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../../components/RoughDiagram.astro';
+import contextCode from '../../../../snippets/likelion-blog-web-auth-context.tsx?raw';
+import providerCode from '../../../../snippets/likelion-blog-web-auth-provider.tsx?raw';
+import signinCode from '../../../../snippets/likelion-blog-web-auth-signin.tsx?raw';
+import headerCode from '../../../../snippets/likelion-blog-web-auth-header.tsx?raw';
+import tsBefore from '../../../../snippets/likelion-blog-web-auth-ts-before.tsx?raw';
+import tsCheck from '../../../../snippets/likelion-blog-web-auth-ts-check.tsx?raw';
+import tsAfter from '../../../../snippets/likelion-blog-web-auth-ts-after.tsx?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'signin', x: 20, y: 40, w: 210, h: 84, lines: ['② 로그인 폼', '토큰, 이메일, 이름 받기'], steps: [2] },
+	{ id: 'ctx', x: 320, y: 40, w: 210, h: 84, lines: ['① AuthContext', '앱 전체가 읽는 상태'], steps: [1], tone: 'accent' as const },
+	{ id: 'header', x: 620, y: 20, w: 210, h: 60, lines: ['③ 머리글 메뉴'], steps: [3] },
+	{ id: 'own', x: 620, y: 100, w: 210, h: 60, lines: ['글, 댓글의 내 것 판별'] },
+	{ id: 'fetch', x: 320, y: 210, w: 210, h: 60, lines: ['요청 헤더의 토큰'] },
+];
+const edges = [
+	{ points: [[230, 82], [320, 82]] as P[], label: '저장', labelAt: [275, 68] as P },
+	{ points: [[530, 66], [620, 50]] as P[] },
+	{ points: [[530, 98], [620, 130]] as P[] },
+	{ points: [[425, 124], [425, 210]] as P[] },
+];
+---
+
+<Base
+	title="로그인 상태 전역 관리 | 이시영"
+	description="동아리 블로그 웹의 로그인 상태 관리입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '멋쟁이사자처럼', href: '/keimyung/likelion' },
+		{ label: '동아리 블로그 웹', href: '/keimyung/likelion/blog-web' },
+	]}
+	current="로그인 상태 전역 관리"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>로그인 상태 전역 관리</h1>
+		<p class="lead">
+			로그인하면 서버가 토큰과 이메일, 이름을 돌려줍니다. 이 세 값을 React Context에 올려 두고, 머리글 메뉴와 글,
+			댓글, 서버 요청이 모두 같은 값을 읽게 했습니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<RoughDiagram width={850} height={290} nodes={nodes} edges={edges} title="로그인으로 받은 값이 Context를 거쳐 화면 곳곳으로 가는 흐름" />
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>Context로 만든 전역 상태</h3>
+		<p>
+			토큰, 이메일, 이름을 <code>useState</code>로 두고, 값과 값을 바꾸는 함수를 <code>token</code>과{' '}
+			<code>user</code> 두 묶음으로 나눠 내려 줍니다.
+		</p>
+		<CodeBlock code={contextCode} lang="tsx" label="AuthContext.tsx" />
+		<p>이 Provider로 앱 전체를 감싸, 어느 컴포넌트에서든 <code>useContext</code>로 꺼내 쓸 수 있습니다.</p>
+		<CodeBlock code={providerCode} lang="tsx" label="index.tsx" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>로그인 성공 시 상태 저장</h3>
+		<p>
+			로그인 폼은 이메일과 비밀번호를 서버로 보냅니다. 응답에 토큰이 있으면 토큰, 이메일, 이름을 Context에 올리고
+			첫 화면으로 이동합니다.
+		</p>
+		<CodeBlock code={signinCode} lang="tsx" label="SigninForm.tsx" />
+		<figure class="shot">
+			<img src="/images/likelion/blog-web-signin.jpg" alt="이메일과 비밀번호를 입력하는 로그인 화면" loading="lazy" />
+			<figcaption>로그인 화면입니다. 이메일 형식과 비밀번호 길이는 입력하는 동안 확인합니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>로그인 여부에 따른 머리글 메뉴</h3>
+		<p>
+			머리글은 Context의 토큰이 있는지 보고 메뉴를 바꿉니다. 로그인하면 글쓰기와 프로필이 보이고 로그인 메뉴가
+			사라집니다. 게시물 메뉴는 로그인하지 않아도 보입니다.
+		</p>
+		<CodeBlock code={headerCode} lang="tsx" label="Header.tsx" />
+	</section>
+
+	<section class="flow-step" id="ts-1">
+		<h3>트러블슈팅: 로그인 전인데 로그인한 화면으로 분기</h3>
+		<p>
+			처음에는 토큰 상태의 초깃값을 빈 객체로 두었습니다.
+		</p>
+		<CodeBlock code={tsBefore} lang="tsx" label="AuthContext.tsx (고치기 전)" />
+		<p>
+			로그인 여부는 토큰에 <code>!!</code>를 붙여 참, 거짓으로 바꿔 판단했습니다. 자바스크립트에서 빈 객체는 참으로
+			바뀌므로, 토큰을 받기 전에도 로그인한 것으로 판단했습니다.
+		</p>
+		<CodeBlock code={tsCheck} lang="tsx" label="App.tsx (당시)" />
+		<p>초깃값을 빈 문자열로 바꿔 해결했습니다.</p>
+		<CodeBlock code={tsAfter} lang="tsx" label="AuthContext.tsx (고친 뒤)" />
+		<p>
+			서버가 주는 토큰이 문자열이므로 초깃값도 같은 문자열로 맞췄고, 빈 문자열은 거짓으로 바뀌어 로그인 전과 후를
+			토큰 하나로 구분할 수 있습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>
+				토큰을 메모리의 상태에만 두어서, 새로고침하면 값이 사라져 다시 로그인해야 합니다. 토큰을 브라우저 저장소나
+				쿠키에 두고 앱을 시작할 때 읽어 Context에 채우면 로그인이 유지됩니다.
+			</li>
+			<li>
+				배포 설정에 모든 주소를 <code>index.html</code>로 돌려보내는 규칙이 없어서, 글 주소를 직접 입력하거나 글
+				화면에서 새로고침하면 호스팅 서버가 404 화면을 보여 줍니다. Netlify의 <code>_redirects</code>에{' '}
+				<code>/* /index.html 200</code> 규칙을 더하면 어느 주소로 들어와도 앱이 열립니다.
+			</li>
+			<li>
+				글쓰기와 프로필은 머리글에서 메뉴만 숨기고 주소 자체는 막지 않아서, 로그인하지 않은 상태에서도 글쓰기
+				화면이 열릴 수 있습니다. 라우터에서 토큰이 없으면 로그인 화면으로 보내도록 막으면 됩니다.
+			</li>
+		</ul>
+	</section>
+</Base>

@@ -1,0 +1,129 @@
+---
+import Base from '../../../../layouts/Base.astro';
+
+const slide = (n: string) => `/images/likelion/frontend-sessions-css-${n}.jpg`;
+const repo = 'https://github.com/ThisTimeNull/12th-fe-study';
+const cssSlides = `${repo}/blob/main/3주차_CSS_이론실습.pdf`;
+---
+
+<Base
+	title="3주차 CSS 이론 및 실습 세션 | 프론트엔드 교육 세션 | 이시영"
+	description="멋쟁이사자처럼 12기 프론트엔드 교육 3주차에 진행한 CSS 세션입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '멋쟁이사자처럼', href: '/keimyung/likelion' },
+		{ label: '프론트엔드 교육 세션', href: '/keimyung/likelion/frontend-sessions' },
+	]}
+	current="3주차 CSS 이론 및 실습 세션"
+>
+	<header>
+		<p class="eyebrow">교육 세션 | 2024.04.08</p>
+		<h1>3주차 CSS 이론 및 실습 세션</h1>
+		<p class="lead">
+			2024.04.08에 CSS 세션을 진행했습니다. 앞선 두 주 동안 Git과 HTML을 배운 신입 회원이 대상이었습니다. CSS가
+			무엇인지부터 시작해 선택자, 글자와 상자를 꾸미는 속성, 아이콘과 글꼴 실습까지 다루고 과제를 냈습니다.
+		</p>
+		<nav>
+			<a class="link-button" href={cssSlides} target="_blank" rel="noopener"
+				>발표 자료 <span aria-hidden="true">↗</span></a
+			>
+		</nav>
+	</header>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>질문으로 시작하기</h3>
+		<p>
+			"CSS는 프로그래밍 언어인가요?"라는 질문으로 시작했습니다. 답은 "아닙니다"이고, 이유는 데이터를 다루는
+			논리를 짤 수 없기 때문이라고 설명했습니다.
+		</p>
+		<figure class="shot">
+			<img src={slide('03')} alt="CSS는 프로그래밍 언어가 아니라고 답하는 슬라이드" loading="lazy" />
+			<figcaption>첫 질문: CSS는 프로그래밍 언어인가요?</figcaption>
+		</figure>
+		<p>
+			이어서 지난주에 만든 HTML 문서가 CSS로 어떻게 바뀌는지 보여 줬습니다. 내용은 그대로 두고 모양만 바꾼
+			화면을 먼저 보여 줘, 이 시간에 배울 것이 무엇인지 알 수 있게 했습니다.
+		</p>
+		<figure class="shot">
+			<img src={slide('06')} alt="같은 HTML 문서에 색과 크기를 입힌 결과 슬라이드" loading="lazy" />
+			<figcaption>같은 HTML 문서에 CSS를 입힌 결과</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>범위 나누기</h3>
+		<p>
+			CSS를 "사용 방법과 글자, 아이콘 꾸미기"와 "배치" 두 덩어리로 나누고, 이날은 앞의 것만 다룬다고 밝혔습니다.
+			배치는 다음 주차 세션의 몫으로 남겼습니다.
+		</p>
+		<figure class="shot">
+			<img src={slide('08')} alt="CSS 내용을 두 영역으로 나누고 레이아웃에 줄을 그어 지운 슬라이드" loading="lazy" />
+			<figcaption>이날 다룰 범위</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>선택자와 적용 방법</h3>
+		<p>
+			선택자는 꾸밀 요소를 고르는 것이라고 소개하고, 그 "요소"가 무엇인지부터 짚었습니다. 지난주에 배운 태그와
+			요소가 어떻게 다른지 예시로 구분한 뒤, 규칙을 쓰는 문법을 설명했습니다.
+		</p>
+		<figure class="shot">
+			<img src={slide('14')} alt="선택자, 선언 블록, 속성, 값으로 이뤄진 CSS 규칙의 구조를 보여 주는 슬라이드" loading="lazy" />
+			<figcaption>선택자 사용 규칙</figcaption>
+		</figure>
+		<p>
+			HTML 문서에 CSS를 적용하는 세 가지 방법은 파일을 따로 두고 연결하기, 문서 안에 <code>style</code> 태그로
+			적기, 요소에 직접 적기 순서로 실습했습니다.
+		</p>
+		<figure class="shot">
+			<img src={slide('15')} alt="HTML 문서에서 별도의 style.css 파일을 연결하는 방법을 보여 주는 슬라이드" loading="lazy" />
+			<figcaption>적용 방법 1: CSS 파일을 따로 두고 연결하기</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>외우지 말고 찾아보기</h3>
+		<p>
+			선택자 종류를 나열하기 전에 슬라이드 한 장을 따로 두었습니다. 모든 선택자를 외우기보다 핵심만 익히고,
+			나머지는 스스로 찾아 공부하도록 안내했습니다.
+		</p>
+		<figure class="shot">
+			<img src={slide('18')} alt="선택자를 다 외우는 것은 말이 안 되며 핵심만 알려 주겠다고 적은 슬라이드" loading="lazy" />
+			<figcaption>선택자를 공부하기에 앞서</figcaption>
+		</figure>
+		<p>
+			그 뒤에 요소, 클래스, 아이디, 속성, 가상 선택자를 하나씩 HTML과 CSS 코드를 나란히 두고 설명했습니다.
+			스타일이 부모에서 자식으로 이어지는 상속은 글자 관련 속성과 배치 관련 속성을 나눠 정리했습니다.
+		</p>
+		<figure class="shot">
+			<img src={slide('20')} alt="클래스 선택자를 HTML과 CSS 코드로 보여 주는 슬라이드" loading="lazy" />
+			<figcaption>클래스 선택자</figcaption>
+		</figure>
+		<figure class="shot">
+			<img src={slide('24')} alt="글씨 관련 속성은 상속이 잘 되고 배치와 경계 관련 속성은 잘 안 된다는 슬라이드" loading="lazy" />
+			<figcaption>상속</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-5">
+		<h3><span class="step">5</span>실습과 과제</h3>
+		<p>
+			아이콘은 FontAwesome으로, 글꼴은 Google Fonts로 직접 넣어 보는 실습 시간을 두었습니다. 과제는 이날 배운
+			것만으로 만들 수 있는 화면 하나였습니다. 아이콘을 누르면 자기 GitHub 프로필로 가는 링크, 테두리 색이 다른
+			상자 세 개, 지정한 글꼴, 표시를 지운 목록을 넣도록 했습니다.
+		</p>
+		<figure class="shot">
+			<img src={slide('32')} alt="과제 완성 화면과 요구 사항 다섯 가지를 적은 슬라이드" loading="lazy" />
+			<figcaption>과제 화면과 요구 사항</figcaption>
+		</figure>
+		<p>
+			과제는 교육 저장소의 3주차 폴더에 자기 폴더를 만들어 Pull Request로 내게 했습니다. Pull Request를 처음
+			올리는 회원을 위해 방법을 소개한 글의 주소도 함께 안내했습니다. 회원 8명이 과제를 냈습니다.
+		</p>
+		<figure class="shot">
+			<img src={slide('34')} alt="명심하세요, 이게 전부가 아닙니다라고 적은 마지막 슬라이드" loading="lazy" />
+			<figcaption>마지막 슬라이드</figcaption>
+		</figure>
+	</section>
+</Base>

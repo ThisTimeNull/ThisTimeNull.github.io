@@ -1,0 +1,115 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import CodeBlock from '../../../../components/CodeBlock.astro';
+import RoughDiagram from '../../../../components/RoughDiagram.astro';
+import beforeCode from '../../../../snippets/likelion-blog-web-fetch-before.ts?raw';
+import hookCode from '../../../../snippets/likelion-blog-web-fetch-hook.tsx?raw';
+import useCode from '../../../../snippets/likelion-blog-web-fetch-use.tsx?raw';
+import delBefore from '../../../../snippets/likelion-blog-web-fetch-delete-before.tsx?raw';
+import delAfter from '../../../../snippets/likelion-blog-web-fetch-delete-after.tsx?raw';
+
+type P = [number, number];
+const nodes = [
+	{ id: 'c1', x: 20, y: 20, w: 190, h: 56, lines: ['로그인, 회원가입'] },
+	{ id: 'c2', x: 20, y: 96, w: 190, h: 56, lines: ['글 목록, 상세, 작성'] },
+	{ id: 'c3', x: 20, y: 172, w: 190, h: 56, lines: ['댓글'] },
+	{ id: 'hook', x: 310, y: 76, w: 230, h: 96, lines: ['② useFetch', 'get, post, put, del', '토큰, 로딩, 오류'], steps: [2], tone: 'accent' as const },
+	{ id: 'server', x: 640, y: 96, w: 190, h: 56, lines: ['백엔드 서버'] },
+];
+const edges = [
+	{ points: [[210, 48], [310, 100]] as P[] },
+	{ points: [[210, 124], [310, 124]] as P[], step: 3, label: '③ 호출', labelAt: [260, 110] as P },
+	{ points: [[210, 200], [310, 150]] as P[] },
+	{ points: [[540, 124], [640, 124]] as P[] },
+];
+---
+
+<Base
+	title="서버 통신을 모은 fetch 훅 | 이시영"
+	description="동아리 블로그 웹에서 서버 요청 코드를 한곳에 모은 커스텀 훅입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '멋쟁이사자처럼', href: '/keimyung/likelion' },
+		{ label: '동아리 블로그 웹', href: '/keimyung/likelion/blog-web' },
+	]}
+	current="서버 통신을 모은 fetch 훅"
+	wide
+>
+	<header>
+		<p class="eyebrow">기술 문서</p>
+		<h1>서버 통신을 모은 fetch 훅</h1>
+		<p class="lead">
+			글, 댓글, 로그인 화면이 저마다 <code>fetch</code>를 직접 부르고 있었습니다. 서버 주소를 붙이고, 토큰을 헤더에
+			넣고, 응답을 읽는 코드를 <code>useFetch</code> 훅 하나로 모았습니다. 컴포넌트는 경로와 보낼 내용만 넘깁니다.
+		</p>
+	</header>
+
+	<section class="flow-step">
+		<h3>전체 흐름</h3>
+		<RoughDiagram width={850} height={250} nodes={nodes} edges={edges} title="화면의 요청이 useFetch 훅을 거쳐 서버로 가는 구조" />
+	</section>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>화면마다 반복되던 요청 코드</h3>
+		<p>
+			훅을 만들기 전에는 글 하나를 받는 함수, 글 목록을 받는 함수가 따로 있었고, 함수마다 서버 주소와 토큰 헤더,
+			응답 확인, 오류 처리를 똑같이 적었습니다. 글 삭제 요청은 컴포넌트 안에서 <code>fetch</code>를 직접
+			불렀습니다. 토큰도 부르는 쪽이 매번 Context에서 꺼내 인자로 넘겨야 했습니다.
+		</p>
+		<CodeBlock code={beforeCode} lang="ts" label="post.function.ts (훅을 만들기 전)" />
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>useFetch 훅</h3>
+		<p>
+			훅은 Context에서 토큰을 직접 꺼내고, 요청 하나를 보내는 <code>fetchData</code>를 가운데에 둡니다.{' '}
+			<code>fetchData</code>는 서버 주소를 붙여 요청하고, 요청하는 동안 <code>loading</code>을 켰다가 끕니다.{' '}
+			<code>get</code>, <code>post</code>, <code>put</code>, <code>del</code>은 메서드와 토큰 헤더를 기본값으로 채워{' '}
+			<code>fetchData</code>를 부릅니다.
+		</p>
+		<CodeBlock code={hookCode} lang="tsx" label="useFetch.tsx" />
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>컴포넌트에서 사용하기</h3>
+		<p>
+			컴포넌트는 훅에서 필요한 메서드와 <code>loading</code>만 꺼냅니다. 글 목록은 경로 <code>"post"</code>만 넘기면
+			됩니다. 이 훅으로 로그인, 회원가입, 글, 댓글 컴포넌트의 요청 코드를 모두 바꿨습니다.
+		</p>
+		<CodeBlock code={useCode} lang="tsx" label="PostList.tsx" />
+	</section>
+
+	<section class="flow-step" id="ts-1">
+		<h3>트러블슈팅: 삭제 요청에서 나는 오류</h3>
+		<p>
+			훅은 메서드를 가리지 않고 모든 응답을 <code>response.json()</code>으로 읽었는데, 삭제 요청에서 오류가
+			났습니다.
+		</p>
+		<CodeBlock code={delBefore} lang="tsx" label="useFetch.tsx (고치기 전)" />
+		<p>
+			삭제일 때는 응답을 JSON으로 읽지 않고, 성공을 뜻하는 값을 돌려주도록 고쳤습니다. 이때 넘겨받는 옵션의 타입도{' '}
+			<code>object</code>에서 메서드 이름을 가진 타입으로 좁혀, <code>options.method</code>를 읽을 수 있게 했습니다.
+		</p>
+		<CodeBlock code={delAfter} lang="tsx" label="useFetch.tsx (고친 뒤)" />
+		<p>
+			훅을 부르는 쪽은 돌려받은 값이 있으면 성공, 없으면 실패로 판단합니다. 그래서 삭제일 때도 빈 값이 아닌 값을
+			돌려주는 방법으로 정해, 부르는 쪽 코드를 고치지 않고 해결했습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="limits">
+		<h3>한계 및 개선점</h3>
+		<ul class="bullets">
+			<li>
+				응답의 상태 코드를 확인하지 않고 삭제 요청에는 늘 성공 값을 돌려줘서, 서버가 삭제를 거절해도 화면에는 삭제
+				완료 알림이 뜨고 목록에서 글이 사라집니다. <code>response.ok</code>를 확인해 실패하면 값을 돌려주지 않게
+				하면 알림이 실제 결과와 맞습니다.
+			</li>
+			<li>
+				요청이 실패하면 오류를 훅 안의 상태에만 담고 아무 값도 돌려주지 않아서, 응답에서 바로 값을 꺼내 읽는 로그인
+				폼은 서버가 응답하지 않을 때 실패 알림을 보여 주지 못합니다. 실패했을 때 돌려주는 꼴을 정해 두고 부르는 쪽이 그
+				꼴을 먼저 확인하게 하면 됩니다.
+			</li>
+		</ul>
+	</section>
+</Base>

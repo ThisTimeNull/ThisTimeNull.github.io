@@ -1,0 +1,144 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import CodeBlock from '../../../../components/CodeBlock.astro';
+import navigationCode from '../../../../snippets/likelion-tech-study-next-navigation.tsx?raw';
+import getMovieCode from '../../../../snippets/likelion-tech-study-next-get-movie.tsx?raw';
+import detailCode from '../../../../snippets/likelion-tech-study-next-detail-page.tsx?raw';
+
+const slide = (n: string) => `/images/likelion/tech-study-next-${n}.jpg`;
+---
+
+<Base
+	title="Next.js 스터디 발표 | 기술 스터디 | 이시영"
+	description="멋쟁이사자처럼 기술 스터디에서 Next.js를 주제로 발표한 자료 4개입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '멋쟁이사자처럼', href: '/keimyung/likelion' },
+		{ label: '기술 스터디', href: '/keimyung/likelion/tech-study' },
+	]}
+	current="Next.js 스터디 발표"
+>
+	<header>
+		<p class="eyebrow">스터디 발표 | 2024.09</p>
+		<h1>Next.js 스터디 발표</h1>
+		<p class="lead">
+			2024.09에는 Next.js를 주제로 소개, 라우팅, 렌더링, 데이터 가져오기 순서로 발표 자료 4개를 만들어 함께
+			공부했습니다. 온라인 강의를 따라 영화 목록 앱을 만들고, 발표 자료에는 공식 문서의 그림과 예제 코드를 함께
+			실었습니다.
+		</p>
+		<nav>
+			<a class="link-button" href="https://github.com/ThisTimeNull/nextjs-study" target="_blank" rel="noopener"
+				>Next.js 저장소 <span aria-hidden="true">↗</span></a
+			>
+		</nav>
+	</header>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>소개: 라이브러리와 프레임워크</h3>
+		<p>
+			첫 자료는 React와 Next.js의 차이를 주도권으로 설명했습니다. React는 화면을 만드는 도구일 뿐이어서 라우팅,
+			상태 관리, 폴더 이름, 빌드 방식을 개발자가 정합니다. Next.js는 규칙을 정해 두고, 개발자가 그 규칙에 맞춰
+			코드를 작성합니다. 같은 그림을 두 번 그려 무엇이 바뀌는지 나란히 볼 수 있게 했습니다.
+		</p>
+		<figure class="shot">
+			<img src={slide('intro-05')} alt="React에서는 개발자가 라우팅, 상태 관리, 폴더 이름, 빌드 방식을 정한다는 슬라이드" loading="lazy" />
+			<figcaption>React: 나머지를 개발자가 정합니다.</figcaption>
+		</figure>
+		<figure class="shot">
+			<img src={slide('intro-08')} alt="Next.js에서는 개발자가 정해진 규칙에 맞게 코드를 작성한다는 슬라이드" loading="lazy" />
+			<figcaption>Next.js: 개발자가 규칙에 맞춰 작성합니다.</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>라우팅</h3>
+		<p>
+			폴더 하나가 경로의 한 마디가 되고, 그 폴더에 <code>page.js</code>가 있어야 URL로 들어갈 수 있다는 규칙부터
+			설명했습니다. <code>page.js</code>가 없는 폴더는 주소로 접근할 수 없습니다.
+		</p>
+		<figure class="shot">
+			<img src={slide('routing-04')} alt="폴더마다 page.js가 있어야 URL이 생긴다는 것을 보여 주는 슬라이드" loading="lazy" />
+			<figcaption>경로 설정: 폴더와 page.js</figcaption>
+		</figure>
+		<p>
+			이어서 여러 경로가 함께 쓰는 화면을 레이아웃 파일에 두는 방법과, 주소의 일부를 값으로 받는 동적 경로를
+			다뤘습니다.
+		</p>
+		<figure class="shot">
+			<img src={slide('routing-07')} alt="두 경로가 같은 layout.js를 함께 쓰는 폴더 구조 슬라이드" loading="lazy" />
+			<figcaption>레이아웃: 경로 사이에 함께 쓰는 화면</figcaption>
+		</figure>
+		<figure class="shot">
+			<img src={slide('routing-12')} alt="대괄호 폴더 이름으로 주소의 값을 params로 받는 동적 경로 슬라이드" loading="lazy" />
+			<figcaption>동적 경로: 주소의 값을 params로 받기</figcaption>
+		</figure>
+		<p>
+			실습 앱에서는 모든 페이지에 보이는 내비게이션을 루트 레이아웃에 두었습니다. 레이아웃은 현재 경로를 알 수
+			없으므로, 내비게이션을 클라이언트 컴포넌트로 만들고 <code>usePathname</code>으로 지금 있는 메뉴를
+			표시했습니다.
+		</p>
+		<CodeBlock code={navigationCode} lang="tsx" label="내비게이션 컴포넌트" />
+		<figure class="shot">
+			<img src="/images/likelion/tech-study-next-app-home.jpg" alt="위쪽에 내비게이션이 있고 영화 포스터가 격자로 놓인 실습 앱의 첫 화면" loading="lazy" />
+			<figcaption>실습 앱의 첫 화면: 내비게이션과 영화 목록</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>렌더링</h3>
+		<p>
+			렌더링 자료는 클라이언트 컴포넌트, 서버 컴포넌트, 둘을 섞어 쓰는 조합 패턴, 하이드레이션 네 가지를 차례로
+			다루도록 짰습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>데이터 가져오기</h3>
+		<p>
+			데이터를 서버에서 가져올지 클라이언트에서 가져올지는 화면의 종류에 따라 다르다는 결론을 먼저 두고, 두 쪽의
+			장점을 나눠 설명했습니다. 서버 쪽은 요청 수를 줄이고 민감한 정보를 감출 수 있습니다. 클라이언트 쪽은 화면의
+			작은 조각만 다시 그리거나 실시간 데이터를 계속 받아야 할 때 맞습니다.
+		</p>
+		<figure class="shot">
+			<img src={slide('data-04')} alt="서버 컴포넌트에서 데이터를 가져올 때의 장점 세 가지를 적은 슬라이드" loading="lazy" />
+			<figcaption>서버에서 가져올 때의 장점</figcaption>
+		</figure>
+		<figure class="shot">
+			<img src={slide('data-05')} alt="클라이언트 컴포넌트에서 데이터를 가져올 때의 장점을 적은 슬라이드" loading="lazy" />
+			<figcaption>클라이언트에서 가져올 때의 장점</figcaption>
+		</figure>
+		<p>
+			가져오는 방법은 네 가지로 나눴습니다. 서버에서 <code>fetch</code>를 쓰는 방법, 서버에서 ORM이나 데이터베이스
+			클라이언트를 쓰는 방법, 클라이언트에서 라우트 핸들러를 거치는 방법, 클라이언트에서 라이브러리를 쓰는
+			방법입니다.
+		</p>
+		<figure class="shot">
+			<img src={slide('data-06')} alt="서버에서 fetch로 데이터를 가져오면 경로 전체가 동적으로 렌더링된다는 슬라이드" loading="lazy" />
+			<figcaption>방법 1: 서버에서 fetch 사용</figcaption>
+		</figure>
+		<figure class="shot">
+			<img src={slide('data-09')} alt="React cache로 감싼 함수를 레이아웃과 페이지에서 두 번 불러도 쿼리는 한 번만 나간다는 슬라이드" loading="lazy" />
+			<figcaption>방법 2: 서버에서 ORM 사용과 요청 메모이제이션</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-5">
+		<h3><span class="step">5</span>실습 코드로 확인한 요청 메모이제이션</h3>
+		<p>
+			같은 주소와 옵션으로 보낸 <code>fetch</code>는 한 번의 렌더링 동안 자동으로 한 번만 나갑니다. 이 내용은
+			스터디에서 만든 영화 상세 페이지 코드를 슬라이드에 실어 설명했습니다.
+		</p>
+		<figure class="shot">
+			<img src={slide('data-08')} alt="영화 상세 페이지와 영화 정보 컴포넌트에서 같은 getMovie 함수를 부르는 코드를 표시한 슬라이드" loading="lazy" />
+			<figcaption>실습 코드에서 getMovie를 부르는 두 곳</figcaption>
+		</figure>
+		<p>영화 한 편을 가져오는 함수는 영화 정보 컴포넌트 파일에 있습니다.</p>
+		<CodeBlock code={getMovieCode} lang="tsx" label="영화 정보 가져오기" />
+		<p>
+			상세 페이지는 탭 제목을 만들 때와 영화 정보를 그릴 때 이 함수를 한 번씩 부릅니다. 호출은 두 번이지만 요청은
+			한 번만 나갑니다. 영화 정보와 예고편은 <code>Suspense</code>로 따로 감싸, 먼저 받은 쪽부터 화면에
+			나오게 했습니다.
+		</p>
+		<CodeBlock code={detailCode} lang="tsx" label="영화 상세 페이지" />
+	</section>
+</Base>

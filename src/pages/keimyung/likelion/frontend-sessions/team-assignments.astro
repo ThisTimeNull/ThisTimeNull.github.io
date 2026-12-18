@@ -1,0 +1,82 @@
+---
+import Base from '../../../../layouts/Base.astro';
+
+const repo = 'https://github.com/ThisTimeNull/12th-fe-study';
+---
+
+<Base
+	title="조별 추가 과제 | 프론트엔드 교육 세션 | 이시영"
+	description="멋쟁이사자처럼 12기 프론트엔드 교육에서 1조 회원들에게 따로 낸 과제입니다."
+	crumbs={[
+		{ label: '계명대학교', href: '/keimyung' },
+		{ label: '멋쟁이사자처럼', href: '/keimyung/likelion' },
+		{ label: '프론트엔드 교육 세션', href: '/keimyung/likelion/frontend-sessions' },
+	]}
+	current="조별 추가 과제"
+>
+	<header>
+		<p class="eyebrow">과제 운영 | 2024.04 ~ 2024.07</p>
+		<h1>조별 추가 과제</h1>
+		<p class="lead">
+			정규 교육과 따로, 1조 회원들에게 HTML, CSS, JavaScript로 작은 화면을 만드는 과제를 네 번 냈습니다. 교육
+			저장소에 1조 브랜치를 만들어 과제마다 안내문을 쓰고, Pull Request로 받아 검토했습니다.
+		</p>
+		<nav>
+			<a class="link-button" href={`${repo}/tree/team1`} target="_blank" rel="noopener"
+				>1조 브랜치 보기 <span aria-hidden="true">↗</span></a
+			>
+		</nav>
+	</header>
+
+	<section class="flow-step" id="step-1">
+		<h3><span class="step">1</span>과제를 따로 낸 이유</h3>
+		<p>
+			회원들이 해커톤에서 구현 과제를 받았을 때 덜 좌절하고 뿌듯함을 챙겨 가길 바랐습니다. 그래서 다른 조는 하지
+			않는 과제를 더 냈고, 그 이유를 과제 안내문에 그대로 적었습니다.
+		</p>
+	</section>
+
+	<section class="flow-step" id="step-2">
+		<h3><span class="step">2</span>과제 네 가지</h3>
+		<p>정규 교육의 진도에 맞춰 CSS 배치에서 시작해 JavaScript를 조금씩 더했습니다.</p>
+		<ul class="bullets">
+			<li>2024.04: Flex로 화면 배치하기</li>
+			<li>2024.05: HTML, CSS와 몇 줄의 JavaScript로 다크모드 만들기</li>
+			<li>2024.06: 마우스를 올리면 움직이는 글자 만들기</li>
+			<li>2024.06: 버튼을 누르면 뜨는 알림 만들기</li>
+		</ul>
+		<p>
+			마지막 알림 과제는 예시 화면을 주고 기능 하나를 더 만들게 했습니다. 가운데 버튼을 누르면 아래에 초록색
+			알림이 뜨고 검은 배경을 누르면 사라지는 예시에, 알림 오른쪽의 X 버튼으로도 닫을 수 있게 JavaScript를
+			고치는 과제였습니다.
+		</p>
+		<figure class="shot">
+			<img
+				src="/images/likelion/frontend-sessions-team-notification.jpg"
+				alt="가운데 Toggle SnackBar 버튼과 아래쪽 초록색 알림이 있는 과제 예시 화면"
+				loading="lazy"
+			/>
+			<figcaption>알림 과제의 예시 화면</figcaption>
+		</figure>
+	</section>
+
+	<section class="flow-step" id="step-3">
+		<h3><span class="step">3</span>제출 규칙</h3>
+		<p>과제마다 같은 규칙으로 내도록 안내문에 적었습니다.</p>
+		<ul class="bullets">
+			<li>자기 학번을 이름으로 한 폴더에 HTML, CSS, JavaScript 파일을 넣습니다.</li>
+			<li>Pull Request의 제목은 자기 이름으로 씁니다.</li>
+			<li>실행한 화면을 캡처하거나 영상으로 찍어 Pull Request에 댓글로 올립니다.</li>
+			<li>코드에 설명을 적는 것은 선택으로 두었습니다.</li>
+		</ul>
+		<p>1조 브랜치에 올라오는 Pull Request는 검토자로 제가 자동 지정되게 설정했습니다.</p>
+	</section>
+
+	<section class="flow-step" id="step-4">
+		<h3><span class="step">4</span>결과</h3>
+		<p>
+			과제를 낸 회원은 Flex 2명, 다크모드 3명, 글자 애니메이션 4명, 알림 5명으로 회차마다 늘었습니다. 교육 기간에
+			회원들이 올린 과제 Pull Request 가운데 18개를 제가 병합했습니다.
+		</p>
+	</section>
+</Base>

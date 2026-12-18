@@ -1,0 +1,83 @@
+---
+import Base from '../../../../layouts/Base.astro';
+
+const docs = [
+	{
+		title: '관광 데이터 연동과 1시간 캐시',
+		href: '/keimyung/likelion/modala/tour-data',
+		summary: '백엔드에서 받은 대표 명소 데이터를 전역 캐시에 1시간 동안 보관하고, 여러 화면이 함께 사용합니다.',
+	},
+	{
+		title: '대표 명소와 카카오맵 위치 연동',
+		href: '/keimyung/likelion/modala/kakao-map',
+		summary: '대표 명소 카드의 "지도" 버튼을 누르면 아래 카카오맵이 그 명소의 좌표로 바뀝니다.',
+	},
+	{
+		title: 'Azure Static Web Apps 배포 자동화',
+		href: '/keimyung/likelion/modala/deploy',
+		summary: 'main 브랜치에 올리면 GitHub Actions가 환경 변수 파일을 만들고, 빌드해서 Azure에 올립니다.',
+	},
+];
+---
+
+<Base
+	title="2024 관광데이터 활용 공모전 | 이시영"
+	description="멋쟁이사자처럼 회원들과 2024 관광데이터 활용 공모전에 참가한 활동입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }, { label: '멋쟁이사자처럼', href: '/keimyung/likelion' }]}
+	current="2024 관광데이터 활용 공모전"
+>
+	<header>
+		<p class="eyebrow">한국관광공사 | 2024.06 ~ 2024.10 | 프론트엔드</p>
+		<h1>2024 관광데이터 활용 공모전</h1>
+		<p class="lead">
+			멋쟁이사자처럼 회원 4명이 팀을 꾸려 2024 관광데이터 활용 공모전에 참가했습니다. 한국관광공사 Tour API로
+			권역별 대표 명소를 지도에 보여 주고, 방문 스탬프를 모으는 관광 웹 서비스를 만들었습니다.
+		</p>
+		<nav>
+			<a class="link-button" href="https://github.com/ThisTimeNull/MODALA-FE" target="_blank" rel="noopener"
+				>프론트엔드 저장소 <span aria-hidden="true">↗</span></a
+			>
+		</nav>
+	</header>
+
+	<article class="case">
+		<h3>역할</h3>
+		<p>
+			프론트엔드 3명 가운데 한 명으로 React, TypeScript, styled-components를 사용했습니다. 백엔드에서 받은 관광
+			데이터를 전역 상태에 1시간 동안 캐시하고, 메인 화면과 대표 명소, 북마크에 데이터를 연결했습니다. 카카오맵 마커와 지도 위치 이동도
+			맡았고, Azure Static Web Apps로 배포하는 워크플로를 만들었습니다.
+		</p>
+
+		<h3>팀</h3>
+		<p>
+			프론트엔드 3명과 백엔드 1명이 함께했습니다. 프론트엔드 저장소 커밋 48개 가운데 29개를 작성했습니다.
+		</p>
+	</article>
+
+	<figure class="shot">
+		<img
+			src="/images/likelion/modala-screens.jpg"
+			alt="경주 권역 지도가 있는 메인 화면과 대표 명소 카드가 있는 화면"
+			loading="lazy"
+		/>
+		<figcaption>메인 화면의 권역 지도와 대표 명소 카드</figcaption>
+	</figure>
+
+	<section>
+		<h2>기술 문서</h2>
+		<ul>
+			{
+				docs.map((d) => (
+					<li>
+						<div>
+							<a class="item-link" href={d.href}>
+								<strong>{d.title}</strong>
+							</a>
+							<span>{d.summary}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>

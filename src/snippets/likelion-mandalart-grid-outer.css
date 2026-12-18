@@ -1,0 +1,9 @@
+.grid-container {
+    width: 55vw;
+    height: 80vh;
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    grid-template-rows: repeat(3,1fr);
+    row-gap: 0.5rem;
+    column-gap: 0.5rem;
+}

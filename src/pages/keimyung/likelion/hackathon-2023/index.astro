@@ -1,0 +1,96 @@
+---
+import Base from '../../../../layouts/Base.astro';
+
+const docs = [
+	{
+		title: '기획과 발표 자료',
+		href: '/keimyung/likelion/hackathon-2023/planning',
+		summary: '디지털 격차라는 주제에서 주변 휴식처 정보 앱을 떠올린 과정과, Figma로 만든 발표 자료입니다.',
+	},
+	{
+		title: '로그인, 회원가입 화면과 입력값 검증',
+		href: '/keimyung/likelion/hackathon-2023/login',
+		summary: '이메일과 비밀번호를 받는 화면을 만들고, 빈 칸과 형식이 틀린 값을 제출 전에 걸러 냅니다.',
+	},
+	{
+		title: '네이버 지도와 마커',
+		href: '/keimyung/likelion/hackathon-2023/map',
+		summary: '현재 위치를 중심으로 지도를 띄우고, 휴식처 마커를 찍고 누르는 기능을 함수로 만들었습니다.',
+	},
+];
+
+const stack = [{ area: '프론트엔드', items: 'React, TypeScript, React Router, React Bootstrap, styled-components, 네이버 지도 API' }];
+---
+
+<Base
+	title="11기 중앙해커톤 | 이시영"
+	description="멋쟁이사자처럼 11기 중앙해커톤에서 만든 주변 휴식처 정보 앱입니다."
+	crumbs={[{ label: '계명대학교', href: '/keimyung' }, { label: '멋쟁이사자처럼', href: '/keimyung/likelion' }]}
+	current="11기 중앙해커톤"
+>
+	<header>
+		<p class="eyebrow">멋쟁이사자처럼 | 2023.08.19 ~ 2023.08.20 | 프론트엔드</p>
+		<h1>11기 중앙해커톤</h1>
+		<p class="lead">
+			멋쟁이사자처럼 중앙해커톤에 개발자 3명이 한 팀으로 참가해, 무박 2일 동안 주변 휴식처 정보 앱을 만들었습니다.
+			누군가를 기다리는 동안 더위나 추위를 피할 수 있는 공공장소를 지도에서 알려 주는 서비스입니다. 학교에서 나간
+			5팀 가운데 배포까지 마친 팀은 저희 팀을 포함해 2팀이었습니다.
+		</p>
+		<nav>
+			<a class="link-button" href="https://github.com/layover-ll/client" target="_blank" rel="noopener"
+				>프론트엔드 저장소 <span aria-hidden="true">↗</span></a
+			>
+		</nav>
+	</header>
+
+	<article class="case">
+		<h3>역할</h3>
+		<p>
+			저는 프론트엔드를 맡아 로그인과 회원가입 화면을 만들고, 입력값 검증을 넣었습니다. 네이버 지도 API로 메인
+			화면에 지도를 띄우고, 마커를 찍고 누르는 기능을 함수로 만들어 풀스택 팀원이 사용하기 쉽게 했습니다. 발표 자료도
+			Figma로 직접 만들어 제출했습니다. 프론트엔드 저장소 커밋 19개 가운데 8개를 작성했습니다.
+		</p>
+
+		<h3>팀</h3>
+		<p>풀스택 1명, 프론트엔드 1명, 백엔드 1명으로 꾸린 3인 팀이었습니다. 기획자와 디자이너는 없었습니다.</p>
+	</article>
+
+	<figure class="shot">
+		<img src="/images/likelion/hackathon-2023-slide-add.jpg" alt="지도에서 장소를 고르고 휴식처를 추가하는 서비스 화면을 담은 발표 슬라이드" loading="lazy" />
+		<figcaption>발표 자료에 실은 서비스 화면</figcaption>
+	</figure>
+
+	<section>
+		<h2>기술 스택</h2>
+		<ul>
+			{
+				stack.map((s) => (
+					<li>
+						<div>
+							<strong>{s.area}</strong>
+							<span>{s.items}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	<section>
+		<h2>문서</h2>
+		<ul>
+			{
+				docs.map((d) => (
+					<li>
+						<div>
+							<a class="item-link" href={d.href}>
+								<strong>{d.title}</strong>
+							</a>
+							<span>{d.summary}</span>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>
