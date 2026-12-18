@@ -12,11 +12,11 @@ import teammateCode from '../../../../snippets/likelion-hackathon-2023-map-teamm
 
 type P = [number, number];
 const nodes = [
-	{ id: 'loc', x: 10, y: 40, w: 150, h: 84, lines: ['② 현재 위치', '받기'], steps: [2, undefined] },
+	{ id: 'loc', x: 10, y: 40, w: 150, h: 84, lines: ['② 현재 위치', '수신'], steps: [2, undefined] },
 	{ id: 'map', x: 185, y: 40, w: 150, h: 84, lines: ['③ 지도 생성', '내 위치가 중심'], steps: [3, undefined], tone: 'accent' as const },
-	{ id: 'marker', x: 360, y: 40, w: 150, h: 84, lines: ['④ 마커 찍기', '종류별 아이콘'], steps: [4, undefined] },
+	{ id: 'marker', x: 360, y: 40, w: 150, h: 84, lines: ['④ 마커 표시', '종류별 아이콘'], steps: [4, undefined] },
 	{ id: 'click', x: 535, y: 40, w: 150, h: 84, lines: ['⑤ 마커 클릭', '지도 이동'], steps: [5, undefined] },
-	{ id: 'sel', x: 710, y: 40, w: 150, h: 84, lines: ['⑥ 선택 표시', '하나만 크게'], steps: [6, undefined], tone: 'warn' as const },
+	{ id: 'sel', x: 710, y: 40, w: 150, h: 84, lines: ['⑥ 선택 표시', '하나만 확대'], steps: [6, undefined], tone: 'warn' as const },
 ];
 const edges = [0, 1, 2, 3].map((i) => ({
 	points: [
@@ -50,11 +50,11 @@ const edges = [0, 1, 2, 3].map((i) => ({
 	<section class="flow-step">
 		<h3>전체 흐름</h3>
 		<p>위치를 받은 뒤에 지도를 만들고, 그 지도 위에 마커를 찍으면서 마커마다 클릭 이벤트를 답니다.</p>
-		<RoughDiagram width={870} height={150} nodes={nodes} edges={edges} title="현재 위치에서 선택한 마커 표시까지" />
+		<RoughDiagram width={870} height={150} nodes={nodes} edges={edges} title="현재 위치 수신부터 선택한 마커 표시까지의 흐름" />
 	</section>
 
 	<section class="flow-step" id="step-1">
-		<h3><span class="step">1</span>네이버 지도 객체 꺼내 쓰기</h3>
+		<h3><span class="step">1</span>네이버 지도 객체 사용</h3>
 		<p>
 			네이버 지도 API는 <code>index.html</code>의 스크립트 태그로 불러오고, 컴포넌트에서는 <code>window.naver</code>로
 			꺼내 사용합니다. TypeScript가 <code>window</code>에 <code>naver</code>가 없다고 막지 않도록 전역 타입을
@@ -64,7 +64,7 @@ const edges = [0, 1, 2, 3].map((i) => ({
 	</section>
 
 	<section class="flow-step" id="step-2">
-		<h3><span class="step">2</span>현재 위치 받기</h3>
+		<h3><span class="step">2</span>현재 위치 수신</h3>
 		<p>
 			브라우저의 <code>navigator.geolocation</code>으로 현재 위치를 받아 상태에 넣습니다. 위치를 받지 못하면
 			미리 정해 둔 기본 좌표를 넣어, 지도가 비지 않게 했습니다.
@@ -73,7 +73,7 @@ const edges = [0, 1, 2, 3].map((i) => ({
 	</section>
 
 	<section class="flow-step" id="step-3">
-		<h3><span class="step">3</span>지도 만들고 마커 찍기</h3>
+		<h3><span class="step">3</span>지도 생성과 마커 표시</h3>
 		<p>
 			위치 상태의 처음 값은 빈 문자열입니다. 위치가 객체로 들어온 뒤에만 그 좌표를 중심으로 지도를 만듭니다. 이어서
 			휴식처 목록을 돌며 좌표마다 마커를 찍고, 마커마다 클릭 이벤트를 답니다. 이 단계에서는 목록을 예시 좌표
@@ -83,7 +83,7 @@ const edges = [0, 1, 2, 3].map((i) => ({
 	</section>
 
 	<section class="flow-step" id="step-4">
-		<h3><span class="step">4</span>종류에 따라 아이콘 고르기</h3>
+		<h3><span class="step">4</span>종류별 아이콘 선택</h3>
 		<p>
 			휴식처마다 <code>type</code> 값을 두고, 이 값에 맞는 아이콘 이미지를 돌려주는 함수를 만들었습니다. 벤치, 카페,
 			정자를 구분하고, 모르는 값이면 기본 아이콘을 돌려줍니다.
@@ -101,7 +101,7 @@ const edges = [0, 1, 2, 3].map((i) => ({
 	</section>
 
 	<section class="flow-step" id="step-6">
-		<h3><span class="step">6</span>선택한 마커 하나만 크게 보이기</h3>
+		<h3><span class="step">6</span>선택한 마커 하나만 확대</h3>
 		<p>
 			직전에 누른 마커를 <code>useRef</code>에 담아 둡니다. 처음 누를 때는 누른 마커를 키우기만 하고, 다른 마커를
 			누르면 담아 둔 마커를 작게 되돌린 뒤 새 마커를 키우고 담아 둔 값을 바꿉니다.

@@ -14,7 +14,7 @@ const nodes = [
 	{ id: 'card', x: 10, y: 40, w: 190, h: 84, lines: ['명소 카드', '③ "지도" 버튼'], steps: [undefined, 3], tone: 'accent' as const },
 	{ id: 'state', x: 230, y: 40, w: 190, h: 84, lines: ['대표 명소 상태', '② 고른 명소의 좌표'], steps: [undefined, 2] },
 	{ id: 'comp', x: 450, y: 40, w: 190, h: 84, lines: ['지도 컴포넌트', '① 지도와 마커'], steps: [undefined, 1] },
-	{ id: 'sdk', x: 670, y: 40, w: 180, h: 84, lines: ['카카오맵 SDK', '스크립트로 불러옴'] },
+	{ id: 'sdk', x: 670, y: 40, w: 180, h: 84, lines: ['카카오맵 SDK', '스크립트로 로드'] },
 	{ id: 'saved', x: 450, y: 230, w: 190, h: 84, lines: ['저장한 장소 지도', '④ 같은 컴포넌트'], steps: [undefined, 4] },
 ];
 const edges = [
@@ -63,7 +63,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-1">
-		<h3><span class="step">1</span>SDK를 불러온 뒤 지도와 마커 그리기</h3>
+		<h3><span class="step">1</span>SDK 로드 후 지도와 마커 표시</h3>
 		<p>
 			카카오맵 SDK는 <code>script</code> 태그를 만들어 불러옵니다. 주소에 <code>autoload=false</code>를 붙여 SDK가
 			스스로 시작하지 않게 하고, 스크립트를 다 불러온 뒤 <code>kakao.maps.load</code> 안에서 지도를 만듭니다.
@@ -73,7 +73,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-2">
-		<h3><span class="step">2</span>고른 명소의 좌표를 상태로 두기</h3>
+		<h3><span class="step">2</span>고른 명소의 좌표 상태 관리</h3>
 		<p>
 			대표 명소 컴포넌트가 지금 지도에 보여 줄 명소의 이름과 좌표를 상태로 가집니다. 타입은 관광 데이터 타입에서
 			이름, 위도, 경도만 골라 만들었습니다.
@@ -87,7 +87,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-3">
-		<h3><span class="step">3</span>카드의 "지도" 버튼으로 위치 바꾸기</h3>
+		<h3><span class="step">3</span>카드의 "지도" 버튼으로 위치 변경</h3>
 		<p>
 			캐러셀은 상태를 바꾸는 함수를 props로 받아, 카드의 "지도" 버튼을 누르면 그 카드의 명소를 넘겨 호출합니다.
 			처음에는 이 버튼이 지도 설명 화면으로 이동하는 링크였는데, 같은 화면의 지도를 바꾸는 버튼으로 바꿨습니다.
@@ -96,7 +96,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-4">
-		<h3><span class="step">4</span>저장한 장소 지도에서 다시 쓰기</h3>
+		<h3><span class="step">4</span>저장한 장소 지도의 컴포넌트 재사용</h3>
 		<p>
 			저장한 장소 화면에서 명소를 고르면 나오는 지도 화면도 같은 지도 컴포넌트를 사용합니다. 크기와 좌표만 다르게
 			넘깁니다.

@@ -51,7 +51,7 @@ const edges = [
 			화면은 먼저 캐시에 유효한 데이터가 있는지 묻습니다. 있으면 그대로 쓰고, 없으면 백엔드에 요청한 뒤 응답을
 			캐시에 넣습니다. 다른 화면은 같은 키로 캐시를 읽습니다.
 		</p>
-		<RoughDiagram width={860} height={380} nodes={nodes} edges={edges} title="대표 명소 데이터가 캐시를 거쳐 화면에 닿기까지" />
+		<RoughDiagram width={860} height={380} nodes={nodes} edges={edges} title="대표 명소 데이터가 캐시를 거쳐 화면에 닿는 흐름" />
 		<figure class="shot">
 			<img
 				src="/images/likelion/modala-screens.jpg"
@@ -73,7 +73,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-2">
-		<h3><span class="step">2</span>Context로 앱 전체에 제공하기</h3>
+		<h3><span class="step">2</span>Context로 앱 전체에 제공</h3>
 		<p>
 			캐시의 두 함수를 React Context에 담았습니다. 어느 화면에서든 <code>useContext</code>로 꺼내 쓸 수 있습니다.
 		</p>
@@ -83,7 +83,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-3">
-		<h3><span class="step">3</span>캐시를 먼저 확인하고 요청하기</h3>
+		<h3><span class="step">3</span>캐시 확인 후 요청</h3>
 		<p>
 			대표 명소 컴포넌트는 처음 그려질 때 캐시부터 확인합니다. 유효한 데이터가 있으면 요청하지 않고 그 데이터로
 			상태를 채웁니다. 없으면 <code>/tour?is_represent=1&amp;page=1</code>로 대표 명소만 요청하고, 응답을 캐시에
@@ -94,7 +94,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-4">
-		<h3><span class="step">4</span>명소를 카드로 보여 주기</h3>
+		<h3><span class="step">4</span>명소 카드 표시</h3>
 		<p>
 			받은 명소 배열을 Swiper 캐러셀의 카드로 그립니다. 카드에는 이름과 사진, "지도" 버튼이 들어갑니다. 이름이
 			일곱 글자 이하이면 이름 아래 여백을 넓게, 더 길면 좁게 줍니다.
@@ -103,7 +103,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-5">
-		<h3><span class="step">5</span>저장한 장소 화면에서 다시 쓰기</h3>
+		<h3><span class="step">5</span>저장한 장소 화면의 캐시 재사용</h3>
 		<p>
 			메인 화면의 북마크 버튼을 누르면 저장한 장소 화면으로 갑니다. 이 화면도 같은 키로 캐시를 확인하므로, 메인
 			화면에서 이미 받은 데이터가 있으면 다시 요청하지 않습니다. 목록에서 명소를 고르면 그 명소 하나의 데이터를

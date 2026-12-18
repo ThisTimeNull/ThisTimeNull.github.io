@@ -49,11 +49,11 @@ const edges = [
 			사용자가 값을 입력하고 제출하면 브라우저의 폼 검증으로 모든 칸을 확인합니다. 통과하면 지도 화면으로 이동하고,
 			통과하지 못하면 틀린 칸 아래에 안내 문구를 보여 줍니다.
 		</p>
-		<RoughDiagram width={680} height={310} nodes={nodes} edges={edges} title="입력값을 제출해 지도 화면으로 넘어가기까지" />
+		<RoughDiagram width={680} height={310} nodes={nodes} edges={edges} title="입력값 제출부터 지도 화면 이동까지의 흐름" />
 	</section>
 
 	<section class="flow-step" id="step-1">
-		<h3><span class="step">1</span>화면 경로 나누기</h3>
+		<h3><span class="step">1</span>화면 경로 구분</h3>
 		<p>React Router로 로그인, 회원가입, 지도 화면의 경로를 나눴습니다. 첫 화면은 로그인입니다.</p>
 		<CodeBlock code={routesCode} lang="tsx" label="프론트엔드" />
 		<figure class="shot">
@@ -72,7 +72,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-3">
-		<h3><span class="step">3</span>칸마다 검증 조건과 안내 문구 달기</h3>
+		<h3><span class="step">3</span>칸별 검증 조건과 안내 문구</h3>
 		<p>
 			화면은 React Bootstrap의 <code>Form</code>으로 만들었습니다. 칸에 <code>required</code>와{' '}
 			<code>type="email"</code>을 주면 브라우저가 빈 칸과 이메일 형식을 검사합니다. 검사에서 걸렸을 때 보여 줄
@@ -82,7 +82,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-4">
-		<h3><span class="step">4</span>제출할 때 한 번에 검증하기</h3>
+		<h3><span class="step">4</span>제출 시 일괄 검증</h3>
 		<p>
 			폼에 <code>noValidate</code>를 주어 브라우저의 기본 말풍선을 끄고, 제출할 때 <code>checkValidity()</code>로
 			모든 칸을 직접 확인합니다. 통과하면 지도 화면으로 이동합니다. 통과하지 못하면 <code>validated</code>를 켜서
@@ -118,7 +118,7 @@ const edges = [
 			</li>
 			<li>
 				회원가입의 제출 함수가 <code>form.checkValidity === false</code>처럼 검증 함수를 부르지 않고 함수 자체를{' '}
-				<code>false</code>와 비교해서, 이 조건은 항상 거짓이므로 값이 틀려도 옳게 작성된 쪽 분기로 들어갑니다. 안내
+				<code>false</code>와 비교해서, 이 조건은 항상 거짓이므로 값이 틀려도 옳게 작성한 쪽 분기로 들어갑니다. 안내
 				문구는 <code>validated</code> 덕분에 보이지만, 가입 요청을 붙이면 틀린 값이 그대로 서버로 갑니다.{' '}
 				<code>checkValidity()</code>로 불러서 결과를 확인해야 합니다.
 				<CodeBlock code={registerSubmitCode} lang="tsx" label="프론트엔드" />

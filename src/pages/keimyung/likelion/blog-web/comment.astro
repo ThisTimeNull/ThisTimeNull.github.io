@@ -9,7 +9,7 @@ import deleteCode from '../../../../snippets/likelion-blog-web-comment-delete.ts
 type P = [number, number];
 const nodes = [
 	{ id: 'write', x: 20, y: 40, w: 220, h: 84, lines: ['① 댓글 작성', '서버에 저장 요청'], steps: [1], tone: 'accent' as const },
-	{ id: 'append', x: 320, y: 40, w: 220, h: 84, lines: ['① 목록에 바로 붙이기', '다시 받지 않음'], steps: [1] },
+	{ id: 'append', x: 320, y: 40, w: 220, h: 84, lines: ['① 목록에 즉시 추가', '목록 재요청 없음'], steps: [1] },
 	{ id: 'del', x: 620, y: 40, w: 220, h: 84, lines: ['② 내 댓글 삭제', '글쓴이에게만 버튼'], steps: [2], tone: 'warn' as const },
 ];
 const edges = [
@@ -52,7 +52,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-1">
-		<h3><span class="step">1</span>작성한 댓글 바로 붙이기</h3>
+		<h3><span class="step">1</span>작성한 댓글 즉시 추가</h3>
 		<p>
 			작성 버튼을 누르면 내용, 글 id, 작성 시각, 작성자 이메일을 서버로 보냅니다. 서버가 받는 꼴과 댓글 목록이
 			돌려주는 꼴이 달라서, 보낼 때는 이메일만 담고 화면에 붙일 때는 이메일을 빼고 이름과 이메일을 묶은{' '}

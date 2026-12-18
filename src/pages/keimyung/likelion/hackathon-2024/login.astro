@@ -48,7 +48,7 @@ const edges = [
 	<section class="flow-step">
 		<h3>전체 흐름</h3>
 		<p>사용자는 서비스에서 카카오로 나갔다가 다시 돌아옵니다. 프론트엔드가 맡는 곳은 나가는 주소와 돌아오는 경로입니다.</p>
-		<RoughDiagram width={860} height={350} nodes={nodes} edges={edges} title="로그인 버튼에서 메인 화면으로 돌아오기까지" />
+		<RoughDiagram width={860} height={350} nodes={nodes} edges={edges} title="로그인 버튼에서 메인 화면으로 돌아오는 흐름" />
 		<figure class="shot">
 			<img
 				src="/images/likelion/hackathon-2024-login-modal.jpg"
@@ -60,7 +60,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-1">
-		<h3><span class="step">1</span>인가 주소 만들기</h3>
+		<h3><span class="step">1</span>인가 주소 생성</h3>
 		<p>
 			카카오 인가 주소는 앱 키와 돌아올 주소를 붙여 만듭니다. 두 값은 코드에 적지 않고 환경 변수에서 읽습니다.
 			네이버 인가 주소도 같은 파일에 두었습니다.
@@ -69,13 +69,13 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-2">
-		<h3><span class="step">2</span>버튼에서 인가 화면으로 보내기</h3>
+		<h3><span class="step">2</span>버튼에서 인가 화면으로 이동</h3>
 		<p>모달의 버튼을 누르면 브라우저의 주소를 인가 주소로 바꿉니다. 사용자는 카카오 화면에서 로그인합니다.</p>
 		<CodeBlock code={handlerCode} lang="jsx" label="프론트엔드" />
 	</section>
 
 	<section class="flow-step" id="step-3">
-		<h3><span class="step">3</span>돌아오는 경로 받기</h3>
+		<h3><span class="step">3</span>돌아오는 경로 등록</h3>
 		<p>
 			로그인을 마친 사용자가 돌아오는 경로를 라우터에 등록했습니다. 처음에는 경로 끝을 <code>kakao</code>로
 			적었다가, 네이버를 더하면서 회사 이름이 들어가는 자리를 변수로 바꿔 한 경로가 둘을 모두 받게 했습니다.
@@ -84,7 +84,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-4">
-		<h3><span class="step">4</span>백엔드를 호출하고 메인으로 보내기</h3>
+		<h3><span class="step">4</span>백엔드 호출과 메인 화면 이동</h3>
 		<p>
 			돌아온 화면은 로딩 표시를 보여 주며 Axios로 백엔드의 <code>/oauth-login</code>을 호출합니다. 응답이 오면
 			메인 화면으로 이동합니다.
