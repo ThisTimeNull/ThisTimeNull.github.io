@@ -52,7 +52,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-1">
-		<h3><span class="step">1</span>연결 소켓 번호를 힙에 담아 넘기기</h3>
+		<h3><span class="step">1</span>힙에 담은 연결 소켓 번호 전달</h3>
 		<p>
 			스레드 함수는 인자를 포인터 하나로만 받습니다. 연결 소켓 번호를 반복문의 지역 변수에 두고 그 주소를 넘기면, 새
 			스레드가 값을 읽기 전에 메인 스레드가 다음 연결을 받아 같은 변수를 덮어쓸 수 있습니다. 그러면 두 스레드가 같은
@@ -67,8 +67,8 @@ const edges = [
 		<h3><span class="step">2</span>스레드 함수</h3>
 		<p>
 			스레드는 넘겨받은 주소에서 소켓 번호를 꺼내고, 번호를 담았던 공간을 바로 해제합니다.{' '}
-			<code>Pthread_detach</code>로 자신을 분리해 두어, 스레드가 끝나면 메인 스레드가 기다려 주지 않아도 스레드가
-			쓰던 자원이 회수됩니다. 그다음 <code>doit</code>으로 요청을 처리하고 연결을 닫습니다.
+			<code>Pthread_detach</code>로 자신을 분리해 두어, 스레드가 끝나면 메인 스레드가 기다려 주지 않아도 시스템이
+			스레드의 자원을 회수합니다. 그다음 <code>doit</code>으로 요청을 처리하고 연결을 닫습니다.
 		</p>
 		<CodeBlock code={threadCode} lang="c" />
 	</section>

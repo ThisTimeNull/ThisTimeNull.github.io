@@ -49,8 +49,8 @@ import ciCode from '../../../snippets/jungle-monitoring-integration.yml?raw';
 			<li>서비스 수준 목표(SLO)를 관리할 때는 목표를 정해 두고, 목표에 못 미치면 Slack, Discord, 이메일로 알림을 받습니다.</li>
 		</ul>
 		<p>
-			이 흐름에서 화면 구성이 나왔습니다. 서비스 목록, 서비스 개요, 엔드포인트별 리소스, 요청 추적, 로그, 알림과 SLO
-			설정, SDK 설치 안내가 그것입니다.
+			이 흐름에서 서비스 목록, 서비스 개요, 엔드포인트별 리소스, 요청 추적, 로그, 알림과 SLO 설정, SDK 설치
+			안내라는 화면 구성이 나왔습니다.
 		</p>
 		<figure class="shot">
 			<img src="/images/jungle/monitoring/sdk-install.jpg" alt="Node.js와 Python SDK를 고르는 SDK 설치 안내 화면" loading="lazy" />
@@ -77,7 +77,7 @@ import ciCode from '../../../snippets/jungle-monitoring-integration.yml?raw';
 		<ul class="bullets">
 			<li>브랜치 이름은 <code>feature/</code>, <code>fix/</code>, <code>refactor/</code>, <code>test/</code>로 시작하게 하고, 커밋은 유형과 범위를 앞에 붙이는 형식으로 맞췄습니다.</li>
 			<li>이슈 템플릿을 두어 기능 요청과 작업을 같은 틀로 적게 했습니다.</li>
-			<li>Windows와 Mac을 섞어 쓰는 팀이라, 줄바꿈과 포맷 설정이 충돌하지 않도록 첫날에 포맷 규칙을 정했습니다.</li>
+			<li>Windows와 Mac을 섞어 사용하는 팀이라, 줄바꿈과 포맷 설정이 충돌하지 않도록 첫날에 포맷 규칙을 정했습니다.</li>
 			<li>PR을 올리면 GitHub Actions가 타입 검사, Prettier, ESLint, 빌드를 돌립니다.</li>
 		</ul>
 		<CodeBlock code={ciCode} lang="yaml" label="PR 검사 워크플로" />
@@ -88,7 +88,7 @@ import ciCode from '../../../snippets/jungle-monitoring-integration.yml?raw';
 		</p>
 		<p>
 			백엔드 API가 나오기 전에는 화면을 먼저 만들 수 있도록 MSW로 응답을 흉내 냈습니다. 서비스 목록, 메트릭, 트레이스,
-			로그를 포함한 엔드포인트 8개를 가짜 데이터로 채웠고, 실제 API가 나온 뒤 배포 환경을 갖추면서 모킹 코드를 모두
+			로그를 포함한 엔드포인트 8개를 가짜 데이터로 채웠습니다. 실제 API가 나온 뒤 배포 환경을 갖추면서 모킹 코드를 모두
 			걷어 냈습니다.
 		</p>
 		<p>

@@ -7,7 +7,7 @@ const nodes = [
 	{ id: 'pre', x: 20, y: 40, w: 200, h: 104, lines: ['④ 과제 시작 전', '시스템 콜', '가상 메모리'], steps: [4] },
 	{ id: 't1', x: 250, y: 40, w: 200, h: 104, lines: ['① Threads 뒤', '스레드 구조체에', '필드를 더한 이유'], steps: [1], tone: 'accent' as const },
 	{ id: 't2', x: 480, y: 40, w: 200, h: 104, lines: ['② User Programs 뒤', '나눠서 구현한 경험', '팀 발표'], steps: [2] },
-	{ id: 't3', x: 710, y: 40, w: 200, h: 104, lines: ['③ Virtual Memory 중', '키워드 발표', '팀 안에서 돌아가며'], steps: [3] },
+	{ id: 't3', x: 710, y: 40, w: 200, h: 104, lines: ['③ Virtual Memory 중', '키워드 발표', '팀 내 순환 진행'], steps: [3] },
 ];
 const edges = [
 	{ points: [[220, 92], [250, 92]] as P[] },
@@ -100,7 +100,7 @@ const fields = [
 			<li><code>.gitignore</code> 설정 때문에 개발 컨테이너 설정 폴더가 저장소에서 사라진 일입니다.</li>
 		</ul>
 		<p>
-			앞의 두 문제를 어떻게 풀었는지는 <a href="/jungle/pintos/lead">프로젝트 리드와 이슈 관리</a> 문서에 있습니다.
+			앞의 두 문제를 어떻게 풀었는지는 <a href="/jungle/pintos/issues">이슈 관리와 협업 방식</a> 문서에 있습니다.
 		</p>
 	</section>
 
@@ -127,7 +127,7 @@ const fields = [
 		<p>
 			과제를 시작하기 전 주차에도 같은 주제의 개념을 발표했습니다. 시스템 콜 발표의 부제는 "아직 시스템 콜이 뭔지 잘
 			감이 안 오는 사람들을 위해서"였습니다. 시스템 콜이 무엇이고 왜 필요한지, 응용 프로그램이 <code>open</code>을
-			부르면 유저 모드에서 커널 모드로 넘어가 어떤 순서로 처리되는지를 설명했습니다.
+			부르면 유저 모드에서 커널 모드로 넘어가 커널이 어떤 순서로 처리하는지를 설명했습니다.
 		</p>
 		<figure class="shot">
 			<img src="/images/jungle/pintos/talk-syscall-definition.jpg" alt="시스템 콜을 커널이 제공하는 서비스에 응용 프로그램이 접근하게 하는 인터페이스라고 정의한 발표 슬라이드" loading="lazy" />

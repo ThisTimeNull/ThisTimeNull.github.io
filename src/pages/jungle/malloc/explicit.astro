@@ -13,11 +13,11 @@ const blockNodes = [
 	{ id: 'h', x: 60, y: 50, w: 120, h: 84, lines: ['헤더', '크기/0'], tone: 'accent' as const },
 	{ id: 'pred', x: 180, y: 50, w: 150, h: 84, lines: ['PRED', '앞 가용 블록'], tone: 'warn' as const, steps: [1] },
 	{ id: 'succ', x: 330, y: 50, w: 150, h: 84, lines: ['SUCC', '뒤 가용 블록'], tone: 'warn' as const, steps: [1] },
-	{ id: 'rest', x: 480, y: 50, w: 200, h: 84, lines: ['남는 공간', '쓰지 않음'] },
+	{ id: 'rest', x: 480, y: 50, w: 200, h: 84, lines: ['남는 공간', '미사용'] },
 	{ id: 'f', x: 680, y: 50, w: 120, h: 84, lines: ['푸터', '크기/0'], tone: 'accent' as const },
 ];
 const blockEdges = [{ points: [[180, 170], [180, 138]] as P[], label: 'bp', labelAt: [180, 190] as P }];
-const blockNotes = [{ x: 430, y: 30, text: '가용 블록 하나: 할당 때 payload로 쓰던 자리에 포인터 두 개를 둡니다' }];
+const blockNotes = [{ x: 430, y: 30, text: '가용 블록 하나: 할당 때 payload로 쓰던 자리에 둔 포인터 두 개' }];
 
 const listNodes = [
 	{ id: 'head', x: 10, y: 60, w: 150, h: 70, lines: ['free_listp', '리스트의 맨 앞'], tone: 'accent' as const },
@@ -94,7 +94,7 @@ const listEdges = [
 	</section>
 
 	<section class="flow-step" id="step-2">
-		<h3><span class="step">2</span>리스트에 넣고 빼기</h3>
+		<h3><span class="step">2</span>리스트 삽입과 제거</h3>
 		<p>
 			새로 생긴 빈 블록은 항상 리스트의 맨 앞에 넣습니다. 리스트를 훑지 않고 포인터 몇 개만 고치면 됩니다. 뺄 때는
 			그 블록이 맨 앞인지 아닌지로 나눠, 앞뒤 블록이 서로를 가리키게 이어 줍니다.
@@ -116,7 +116,7 @@ const listEdges = [
 	</section>
 
 	<section class="flow-step" id="step-4">
-		<h3><span class="step">4</span>병합과 리스트 맞추기</h3>
+		<h3><span class="step">4</span>병합과 리스트 갱신</h3>
 		<p>
 			병합의 네 가지 경우는 그대로입니다. 여기에 한 단계를 더했습니다. 합쳐져 사라지는 이웃 블록은 리스트에서 빼고,
 			합친 결과 블록을 리스트에 넣습니다. 이 순서를 지키지 않으면 리스트가 이미 다른 블록의 일부가 된 주소를 계속

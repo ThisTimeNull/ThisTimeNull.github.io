@@ -60,7 +60,7 @@ const edges = [
 	<section class="flow-step">
 		<h3>ECharts custom 시리즈 선택 이유</h3>
 		<p>
-			메트릭 차트에 이미 ECharts를 쓰고 있었지만, ECharts에는 Flame Graph 차트가 없습니다. 그래서 사각형을 직접 그릴
+			메트릭 차트에 이미 ECharts를 사용하고 있었지만, ECharts에는 Flame Graph 차트가 없습니다. 그래서 사각형을 직접 그릴
 			수 있는 <code>custom</code> 시리즈로 구현했습니다. 좌표 변환과 확대, 툴팁은 ECharts에 맡기고, 블록의 위치와
 			크기만 계산해 넘깁니다.
 		</p>
@@ -80,15 +80,15 @@ const edges = [
 		<h3><span class="step">2</span>걸린 시간에 따른 색</h3>
 		<p>
 			느린 구간이 눈에 먼저 들어오도록, 전체에서 차지하는 시간의 비율을 다섯 단계로 나눠 색을 정합니다. 비율이 20%
-			이하이면 파랑, 95%를 넘으면 빨강입니다. Waterfall과 Flame Graph가 같은 기준을 씁니다.
+			이하이면 파랑, 95%를 넘으면 빨강입니다. Waterfall과 Flame Graph가 같은 기준을 사용합니다.
 		</p>
 		<CodeBlock code={bucketCode} lang="ts" label="프론트엔드" />
 	</section>
 
 	<section class="flow-step" id="step-3">
-		<h3><span class="step">3</span>블록 그리기</h3>
+		<h3><span class="step">3</span>블록 렌더링</h3>
 		<p>
-			<code>renderItem</code>은 블록 하나마다 불립니다. 시작과 끝 시각을 화면의 픽셀 좌표로 바꾸고, 깊이에 블록 높이를
+			ECharts는 블록 하나마다 <code>renderItem</code>을 부릅니다. 시작과 끝 시각을 화면의 픽셀 좌표로 바꾸고, 깊이에 블록 높이를
 			곱해 세로 위치를 정합니다. 아주 짧은 스팬도 보이도록 너비는 최소 1픽셀로 잡았습니다. 사각형과 스팬 이름을 한
 			묶음으로 돌려주고, 이름이 블록보다 길면 잘라 냅니다.
 		</p>
@@ -109,7 +109,7 @@ const edges = [
 		</ul>
 		<p>
 			기준을 루트 스팬에서 전체 트레이스로 바꿨습니다. 모든 스팬의 시작 시각 가운데 가장 이른 값과 끝 시각 가운데
-			가장 늦은 값을 구해 그 사이를 전체 길이로 씁니다. 부모 id는 있는데 그 부모가 배열에 없는 스팬은 루트의 자식으로
+			가장 늦은 값을 구해 그 사이를 전체 길이로 사용합니다. 부모 id는 있는데 그 부모가 배열에 없는 스팬은 루트의 자식으로
 			붙였습니다.
 		</p>
 		<p>

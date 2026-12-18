@@ -94,9 +94,9 @@ const edges = [
 			모듈에는 입력 검증 함수와 토큰 발급 함수만 남겼습니다. 합친 블루프린트에는 세 종류의 라우트가 있습니다.
 		</p>
 		<ul class="bullets">
-			<li>페이지: <code>/login</code>, <code>/register</code>, <code>/main</code>, <code>/solo</code>, <code>/multi</code>, <code>/ranking</code>은 Jinja 템플릿을 그려 보냅니다.</li>
-			<li>JSON API: <code>/api/rooms/create</code>, <code>/api/rooms/join</code>, <code>/api/game/solo/start</code>, <code>/api/game/solo/end</code>, <code>/api/ranking/score</code>, <code>/api/ranking/wins</code>, <code>/api/auth/refresh</code>가 있습니다.</li>
-			<li>문서: OpenAPI 명세를 Swagger UI로 보여 주는 라우트는 별도 블루프린트로 두었습니다.</li>
+			<li>페이지 라우트인 <code>/login</code>, <code>/register</code>, <code>/main</code>, <code>/solo</code>, <code>/multi</code>, <code>/ranking</code>은 Jinja 템플릿을 그려 보냅니다.</li>
+			<li>JSON API 라우트로는 <code>/api/rooms/create</code>, <code>/api/rooms/join</code>, <code>/api/game/solo/start</code>, <code>/api/game/solo/end</code>, <code>/api/ranking/score</code>, <code>/api/ranking/wins</code>, <code>/api/auth/refresh</code>가 있습니다.</li>
+			<li>OpenAPI 명세를 Swagger UI로 보여 주는 문서 라우트는 별도 블루프린트로 두었습니다.</li>
 		</ul>
 	</section>
 
@@ -120,7 +120,7 @@ const edges = [
 		<p>페이지를 그리는 라우트가 이 값을 템플릿에 넘깁니다.</p>
 		<CodeBlock code={urlRouteCode} lang="python" label="백엔드: 페이지 라우트" />
 		<p>
-			템플릿은 넘겨받은 값으로 소켓에 연결합니다. <code>withCredentials</code>는 소켓 연결에 쿠키를 함께 보내기 위한
+			템플릿은 넘겨받은 값으로 소켓에 연결합니다. <code>withCredentials</code>는 소켓 연결에 쿠키를 함께 보내는
 			설정입니다.
 		</p>
 		<CodeBlock code={urlClientCode} lang="js" label="템플릿의 클라이언트 코드" />

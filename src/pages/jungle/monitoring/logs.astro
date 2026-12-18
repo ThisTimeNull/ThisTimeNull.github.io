@@ -10,7 +10,7 @@ import alarmCode from '../../../snippets/jungle-monitoring-alarm-provider.tsx?ra
 type P = [number, number];
 const nodes = [
 	{ id: 'api', x: 20, y: 30, w: 200, h: 84, lines: ['조회 API', '로그 최대 1만 건'] },
-	{ id: 'norm', x: 320, y: 30, w: 220, h: 84, lines: ['① 메시지 정규화', '숫자, 16진수 지우기'], steps: [1], tone: 'accent' as const },
+	{ id: 'norm', x: 320, y: 30, w: 220, h: 84, lines: ['① 메시지 정규화', '숫자, 16진수 제거'], steps: [1], tone: 'accent' as const },
 	{ id: 'group', x: 640, y: 30, w: 200, h: 84, lines: ['② 그룹 카드', '레벨, 빈도순 정렬'], steps: [2], tone: 'accent' as const },
 	{ id: 'stream', x: 20, y: 220, w: 200, h: 84, lines: ['에러 스트림 서버', 'Socket.IO'] },
 	{ id: 'hook', x: 320, y: 220, w: 220, h: 84, lines: ['③ 수신 훅', 'error-log 이벤트'], steps: [3], tone: 'warn' as const },
@@ -69,13 +69,13 @@ const edges = [
 		<p>
 			같은 종류의 로그라도 사용자 id나 걸린 시간 같은 값이 달라 문자열은 서로 다릅니다. 달라지는 부분을 지워 같은
 			키가 나오게 합니다. 콜론이 있으면 앞부분만 남기고, 소문자로 바꾼 뒤 16진수, 숫자, 문장 부호를 지우고 120자에서
-			자릅니다. Python의 Traceback은 줄마다 내용이 달라서 예외 종류만 뽑아 키로 씁니다.
+			자릅니다. Python의 Traceback은 줄마다 내용이 달라서 예외 종류만 뽑아 키로 사용합니다.
 		</p>
 		<CodeBlock code={normalizeCode} lang="ts" label="프론트엔드" />
 	</section>
 
 	<section class="flow-step" id="step-2">
-		<h3><span class="step">2</span>그룹 만들기와 정렬</h3>
+		<h3><span class="step">2</span>그룹 생성과 정렬</h3>
 		<p>
 			로그 레벨과 정규화한 메시지를 이어 붙인 값을 키로 <code>Map</code>에 모읍니다. 레벨을 키에 넣어서 같은 메시지라도
 			에러와 경고는 다른 그룹이 됩니다. 정렬은 레벨이 먼저이고 그다음이 빈도입니다. 에러, 경고, 디버그, 정보 순으로
@@ -88,7 +88,7 @@ const edges = [
 		</p>
 		<figure class="shot">
 			<img src="/images/jungle/monitoring/log-groups.jpg" alt="구간 상세 분석 패널 아래쪽에 로그 그룹 카드가 놓인 화면" loading="lazy" />
-			<figcaption>로그 그룹 카드. 같은 컴포넌트를 로그 화면과 구간 상세 분석 패널에서 함께 씁니다.</figcaption>
+			<figcaption>로그 그룹 카드. 같은 컴포넌트를 로그 화면과 구간 상세 분석 패널에서 함께 사용합니다.</figcaption>
 		</figure>
 		<figure class="shot">
 			<img src="/images/jungle/monitoring/log-group-detail.jpg" alt="로그 그룹 하나를 열어 그 안의 로그를 페이지로 나눠 보여 주는 패널" loading="lazy" />
@@ -123,8 +123,8 @@ const edges = [
 		<h3>한계 및 개선점</h3>
 		<ul class="bullets">
 			<li>로그 1만 건을 브라우저로 모두 받아 와서 묶기 때문에, 로그가 그보다 많은 구간에서는 1만 건을 넘는 로그가 그룹 수와 빈도에서 빠지므로 사용자가 보는 발생 횟수가 실제보다 적습니다. 그룹화를 조회 API의 집계로 옮기면 전체 로그를 기준으로 셀 수 있습니다.</li>
-			<li>콜론 앞부분만 키로 써서, 콜론 뒤에 원인이 적힌 서로 다른 에러가 한 그룹으로 합쳐지므로 사용자가 그룹 제목만 보고는 원인이 여러 가지인 것을 알 수 없습니다. 콜론 뒤에서 값처럼 보이는 부분만 지우도록 규칙을 나누면 줄일 수 있습니다.</li>
-			<li>훅이 서비스 이름을 받지만 연결할 때 쓰지 않아서, 모든 서비스의 에러가 한 통로로 들어오므로 서비스가 많아지면 관계없는 에러 알림까지 받습니다. 서버에서 서비스별 방으로 나눠 보내고 화면이 필요한 방만 구독하면 해결할 수 있습니다.</li>
+			<li>콜론 앞부분만 키로 사용해서, 콜론 뒤에 원인이 적힌 서로 다른 에러가 한 그룹으로 합쳐지므로 사용자가 그룹 제목만 보고는 원인이 여러 가지인 것을 알 수 없습니다. 콜론 뒤에서 값처럼 보이는 부분만 지우도록 규칙을 나누면 줄일 수 있습니다.</li>
+			<li>훅이 서비스 이름을 받지만 연결할 때 사용하지 않아서, 모든 서비스의 에러가 한 통로로 들어오므로 서비스가 많아지면 관계없는 에러 알림까지 받습니다. 서버에서 서비스별 방으로 나눠 보내고 화면이 필요한 방만 구독하면 해결할 수 있습니다.</li>
 		</ul>
 	</section>
 </Base>

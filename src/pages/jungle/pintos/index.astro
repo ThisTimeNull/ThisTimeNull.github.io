@@ -7,7 +7,7 @@ const nodes = [
 	{ id: 'p1', x: 20, y: 40, w: 250, h: 110, lines: ['1. Threads', '첫 번째 팀', '알람, 우선순위, MLFQS'], tone: 'accent' as const },
 	{ id: 'p2', x: 325, y: 40, w: 250, h: 110, lines: ['2. User Programs', '두 번째 팀', '인자 전달, 시스템 콜'] },
 	{ id: 'p3', x: 630, y: 40, w: 250, h: 110, lines: ['3. Virtual Memory', '세 번째 팀', '지연 로딩, 스왑'] },
-	{ id: 'lead', x: 20, y: 240, w: 860, h: 84, lines: ['프로젝트 리드', '이슈 149개와 PR 139개로 세 팀의 작업을 나누고 합쳤습니다'], tone: 'warn' as const },
+	{ id: 'lead', x: 20, y: 240, w: 860, h: 84, lines: ['이슈 관리와 협업 방식', '이슈 149개와 PR 139개로 세 팀의 작업 분배와 병합'], tone: 'warn' as const },
 ];
 const edges = [
 	{ points: [[270, 95], [325, 95]] as P[] },
@@ -19,8 +19,8 @@ const edges = [
 
 const docs = [
 	{
-		title: '프로젝트 리드와 이슈 관리',
-		href: '/jungle/pintos/lead',
+		title: '이슈 관리와 협업 방식',
+		href: '/jungle/pintos/issues',
 		summary: '세 팀에서 작업을 나누고 합친 방식입니다. 이슈 라벨, 코어타임, 분업 방식 결정, 병합 충돌을 줄인 설정을 다룹니다.',
 	},
 	{
@@ -53,7 +53,7 @@ const docs = [
 	current="교육용 운영체제 커널 구현"
 >
 	<header>
-		<p class="eyebrow">팀 과제 | 2025.09 ~ 2025.10 | 프로젝트 리드</p>
+		<p class="eyebrow">팀 과제 | 2025.09 ~ 2025.10</p>
 		<h1>교육용 운영체제 커널 구현</h1>
 		<p class="lead">
 			PintOS는 KAIST 운영체제 수업에서 사용하는 교육용 x86-64 운영체제 커널입니다. 뼈대만 있는 커널에 스레드
@@ -61,15 +61,15 @@ const docs = [
 			C로 구현한 다음에 이 과제를 5주 동안 진행했습니다.
 		</p>
 		<p class="lead">
-			과제는 Threads, User Programs, Virtual Memory 순서로 진행했고, 과제가 바뀔 때마다 팀도 바뀌었습니다. 세 팀
-			모두에서 프로젝트 리드를 맡았습니다.
+			과제는 Threads, User Programs, Virtual Memory 순서로 진행했고, 과제가 바뀔 때마다 팀도 바뀌었습니다. 세 팀이
+			제 계정의 저장소 하나를 이어서 사용했습니다.
 		</p>
 	</header>
 
 	<article class="case">
 		<h3>역할</h3>
 		<p>
-			세 팀에서 프로젝트 리드를 맡아 이슈로 작업을 나누고 PR을 합쳤습니다. 저장소의 이슈 149개 가운데 134개를 직접
+			할 일을 GitHub 이슈로 나누고 PR로 합쳤습니다. 저장소의 이슈 149개 가운데 134개를 직접
 			만들었습니다. 최종 브랜치의 커밋 385개 가운데 114개를 작성했고, PR을 합친 커밋 120개 가운데 41개를 직접
 			합쳤습니다.
 		</p>

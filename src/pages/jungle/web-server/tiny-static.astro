@@ -13,9 +13,9 @@ import headOut from '../../../snippets/jungle-web-server-out-head.txt?raw';
 type P = [number, number];
 const nodes = [
 	{ id: 'listen', x: 10, y: 40, w: 150, h: 80, lines: ['듣기 소켓', 'Open_listenfd'] },
-	{ id: 'accept', x: 200, y: 40, w: 150, h: 80, lines: ['① Accept', '연결 하나 받기'], steps: [1], tone: 'accent' as const },
+	{ id: 'accept', x: 200, y: 40, w: 150, h: 80, lines: ['① Accept', '연결 하나 수락'], steps: [1], tone: 'accent' as const },
 	{ id: 'doit', x: 390, y: 40, w: 170, h: 80, lines: ['② doit', '요청 한 건 처리'], steps: [2] },
-	{ id: 'close', x: 600, y: 40, w: 150, h: 80, lines: ['Close', '연결 닫기'] },
+	{ id: 'close', x: 600, y: 40, w: 150, h: 80, lines: ['Close', '연결 종료'] },
 	{ id: 'parse', x: 200, y: 210, w: 170, h: 80, lines: ['③ parse_uri', '정적, 동적 구분'], steps: [3] },
 	{ id: 'static', x: 420, y: 210, w: 190, h: 80, lines: ['④ serve_static', '헤더와 파일 전송'], steps: [4], tone: 'warn' as const },
 	{ id: 'dynamic', x: 660, y: 210, w: 190, h: 80, lines: ['serve_dynamic', 'CGI 실행'] },
@@ -24,7 +24,7 @@ const edges = [
 	{ points: [[160, 80], [200, 80]] as P[] },
 	{ points: [[350, 80], [390, 80]] as P[] },
 	{ points: [[560, 80], [600, 80]] as P[] },
-	{ points: [[675, 40], [675, 15], [275, 15], [275, 40]] as P[], label: '다음 연결로', labelAt: [475, 10] as P },
+	{ points: [[675, 40], [675, 15], [275, 15], [275, 40]] as P[], label: '다음 연결', labelAt: [475, 10] as P },
 	{ points: [[440, 120], [300, 210]] as P[] },
 	{ points: [[370, 250], [420, 250]] as P[] },
 	{ points: [[610, 250], [660, 250]] as P[], label: '또는', labelAt: [635, 238] as P },
@@ -81,7 +81,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-3">
-		<h3><span class="step">3</span>주소를 파일 경로로 바꾸기</h3>
+		<h3><span class="step">3</span>주소의 파일 경로 변환</h3>
 		<p>
 			주소에 <code>cgi-bin</code>이 없으면 정적 콘텐츠로 봅니다. 주소 앞에 현재 폴더를 뜻하는 <code>.</code>을 붙여
 			파일 경로를 만들고, 주소가 <code>/</code>로 끝나면 <code>home.html</code>을 붙입니다.
@@ -137,7 +137,7 @@ const edges = [
 				받지 못합니다. 서버는 교재의 구조를 그대로 두었고, 동시 처리는 프록시에서 스레드로 구현했습니다.
 			</li>
 			<li>
-				파일 전체를 한 번에 버퍼로 읽어 들여서, 파일이 클수록 요청 한 건이 쓰는 메모리가 그만큼 커집니다. 정해진
+				파일 전체를 한 번에 버퍼로 읽어 들여서, 파일이 클수록 요청 한 건이 사용하는 메모리가 그만큼 커집니다. 정해진
 				크기의 버퍼로 조금씩 읽고 쓰기를 반복하면 파일 크기와 상관없이 일정한 메모리만 사용합니다.
 			</li>
 			<li>

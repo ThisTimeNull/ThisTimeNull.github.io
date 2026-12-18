@@ -28,8 +28,8 @@ const link = (a: { x: number; y: number }, b: { x: number; y: number }) => ({
 
 const flowNodes = [
 	{ id: 'new', x: 20, y: 40, w: 190, h: 84, lines: ['① 트리 생성', '경계 노드 nil'], steps: [1], tone: 'accent' as const },
-	{ id: 'bst', x: 250, y: 40, w: 190, h: 84, lines: ['③ 자리 찾아 넣기', '새 노드는 빨강'], steps: [3] },
-	{ id: 'fix', x: 480, y: 40, w: 190, h: 84, lines: ['④ 색 규칙 되돌리기', '삼촌 색으로 갈림'], steps: [4], tone: 'warn' as const },
+	{ id: 'bst', x: 250, y: 40, w: 190, h: 84, lines: ['③ 위치 탐색과 삽입', '새 노드는 빨강'], steps: [3] },
+	{ id: 'fix', x: 480, y: 40, w: 190, h: 84, lines: ['④ 색 규칙 복구', '삼촌 색 기준 분기'], steps: [4], tone: 'warn' as const },
 	{ id: 'rot', x: 710, y: 40, w: 190, h: 84, lines: ['② 회전', '왼쪽, 오른쪽'], steps: [2] },
 ];
 const flowEdges = [
@@ -87,7 +87,7 @@ const case1Edges = [
 	link(c1.g2, c1.p2),
 	link(c1.g2, c1.u2),
 	link(c1.p2, c1.n2),
-	{ points: [[380, 180], [470, 180]] as P[], label: '색만 바꾸기', labelAt: [425, 164] as P },
+	{ points: [[380, 180], [470, 180]] as P[], label: '색만 변경', labelAt: [425, 164] as P },
 ];
 const case1Notes = [
 	{ x: 198, y: 30, text: '부모와 삼촌이 모두 빨강' },
@@ -146,10 +146,10 @@ const case23Notes = [
 		<p class="lead">
 			레드블랙트리는 노드마다 빨강이나 검정 색을 두고, 넣거나 지운 뒤에 색칠과 회전으로 균형을 되찾는 이진 탐색
 			트리입니다. 한쪽으로 길게 늘어지지 않아서 삽입, 삭제, 탐색이 모두 O(log n)에 끝납니다. 6주차 과제는 헤더에
-			선언된 함수들을 C로 구현해 주어진 테스트를 통과시키는 것입니다.
+			선언해 둔 함수들을 C로 구현해 과제에 딸린 테스트를 통과하는 것입니다.
 		</p>
 		<p class="lead">
-			과제 코드를 쓰기 전에 트리 생성, 삽입, 삭제를 따로 작은 파일로 먼저 구현해 개념을 익혔고, 그다음 과제의 <code>rbtree.c</code>를 생성, 삽입, 탐색, 삭제, 배열 변환 순서로 채웠습니다.
+			과제 코드를 쓰기 전에 트리 생성, 삽입, 삭제를 따로 작은 파일로 먼저 구현해 개념을 익혔습니다. 그다음 과제의 <code>rbtree.c</code>를 생성, 삽입, 탐색, 삭제, 배열 변환 순서로 채웠습니다.
 		</p>
 		<nav>
 			<a class="link-button" href="https://github.com/ThisTimeNull/c-rbtree" target="_blank" rel="noopener"
@@ -168,7 +168,7 @@ const case23Notes = [
 	</section>
 
 	<section class="flow-step" id="step-1">
-		<h3><span class="step">1</span>경계 노드로 트리 만들기</h3>
+		<h3><span class="step">1</span>경계 노드를 이용한 트리 생성</h3>
 		<p>
 			비어 있는 자식을 <code>NULL</code>로 두지 않고, 트리마다 검정색 경계 노드 <code>nil</code> 하나를 만들어 모든
 			빈자리가 이 노드를 가리키게 했습니다. 빈자리도 색을 가진 노드이므로 삼촌이나 형제의 색을 읽을 때 <code>NULL</code>인지 먼저 확인하지 않아도 됩니다. 트리를 지울 때는 <code>nil</code>에서 멈추는 재귀로 노드를
@@ -194,7 +194,7 @@ const case23Notes = [
 	</section>
 
 	<section class="flow-step" id="step-3">
-		<h3><span class="step">3</span>자리 찾아 넣기</h3>
+		<h3><span class="step">3</span>위치 탐색과 삽입</h3>
 		<p>
 			새 노드는 빨강으로 만들고 두 자식과 부모를 <code>nil</code>로 둡니다. 루트에서부터 키를 비교하며 내려가 <code>nil</code>을 만나면, 마지막으로 지나온 노드가 부모가 됩니다. 같은 키는 오른쪽으로 보내므로 중복 키도
 			들어갑니다. 연결을 마치면 색 규칙을 되돌리는 함수를 부릅니다.
@@ -203,7 +203,7 @@ const case23Notes = [
 	</section>
 
 	<section class="flow-step" id="step-4">
-		<h3><span class="step">4</span>색 규칙 되돌리기</h3>
+		<h3><span class="step">4</span>색 규칙 복구</h3>
 		<p>
 			새 노드가 빨강이므로, 부모도 빨강이면 "빨강의 자식은 검정"이라는 규칙이 깨집니다. 부모가 빨강인 동안 반복하며
 			삼촌 노드의 색으로 경우를 나눕니다.
@@ -223,6 +223,6 @@ const case23Notes = [
 			부모가 조부모의 오른쪽 자식일 때는 같은 처리를 좌우만 뒤집어 한 번 더 적었습니다. 반복이 끝나면 루트를 항상
 			검정으로 칠해, 경우 1이 루트까지 올라가 루트가 빨강이 된 경우를 마무리합니다.
 		</p>
-		<CodeBlock code={fixupCode} lang="c" label="삽입 뒤 색 규칙 되돌리기" />
+		<CodeBlock code={fixupCode} lang="c" label="삽입 뒤 색 규칙 복구" />
 	</section>
 </Base>

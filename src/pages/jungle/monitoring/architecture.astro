@@ -81,7 +81,8 @@ const edges = [
 			스키마는 PostgreSQL만 가리킵니다.
 		</p>
 		<p>
-			처음에는 로그인 처리를 Next.js의 API 라우트 안에 두고 그 안에서 데이터베이스에 접속했습니다. 이후 NestJS
+			처음에는 로그인 처리를 Next.js의 API 라우트 안에 두고 그 안에서 데이터베이스에 접속했습니다. 백엔드 개발자 한
+			명에게 업무가 몰려 있어서, 마감 안에 인증까지 맡기기는 어려웠습니다. 그래서 인증만 떼어 제가 맡기로 하고 NestJS
 			서버를 따로 만들어 로그인 처리를 옮겼고, SLO와 웹훅 설정도 이 서버에 두었습니다. 서버를 나눈 대가로 서비스 사이 호출에
 			CORS와 쿠키 설정이 필요해졌고, 배포하고 운영할 대상이 하나 늘었습니다.
 		</p>
@@ -90,9 +91,9 @@ const edges = [
 	<section class="flow-step">
 		<h3>맡은 범위</h3>
 		<ul class="bullets">
-			<li>프론트엔드: 서비스 상세의 개요, 리소스, 요청 추적, 로그 화면과 조회 API 연결, 트레이스 그래프, 로그 그룹화, 실시간 에러 알림, SLO 알림 화면을 구현했습니다.</li>
-			<li>인증 서버: GitHub, Google OAuth 로그인, JWT 발급과 검증, Refresh 토큰 회전, 사용자, SLO, 웹훅 API를 구현했습니다.</li>
-			<li>배포: 프론트엔드를 AWS Amplify에 올리고, 인증 서버를 Docker 이미지로 만들어 ECS Fargate에 배포한 뒤 RDS의 PostgreSQL에 연결했습니다.</li>
+			<li>프론트엔드에서는 서비스 상세의 개요, 리소스, 요청 추적, 로그 화면과 조회 API 연결, 트레이스 그래프, 로그 그룹화, 실시간 에러 알림, SLO 알림 화면을 구현했습니다.</li>
+			<li>인증 서버에서는 GitHub, Google OAuth 로그인, JWT 발급과 검증, Refresh 토큰 회전, 사용자, SLO, 웹훅 API를 구현했습니다.</li>
+			<li>배포는 프론트엔드를 AWS Amplify에 올리고, 인증 서버를 Docker 이미지로 만들어 ECS Fargate에 배포한 뒤 RDS의 PostgreSQL에 연결했습니다.</li>
 		</ul>
 		<p>수집 서버, Kafka 스트림 처리, 집계와 캐시, 조회 API, SDK는 백엔드 팀원이 맡았습니다.</p>
 	</section>

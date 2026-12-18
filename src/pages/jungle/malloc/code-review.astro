@@ -5,9 +5,9 @@ import RoughDiagram from '../../../components/RoughDiagram.astro';
 type P = [number, number];
 const nodes = [
 	{ id: 'a', x: 10, y: 30, w: 190, h: 84, lines: ['각자 구현', '자기 폴더의 mm.c'] },
-	{ id: 'b', x: 230, y: 30, w: 190, h: 84, lines: ['PR 올리기', '함수 단위로 나눠서'], tone: 'accent' as const },
+	{ id: 'b', x: 230, y: 30, w: 190, h: 84, lines: ['PR 제출', '함수 단위 분할'], tone: 'accent' as const },
 	{ id: 'c', x: 450, y: 30, w: 190, h: 84, lines: ['리뷰와 답변', '코드 줄에 댓글'], tone: 'warn' as const },
-	{ id: 'd', x: 670, y: 30, w: 180, h: 84, lines: ['승인 뒤 병합', '기록으로 남음'] },
+	{ id: 'd', x: 670, y: 30, w: 180, h: 84, lines: ['승인 뒤 병합', '기록 보존'] },
 ];
 const edges = [
 	{ points: [[200, 72], [230, 72]] as P[] },

@@ -80,11 +80,11 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-3">
-		<h3><span class="step">3</span>듣기 소켓 열기</h3>
+		<h3><span class="step">3</span>듣기 소켓 생성</h3>
 		<p>
 			여기서부터 Tiny 서버의 코드로 넘어갑니다. <code>curl</code>이나 <code>telnet</code>으로 요청을 보내는
 			클라이언트를 왼쪽에, 서버의 함수들을 오른쪽에 그렸습니다. <code>main</code>이 가장 먼저 부르는{' '}
-			<code>Open_listenfd</code> 안에서 <code>socket</code>, <code>bind</code>, <code>listen</code>이 차례로 불린다는
+			<code>Open_listenfd</code>가 안에서 <code>socket</code>, <code>bind</code>, <code>listen</code>을 차례로 부른다는
 			점을 짚었습니다.
 		</p>
 		<figure class="shot">

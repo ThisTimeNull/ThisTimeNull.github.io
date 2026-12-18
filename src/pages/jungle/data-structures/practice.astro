@@ -70,23 +70,23 @@ const edges = [
 	<section class="flow-step" id="step-1">
 		<h3><span class="step">1</span>C 문법 연습</h3>
 		<p>
-			문제를 풀기 전에 배열, 포인터, <code>extern</code>, <code>static</code>, 헤더와 소스 파일 나누기를 작은
+			문제를 풀기 전에 배열, 포인터, <code>extern</code>, <code>static</code>, 헤더와 소스 파일 분리를 작은
 			프로그램으로 하나씩 확인했습니다. 아래는 함수가 값 두 개를 돌려줘야 할 때 포인터 인자로 결과를 받아 오는
 			연습입니다.
 		</p>
-		<CodeBlock code={pointerCode} lang="c" label="포인터 인자로 최댓값과 최솟값 받기" />
+		<CodeBlock code={pointerCode} lang="c" label="포인터 인자를 이용한 최댓값, 최솟값 반환" />
 		<CodeBlock code={pointerRun} lang="text" label="실행 결과" />
 	</section>
 
 	<section class="flow-step" id="step-2">
-		<h3><span class="step">2</span>연결 리스트: 정렬된 자리에 넣기</h3>
+		<h3><span class="step">2</span>연결 리스트: 오름차순 삽입</h3>
 		<p>
 			연결 리스트 1번은 오름차순을 지키며 값을 넣고, 들어간 위치를 돌려주는 함수입니다. 앞에서부터 넣을 값보다 작은
 			노드를 지나치며 위치를 세고, 같은 값이 이미 있으면 넣지 않고 -1을 돌려줍니다. 실제로 노드를 잇는 일은 틀에
 			있는 <code>insertNode</code>에 맡깁니다.
 		</p>
 		<CodeBlock code={llCode} lang="c" label="연결 리스트 1번" />
-		<CodeBlock code={llRun} lang="text" label="실행 결과: 5, 3, 8, 4를 차례로 넣기" />
+		<CodeBlock code={llRun} lang="text" label="실행 결과: 5, 3, 8, 4를 차례로 삽입" />
 	</section>
 
 	<section class="flow-step" id="step-3">
@@ -101,7 +101,7 @@ const edges = [
 	</section>
 
 	<section class="flow-step" id="step-4">
-		<h3><span class="step">4</span>이진 트리: 두 트리가 같은지 확인하기</h3>
+		<h3><span class="step">4</span>이진 트리: 두 트리의 동일성 검사</h3>
 		<p>
 			이진 트리 1번은 두 트리의 모양과 값이 모두 같은지 재귀로 확인합니다. 둘 다 비었으면 같고, 한쪽만 비었거나 값이
 			다르면 다릅니다. 여기까지 통과하면 왼쪽 서브트리끼리, 오른쪽 서브트리끼리 다시 확인합니다. 이 풀이를 5주차
@@ -119,6 +119,6 @@ const edges = [
 			포인터와 직접 만든 큐로 옮긴 형태입니다.
 		</p>
 		<CodeBlock code={bstCode} lang="c" label="이진 탐색 트리 1번" />
-		<CodeBlock code={bstRun} lang="text" label="실행 결과: 20, 15, 50, 10, 18, 25, 80을 차례로 넣기" />
+		<CodeBlock code={bstRun} lang="text" label="실행 결과: 20, 15, 50, 10, 18, 25, 80을 차례로 삽입" />
 	</section>
 </Base>

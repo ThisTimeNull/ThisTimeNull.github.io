@@ -21,9 +21,9 @@ const nodes = [
 	{ id: 'join', x: 240, y: 30, w: 190, h: 84, lines: ['② 방 찾기', '최대 2명'], steps: [2] },
 	{ id: 'start', x: 460, y: 30, w: 190, h: 84, lines: ['③ 소켓 방 입장', '2명이면 게임 시작'], steps: [3], tone: 'accent' as const },
 	{ id: 'score', x: 680, y: 30, w: 160, h: 84, lines: ['④ 점수 동기화', '방 전체에 전송'], steps: [4], tone: 'accent' as const },
-	{ id: 'end', x: 620, y: 200, w: 220, h: 84, lines: ['⑤ 종료 알림 수신', '끝났다는 표시를 저장'], steps: [5] },
-	{ id: 'wait', x: 320, y: 150, w: 230, h: 72, lines: ['한 명만 끝남', '본인에게만 대기 응답'], tone: 'warn' as const },
-	{ id: 'done', x: 320, y: 262, w: 230, h: 72, lines: ['둘 다 끝남', '방 전체에 결과 전송'], tone: 'accent' as const },
+	{ id: 'end', x: 620, y: 200, w: 220, h: 84, lines: ['⑤ 종료 알림 수신', '끝났다는 표시 저장'], steps: [5] },
+	{ id: 'wait', x: 320, y: 150, w: 230, h: 72, lines: ['한 명만 종료', '본인에게만 대기 응답'], tone: 'warn' as const },
+	{ id: 'done', x: 320, y: 262, w: 230, h: 72, lines: ['둘 다 종료', '방 전체에 결과 전송'], tone: 'accent' as const },
 	{ id: 'record', x: 20, y: 262, w: 230, h: 72, lines: ['⑥ 기록 저장', '승리 횟수, 최고 점수'], steps: [6] },
 ];
 const edges = [
